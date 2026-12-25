@@ -14,6 +14,8 @@
 | 自发光 Emission | 可叠加槽位，HDR、滚动、闪烁、仅暗处发光 |
 | 闪粉 Glitter | 可叠加槽位，移植自 lilToon：随视角闪烁、随机大小和颜色、形状贴图 |
 | 本体 | 背光颜色 / 强度 / 宽度、无阴影平行光也启用背光、最低和最高亮度 |
+| [lilToon 一键转换](#从-liltoon-一键转换) | 整个 Avatar 或单个材质，含毛发、宝石、折射，原文件不改动 |
+| [调光菜单](#调光菜单) | 游戏内调最低 / 最高亮度、去色、饱和度、色温、自发光，作用类似 Light Limit Changer |
 
 NonToon 自带的模块（细节、高光、边缘光、Ramp 阴影等）可以照常使用。
 
@@ -33,6 +35,43 @@ NonToon 自带的模块（细节、高光、边缘光、Ramp 阴影等）可以�
 4. 材质面板顶部的 Language 可以选中文。
 
 从 NonToon 切换过来的材质会保留原有参数。切换前请先备份材质。
+
+**更新：** 在 `Packages/com.ghroth.contrejour` 文件夹里执行 `git pull`，再回到 Unity 等待导入。
+
+## 从 lilToon 一键转换
+
+在场景里**右键 Avatar > Contrejour > 一键转换 lilToon（整个 Avatar）**。只想转材质时，在 Project 窗口右键材质或文件夹 > Contrejour > 一键转换 lilToon 材质。
+
+- 新材质放在原材质旁边的 `Contrejour` 文件夹，原材质、动画和控制器都不会被修改。
+- 会切换材质的动画会复制一份并指向新材质；改数值的动画不用动，属性名和 lilToon 完全相同。
+- 场景里的改动可以 Ctrl+Z，也可以右键 Avatar > Contrejour > 还原为转换前的材质。
+- 转换后会弹出报告，列出默认关闭的功能和没能处理的内容。点"新旧对比"可以在相同光照下逐个比较。
+
+转换后的材质使用 `Contrejour Plus/…` 着色器，每个 lilToon 着色器都有一个对应版本。面板最上方是 Contrejour 自己的设置：
+
+| 设置 | 作用 |
+|---|---|
+| 光照风格 | `Contrejour`（默认）使用 NonToon 的光照和背光；`lilToon` 与原版一致 |
+| 启用三层阴影 | 默认关。原来的颜色、边界等数值已经转换好，打开即可 |
+| 启用 lilToon 背光 | 默认关，因为和 Contrejour 背光作用重复 |
+
+这三项也在右键菜单里，可以对选中的多个材质或整个 Avatar 一起切换。
+
+- **转换之后新做的动画**如果会打开某个原本关闭的功能，请右键 Avatar > Contrejour > 更新动画用到的功能，否则游戏里没有效果。
+- **额外插槽**（MatCap×2、自发光×2、闪粉×1）排在 lilToon 自带的之后，用 `Select Modules` 增减。
+
+## 调光菜单
+
+Light Limit Changer 不支持本着色器，所以自带了一个。需要先安装 [Modular Avatar](https://modular-avatar.nadena.dev/) 1.13 或更新。
+
+1. 选中 Avatar，点 `GameObject > Contrejour > 添加调光菜单`。
+2. 勾选需要的项目，默认只开最低亮度和最高亮度。每项可以设置范围、默认值、是否保存和同步。
+3. 上传或进入 Play 模式时自动生成菜单，原文件不改动。
+
+同时控制 Contrejour、Contrejour Plus 和还没转换的 lilToon 材质，整个 Avatar 会一起变化。不碰菜单时保持材质原本的数值。默认占用 17 bit 同步参数，全部打开是 57 bit。
+
+- **不要和 Light Limit Changer 同时使用**，两者会争抢同一批属性。
+- 动画会作用于一个 Renderer 的所有材质槽。各槽的亮度限制不同时，统一使用第一个的值。
 
 ## 使用提示
 
@@ -61,6 +100,8 @@ NonToon 自带的模块（细节、高光、边缘光、Ramp 阴影等）可以�
 - **新增模块：** 复制 `Shaders/Modules` 里的任意文件夹，改掉 `uniqueID`。写法见 [Shader Core 文档](https://github.com/lilxyzw/Shader-Core/tree/main/docs)。
 - **本体提供的额外数据**（阴影之后的阶段都能用）：`cd.rawL` 未偏移的光照方向，`cd.backlight` 背光亮边的占比，`cd.dimmed` 逆光被压暗的占比。先用 `#if defined(CONTREJOUR_BODY)` 判断。
 
+`Shaders/Plus` 是生成的，不要手改：修改 `cj_light.hlsl`、`cj_modules.hlsl` 或 `Tools~` 里的脚本，再执行 `python3 Tools~/build_plus.py <lilToon 仓库>/Assets/lilToon`。
+
 写模块时要避开的坑：
 
 - `properties.hlsl` 里不能写注释；多槽位模块的 `properties.hlsl` 里不能有 Box 或 Foldout。
@@ -70,10 +111,13 @@ NonToon 自带的模块（细节、高光、边缘光、Ramp 阴影等）可以�
 
 ## 已知限制
 
-- 不支持 URP 和 Quest / 安卓模型，没有毛发版本。
+- 不支持 URP 和 Quest / 安卓模型。毛发、宝石、折射只在 `Contrejour Plus` 里有。
+- lilToon Lite 不转换，请先在 lilToon 面板里改成普通版本。第三方改版的 lilToon 只转换标准部分，多出来的效果会列在报告里。
+- 转换器以 lilToon 2.4.1 为准。你的 lilToon 更新时，新增或改动的效果可能不同。
+- 专门识别 lilToon 的工具（贴图优化、材质合并等）可能认不出 `Contrejour Plus`。
 - 投射阴影沿用 NonToon 的做法，直接压暗光照，不会进入三层阴影的颜色。
 - NonToon 的 `Lighten` 模块勾选"As Emission"后，会在每盏附加实时光下重复叠加。发光请改用自发光模块。
 
 ## 许可
 
-本修改版沿用 NonToon 的 zlib 许可，见 [LICENSE](LICENSE)。移植自 lilToon 的部分为 MIT，见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+本修改版沿用 NonToon 的 zlib 许可，见 [LICENSE](LICENSE)。`Shaders/Plus` 里的 lilToon 源码和移植自 lilToon 的部分为 MIT，见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

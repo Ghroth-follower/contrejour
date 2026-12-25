@@ -1,0 +1,47 @@
+{
+    "name": "com.ghroth.contrejour.Dimmer.Build",
+    "rootNamespace": "Ghroth.Contrejour.Dimmer",
+    "references": [
+        "com.ghroth.contrejour.Runtime",
+        "com.ghroth.contrejour.Dimmer.Editor",
+        "nadena.dev.ndmf",
+        "nadena.dev.ndmf.runtime",
+        "nadena.dev.ndmf.vrchat",
+        "nadena.dev.modular-avatar.core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "VRCSDKBase.dll",
+        "VRCSDK3A.dll",
+        "System.Collections.Immutable.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "CJ_AVATARS",
+        "CJ_NDMF",
+        "CJ_MA"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.vrchat.avatars",
+            "expression": "",
+            "define": "CJ_AVATARS"
+        },
+        {
+            "name": "nadena.dev.ndmf",
+            "expression": "1.8.0",
+            "define": "CJ_NDMF"
+        },
+        {
+            "name": "nadena.dev.modular-avatar",
+            "expression": "1.13.0",
+            "define": "CJ_MA"
+        }
+    ],
+    "noEngineReferences": false
+}

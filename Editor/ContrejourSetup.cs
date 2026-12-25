@@ -52,12 +52,22 @@ namespace Ghroth.Contrejour
             if (Apply()) Debug.Log("[Contrejour] Recommended modules are enabled.");
         }
 
-        // Only adds what is missing. Slot counts that were raised by the user are kept.
         private static bool Apply()
         {
             var path = AssetDatabase.GUIDToAssetPath(ShaderGuid);
-            if (string.IsNullOrEmpty(path)) return false;
+            return !string.IsNullOrEmpty(path) && Enable(path, Modules, true);
+        }
 
+        /// <summary>Adds the extra matcap, emission and glitter slots to "Contrejour Plus" shaders. Only reimports shaders that lack them.</summary>
+        public static void EnableSlots(IEnumerable<string> shaderPaths)
+        {
+            foreach (var path in shaderPaths) Enable(path, Array.Empty<string>(), false);
+        }
+
+        // Only adds what is missing. Slot counts that were raised by the user are kept.
+        private static bool Enable(string path, string[] ids, bool force)
+        {
+            bool changed = force;
             try
             {
                 var type = typeof(AttributeActions).Assembly.GetType("jp.lilxyzw.shadercore.ProjectSettings", true);
@@ -65,7 +75,7 @@ namespace Ghroth.Contrejour
                 type.GetMethod("GetShaderModules", BindingFlags.Public | BindingFlags.Static).Invoke(null, args);
 
                 var modules = (List<string>)args[1];
-                foreach (var id in Modules)
+                foreach (var id in ids)
                     if (!modules.Contains(id)) modules.Add(id);
 
                 var multi = (IList)args[2];
@@ -83,8 +93,11 @@ namespace Ghroth.Contrejour
                         nameField.SetValue(setting, slot.Key);
                         multi.Add(setting);
                     }
-                    countField.SetValue(setting, Math.Max((int)countField.GetValue(setting), slot.Value));
+                    if ((int)countField.GetValue(setting) >= slot.Value) continue;
+                    countField.SetValue(setting, slot.Value);
+                    changed = true;
                 }
+                if (!changed) return true;
 
                 var instance = type.BaseType.GetProperty("instance", BindingFlags.Public | BindingFlags.Static).GetValue(null);
                 type.GetMethod("Save", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly, null, Type.EmptyTypes, null).Invoke(instance, null);

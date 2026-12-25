@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- 新增：lilToon 一键转换器，支持整个 Avatar、材质切换动画、还原、转换报告和新旧对比
+- 新增：`Contrejour Plus` 着色器 35 个，对应 lilToon 2.4.1 的普通、描边、半透明、毛发、宝石、折射、曲面细分等版本，可在 Contrejour 和 lilToon 光照之间切换
+- 新增：调光菜单（需要 Modular Avatar）
+- 新增：光照去色、无光照、色温、饱和度、自发光倍率，默认值不改变现有外观
+
 ## 0.1.0
 
 基于 NonToon 0.3.0。

@@ -1,0 +1,20 @@
+{
+    "name": "com.ghroth.contrejour.Runtime",
+    "rootNamespace": "Ghroth.Contrejour",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.vrchat.base",
+            "expression": "",
+            "define": "CJ_VRCSDK"
+        }
+    ],
+    "noEngineReferences": false
+}

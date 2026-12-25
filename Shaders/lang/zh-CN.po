@@ -82,3 +82,18 @@ msgstr "最低亮度"
 
 msgid "Light Max"
 msgstr "最高亮度"
+
+msgid "Monochrome Light"
+msgstr "光照去色"
+
+msgid "Unlit"
+msgstr "无光照（自身颜色）"
+
+msgid "Light Temperature"
+msgstr "光照色温"
+
+msgid "Final Saturation"
+msgstr "最终饱和度"
+
+msgid "Emission Scale"
+msgstr "自发光倍率"

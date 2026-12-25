@@ -1,0 +1,1353 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh-CN\n"
+
+msgid "Contrejour Style"
+msgstr "Contrejour 风格"
+
+msgid "Lighting Style"
+msgstr "光照风格"
+
+msgid "Use lilToon Shade in Contrejour Style"
+msgstr "Contrejour 风格下启用三层阴影"
+
+msgid "Use lilToon Backlight in Contrejour Style"
+msgstr "Contrejour 风格下启用 lilToon 背光"
+
+msgid "Backlight Color"
+msgstr "背光颜色"
+
+msgid "Backlight Strength"
+msgstr "背光强度"
+
+msgid "Backlight Sharpness"
+msgstr "背光锐度"
+
+msgid "Backlight Range"
+msgstr "背光范围"
+
+msgid "Backlight Width"
+msgstr "背光宽度"
+
+msgid "Backlight on Shadowless Lights"
+msgstr "无阴影平行光也启用背光"
+
+msgid "Backlight Mask Channel"
+msgstr "背光遮罩通道"
+
+msgid "Backlight Edge Relief"
+msgstr "亮边处减弱阴影"
+
+msgid "Backlit Front Relief"
+msgstr "逆光时减弱正面阴影"
+
+msgid "Shared Mask"
+msgstr "共享遮罩"
+
+msgid "Shared Gradients"
+msgstr "共享渐变"
+
+msgid "Saturation"
+msgstr "饱和度"
+
+msgid "Light Temperature"
+msgstr "光照色温"
+
+msgid "Emission Scale"
+msgstr "发光倍率"
+
+msgid "Scroll"
+msgstr "滚动"
+
+msgid "Angle"
+msgstr "角度"
+
+msgid "Rotate"
+msgstr "旋转"
+
+msgid "Hue"
+msgstr "色相"
+
+msgid "Value"
+msgstr "亮度"
+
+msgid "Gamma"
+msgstr "伽玛"
+
+msgid "X Frames"
+msgstr "X 轴帧数"
+
+msgid "Y Frames"
+msgstr "Y 轴帧数"
+
+msgid "Frames"
+msgstr "总帧数"
+
+msgid "Ratio X"
+msgstr "X 比率"
+
+msgid "Ratio Y"
+msgstr "Y 比率"
+
+msgid "Fix Border"
+msgstr "修复边界"
+
+msgid "Dissolve Mode"
+msgstr "溶解模式"
+
+msgid "Shape"
+msgstr "形状"
+
+msgid "Point"
+msgstr "点"
+
+msgid "Line"
+msgstr "线"
+
+msgid "None"
+msgstr "无"
+
+msgid "Alpha"
+msgstr "透明度"
+
+msgid "Position"
+msgstr "坐标"
+
+msgid "Border"
+msgstr "边界"
+
+msgid "Blur"
+msgstr "模糊"
+
+msgid "Position or Direction"
+msgstr "位置或方向"
+
+msgid "Angle for UV Line"
+msgstr "角度（UV + 线）"
+
+msgid "Start Distance"
+msgstr "开始距离"
+
+msgid "End Distance"
+msgstr "结束距离"
+
+msgid "Strength"
+msgstr "强度"
+
+msgid "Backface Force Shadow"
+msgstr "背面强制阴影"
+
+msgid "Blink Strength"
+msgstr "闪烁强度"
+
+msgid "Hard Blink"
+msgstr "禁用渐变闪烁"
+
+msgid "Blink Speed"
+msgstr "闪烁速度"
+
+msgid "Blink Offset"
+msgstr "闪烁偏移"
+
+msgid "Blink Threshold"
+msgstr "闪烁阈值"
+
+msgid "Tiling"
+msgstr "密度"
+
+msgid "Particle Size"
+msgstr "颗粒大小"
+
+msgid "Contrast"
+msgstr "对比度"
+
+msgid "Angle Limit"
+msgstr "角度限制"
+
+msgid "Light Direction Strength"
+msgstr "光线方向影响"
+
+msgid "Color Randomness"
+msgstr "随机颜色"
+
+msgid "Scale"
+msgstr "缩放"
+
+msgid "Offset"
+msgstr "偏移"
+
+msgid "Band"
+msgstr "频段"
+
+msgid "Bass"
+msgstr "低音 (Bass)"
+
+msgid "Low Mid"
+msgstr "中低音 (Low Mid)"
+
+msgid "High Mid"
+msgstr "中高音 (High Mid)"
+
+msgid "Treble"
+msgstr "高音 (Treble)"
+
+msgid "Min"
+msgstr "最小值"
+
+msgid "Max"
+msgstr "最大值"
+
+msgid "Invert"
+msgstr "反转"
+
+msgid "Transparency"
+msgstr "透明度偏移"
+
+msgid "Scale (Advanced)"
+msgstr "倍率（高级）"
+
+msgid "Offset (Advanced)"
+msgstr "偏移（高级）"
+
+msgid "Columns"
+msgstr "列数"
+
+msgid "Rows"
+msgstr "行数"
+
+msgid "Direction"
+msgstr "方向"
+
+msgid "Object Following"
+msgstr "跟随对象方向"
+
+msgid "Notes"
+msgstr "拍数"
+
+msgid "1st Scale"
+msgstr "第一层 倍率"
+
+msgid "1st Offset"
+msgstr "第一层 偏移"
+
+msgid "2nd Scale"
+msgstr "第二层 倍率"
+
+msgid "2nd Offset"
+msgstr "第二层 偏移"
+
+msgid "3rd Scale"
+msgstr "第三层 倍率"
+
+msgid "3rd Offset"
+msgstr "第三层 偏移"
+
+msgid "Moving Vector"
+msgstr "运动方向"
+
+msgid "Normal Strength"
+msgstr "法线强度"
+
+msgid "Vector"
+msgstr "方向"
+
+msgid "Length"
+msgstr "长度"
+
+msgid "Base and Lighting"
+msgstr "基础与光照"
+
+msgid "Invisible"
+msgstr "不可见"
+
+msgid "As Unlit"
+msgstr "Unlit 化（不受光照）"
+
+msgid "Subpass Cutoff"
+msgstr "子通道裁剪阈值"
+
+msgid "Flip Backface Normal"
+msgstr "翻转背面法线"
+
+msgid "Shift Backface UV"
+msgstr "移动背面 UV"
+
+msgid "Color"
+msgstr "颜色"
+
+msgid "Backface Color"
+msgstr "背面颜色"
+
+msgid "Vertex Light Strength"
+msgstr "顶点光照强度"
+
+msgid "Lower Brightness Limit"
+msgstr "亮度下限"
+
+msgid "Upper Brightness Limit"
+msgstr "亮度上限"
+
+msgid "Monochrome Lighting"
+msgstr "单色照明"
+
+msgid "Light Direction Override"
+msgstr "光照方向覆盖"
+
+msgid "Anti-aliased Shading"
+msgstr "抗锯齿阴影"
+
+msgid "Light Volumes Rim Border"
+msgstr "Light Volumes 光照边界宽度"
+
+msgid "Light Volumes Rim Blur"
+msgstr "Light Volumes 光照边界模糊"
+
+msgid "Main Color"
+msgstr "主色"
+
+msgid "Texture"
+msgstr "贴图"
+
+msgid "UV Animation"
+msgstr "UV 动画"
+
+msgid "Tone Correction"
+msgstr "色调校正"
+
+msgid "Gradation Map Strength"
+msgstr "渐变映射强度"
+
+msgid "Gradation Map"
+msgstr "渐变映射"
+
+msgid "Tone Correction Mask"
+msgstr "色调校正遮罩"
+
+msgid "Main Color 2nd"
+msgstr "第二主色"
+
+msgid "2nd Color"
+msgstr "第二主色 颜色"
+
+msgid "2nd Texture"
+msgstr "第二主色 贴图"
+
+msgid "UV Mode"
+msgstr "UV 模式"
+
+msgid "Cull Mode"
+msgstr "剔除模式"
+
+msgid "Off"
+msgstr "不剔除（双面）"
+
+msgid "Front"
+msgstr "剔除正面"
+
+msgid "Back"
+msgstr "剔除背面"
+
+msgid "Decal Animation"
+msgstr "贴花动画"
+
+msgid "Decal Ratio"
+msgstr "贴花比例"
+
+msgid "As Decal"
+msgstr "作为贴花"
+
+msgid "Decal: Left Only"
+msgstr "贴花 仅左侧"
+
+msgid "Decal: Right Only"
+msgstr "贴花 仅右侧"
+
+msgid "Decal: Copy to Other Side"
+msgstr "贴花 复制到另一侧"
+
+msgid "Decal: Flip Mirrored UV"
+msgstr "贴花 翻转镜像侧"
+
+msgid "Decal: Flip Copy"
+msgstr "贴花 翻转复制侧"
+
+msgid "MSDF Texture"
+msgstr "MSDF 纹理"
+
+msgid "Mask"
+msgstr "遮罩"
+
+msgid "Blending Mode"
+msgstr "混合模式"
+
+msgid "Normal"
+msgstr "正常"
+
+msgid "Add"
+msgstr "相加"
+
+msgid "Screen"
+msgstr "滤色"
+
+msgid "Multiply"
+msgstr "正片叠底"
+
+msgid "Transparent Mode"
+msgstr "透明模式"
+
+msgid "Replace"
+msgstr "替换"
+
+msgid "Subtract"
+msgstr "相减"
+
+msgid "Enable Lighting"
+msgstr "启用照明"
+
+msgid "Dissolve Mask"
+msgstr "溶解遮罩"
+
+msgid "Dissolve Noise"
+msgstr "溶解噪点"
+
+msgid "Noise UV Animation"
+msgstr "噪点 UV 动画"
+
+msgid "Dissolve Noise Strength"
+msgstr "溶解噪点强度"
+
+msgid "Dissolve Edge Color"
+msgstr "溶解边缘颜色"
+
+msgid "Dissolve"
+msgstr "溶解"
+
+msgid "Dissolve Position"
+msgstr "溶解位置"
+
+msgid "Distance Fade"
+msgstr "距离淡化"
+
+msgid "Main Color 3rd"
+msgstr "第三主色"
+
+msgid "3rd Color"
+msgstr "第三主色 颜色"
+
+msgid "3rd Texture"
+msgstr "第三主色 贴图"
+
+msgid "Alpha Mask"
+msgstr "透明度遮罩"
+
+msgid "Normal Map"
+msgstr "法线贴图"
+
+msgid "Normal Scale"
+msgstr "法线强度"
+
+msgid "Normal Map 2nd"
+msgstr "第二法线贴图"
+
+msgid "Normal Scale Mask"
+msgstr "法线强度遮罩"
+
+msgid "Anisotropy"
+msgstr "各向异性反射"
+
+msgid "Tangent Map"
+msgstr "切线贴图"
+
+msgid "Anisotropy Scale"
+msgstr "各向异性强度"
+
+msgid "Anisotropy Scale Mask"
+msgstr "各向异性强度遮罩"
+
+msgid "1st Tangent Width"
+msgstr "第一高光 切线方向宽度"
+
+msgid "1st Bitangent Width"
+msgstr "第一高光 副切线方向宽度"
+
+msgid "1st Specular Offset"
+msgstr "第一高光 偏移"
+
+msgid "1st Noise Strength"
+msgstr "第一高光 噪点强度"
+
+msgid "1st Strength"
+msgstr "第一高光 强度"
+
+msgid "2nd Tangent Width"
+msgstr "第二高光 切线方向宽度"
+
+msgid "2nd Bitangent Width"
+msgstr "第二高光 副切线方向宽度"
+
+msgid "2nd Specular Offset"
+msgstr "第二高光 偏移"
+
+msgid "2nd Noise Strength"
+msgstr "第二高光 噪点强度"
+
+msgid "2nd Strength"
+msgstr "第二高光 强度"
+
+msgid "Noise Texture"
+msgstr "噪点贴图"
+
+msgid "Apply to Reflection"
+msgstr "应用到反射"
+
+msgid "Apply to MatCap"
+msgstr "应用到 MatCap"
+
+msgid "Apply to MatCap 2nd"
+msgstr "应用到第二 MatCap"
+
+msgid "lilToon Backlight"
+msgstr "lilToon 背光"
+
+msgid "Main Color Power"
+msgstr "主色强度"
+
+msgid "Normal Map Strength"
+msgstr "法线贴图强度"
+
+msgid "Directivity"
+msgstr "指向性"
+
+msgid "View direction strength"
+msgstr "视线方向强度"
+
+msgid "Receive Shadow"
+msgstr "接收阴影"
+
+msgid "Backface Mask"
+msgstr "背面遮罩"
+
+msgid "lilToon Shade"
+msgstr "lilToon 三层阴影"
+
+msgid "Strength Mask"
+msgstr "强度遮罩"
+
+msgid "Strength Mask LOD Blur"
+msgstr "强度遮罩模糊 (LOD)"
+
+msgid "AO Map (RGB: 1st, 2nd, 3rd)"
+msgstr "AO 贴图（RGB = 第一/二/三层）"
+
+msgid "AO Map LOD Blur"
+msgstr "AO 贴图模糊 (LOD)"
+
+msgid "Blur Mask (RGB: 1st, 2nd, 3rd)"
+msgstr "模糊遮罩（RGB = 第一/二/三层）"
+
+msgid "Blur Mask LOD Blur"
+msgstr "模糊遮罩模糊 (LOD)"
+
+msgid "AO Adjustment (1st, 2nd)"
+msgstr "AO 调整（第一/二层）"
+
+msgid "AO Adjustment (3rd)"
+msgstr "AO 调整（第三层）"
+
+msgid "Ignore Border Properties for AO"
+msgstr "AO 忽略边界设置"
+
+msgid "Color Type"
+msgstr "颜色类型"
+
+msgid "LUT"
+msgstr "LUT 贴图"
+
+msgid "1st Color"
+msgstr "第一层 颜色"
+
+msgid "1st Color Texture"
+msgstr "第一层 颜色贴图"
+
+msgid "1st Normal Map Strength"
+msgstr "第一层 法线贴图强度"
+
+msgid "1st Border"
+msgstr "第一层 边界"
+
+msgid "1st Blur"
+msgstr "第一层 模糊"
+
+msgid "1st Receive Shadow"
+msgstr "第一层 接收投影"
+
+msgid "2nd Color (Alpha: Strength)"
+msgstr "第二层 颜色（A = 强度）"
+
+msgid "2nd Color Texture"
+msgstr "第二层 颜色贴图"
+
+msgid "2nd Normal Map Strength"
+msgstr "第二层 法线贴图强度"
+
+msgid "2nd Border"
+msgstr "第二层 边界"
+
+msgid "2nd Blur"
+msgstr "第二层 模糊"
+
+msgid "2nd Receive Shadow"
+msgstr "第二层 接收投影"
+
+msgid "3rd Color (Alpha: Strength)"
+msgstr "第三层 颜色（A = 强度）"
+
+msgid "3rd Color Texture"
+msgstr "第三层 颜色贴图"
+
+msgid "3rd Normal Map Strength"
+msgstr "第三层 法线贴图强度"
+
+msgid "3rd Border"
+msgstr "第三层 边界"
+
+msgid "3rd Blur"
+msgstr "第三层 模糊"
+
+msgid "3rd Receive Shadow"
+msgstr "第三层 接收投影"
+
+msgid "Border Color"
+msgstr "边界颜色"
+
+msgid "Border Range"
+msgstr "边界范围"
+
+msgid "Shade Contrast"
+msgstr "阴影对比度（混入主色）"
+
+msgid "Environment Strength on Shade Color"
+msgstr "阴影颜色受环境光影响"
+
+msgid "Mask Type"
+msgstr "遮罩类型"
+
+msgid "Flat"
+msgstr "平面化"
+
+msgid "SDF"
+msgstr "SDF（脸部阴影图）"
+
+msgid "Flat Mask Border"
+msgstr "平面化遮罩 边界"
+
+msgid "Flat Mask Blur"
+msgstr "平面化遮罩 模糊"
+
+msgid "Rim Shade"
+msgstr "边缘阴影"
+
+msgid "Fresnel Power"
+msgstr "菲涅尔强度"
+
+msgid "Reflection"
+msgstr "反射"
+
+msgid "Smoothness"
+msgstr "平滑度"
+
+msgid "Smoothness Texture"
+msgstr "平滑度贴图"
+
+msgid "Metallic"
+msgstr "金属度"
+
+msgid "Metallic Texture"
+msgstr "金属度贴图"
+
+msgid "Reflectance"
+msgstr "反射率"
+
+msgid "GSAA (Specular Anti-aliasing)"
+msgstr "GSAA（高光抗锯齿）"
+
+msgid "Specular"
+msgstr "高光"
+
+msgid "Multi Light Specular"
+msgstr "多光源高光"
+
+msgid "Toon Specular"
+msgstr "卡通高光"
+
+msgid "Specular Normal Map Strength"
+msgstr "高光 法线贴图强度"
+
+msgid "Specular Border"
+msgstr "高光 边界"
+
+msgid "Specular Blur"
+msgstr "高光 模糊"
+
+msgid "Environment Reflections"
+msgstr "环境反射"
+
+msgid "Reflection Normal Map Strength"
+msgstr "环境反射 法线贴图强度"
+
+msgid "Color Texture"
+msgstr "颜色贴图"
+
+msgid "Apply Transparency"
+msgstr "应用透明度"
+
+msgid "Cubemap Fallback"
+msgstr "备用反射 Cubemap"
+
+msgid "Cubemap Color"
+msgstr "Cubemap 颜色"
+
+msgid "Override Environment Cubemap"
+msgstr "始终使用备用 Cubemap"
+
+msgid "Enable Lighting for Fallback"
+msgstr "备用 Cubemap 启用照明"
+
+msgid "Blend UV1"
+msgstr "混合 UV1"
+
+msgid "Z-axis rotation cancellation"
+msgstr "Z轴旋转取消"
+
+msgid "Fix Perspective"
+msgstr "透视校正"
+
+msgid "VR Parallax Strength"
+msgstr "VR 视差强度"
+
+msgid "Blend"
+msgstr "混合强度"
+
+msgid "Shadow Mask"
+msgstr "阴影遮罩"
+
+msgid "Texture Blur"
+msgstr "贴图模糊"
+
+msgid "Use Custom Normal Map"
+msgstr "启用自定义法线贴图"
+
+msgid "Custom Normal Map"
+msgstr "自定义法线贴图"
+
+msgid "lilToon MatCap 2nd"
+msgstr "lilToon 第二 MatCap"
+
+msgid "Rim Light"
+msgstr "边缘光"
+
+msgid "Direct Light Width"
+msgstr "直射光宽度"
+
+msgid "Indirect Light Width"
+msgstr "间接光宽度"
+
+msgid "Indirect Light Color"
+msgstr "间接光 颜色"
+
+msgid "Indirect Light Border"
+msgstr "间接光 边界"
+
+msgid "Indirect Light Blur"
+msgstr "间接光 模糊"
+
+msgid "lilToon Glitter"
+msgstr "lilToon 闪粉"
+
+msgid "Glitter UV"
+msgstr "闪粉 UV"
+
+msgid "Color Texture UV"
+msgstr "颜色贴图 UV"
+
+msgid "Randomize Size"
+msgstr "大小随机化"
+
+msgid "Use Shape Texture"
+msgstr "启用形状贴图"
+
+msgid "Shape Texture"
+msgstr "形状贴图"
+
+msgid "Atlas"
+msgstr "图集拆分"
+
+msgid "Randomize Angle"
+msgstr "角度随机化"
+
+msgid "Particles"
+msgstr "颗粒"
+
+msgid "Particle Blink"
+msgstr "颗粒闪烁"
+
+msgid "Post Contrast"
+msgstr "对比度 (后处理)"
+
+msgid "Sensitivity"
+msgstr "视角灵敏度"
+
+msgid "lilToon Emission"
+msgstr "lilToon 自发光"
+
+msgid "Rim"
+msgstr "边缘"
+
+msgid "Blend Mask"
+msgstr "混合遮罩"
+
+msgid "Mask UV Animation"
+msgstr "遮罩 UV 动画"
+
+msgid "Blink"
+msgstr "闪烁"
+
+msgid "Use Gradation"
+msgstr "启用渐变"
+
+msgid "Gradation Texture"
+msgstr "渐变贴图"
+
+msgid "Gradation Speed"
+msgstr "渐变速度"
+
+msgid "Parallax Depth"
+msgstr "视差深度"
+
+msgid "Fluorescence"
+msgstr "荧光"
+
+msgid "lilToon Emission 2nd"
+msgstr "lilToon 第二自发光"
+
+msgid "Parallax"
+msgstr "视差"
+
+msgid "Parallax Occlusion (Heavy)"
+msgstr "视差遮蔽 POM（高负载）"
+
+msgid "Parallax Map"
+msgstr "视差贴图"
+
+msgid "Parallax Scale"
+msgstr "视差强度"
+
+msgid "Mode"
+msgstr "模式"
+
+msgid "Vertex"
+msgstr "顶点"
+
+msgid "Rim Color"
+msgstr "边缘 颜色"
+
+msgid "Rim Fresnel Power"
+msgstr "边缘 菲涅尔强度"
+
+msgid "Default without AudioLink"
+msgstr "没有 AudioLink 时的默认值"
+
+msgid "Mask Spectrum"
+msgstr "遮罩（频谱）"
+
+msgid "UV and Band"
+msgstr "UV 与频段"
+
+msgid "Start Position"
+msgstr "初始位置"
+
+msgid "Mask (RGB: Delay, Band, Strength)"
+msgstr "遮罩（RGB = 延迟/频段/强度）"
+
+msgid "Mask UV Mode"
+msgstr "遮罩 UV 模式"
+
+msgid "Apply to Main Color 2nd"
+msgstr "作用于第二主色"
+
+msgid "Apply to Main Color 3rd"
+msgstr "作用于第三主色"
+
+msgid "Apply to Emission"
+msgstr "作用于自发光"
+
+msgid "Apply to Emission Gradation"
+msgstr "作用于自发光渐变"
+
+msgid "Apply to Emission 2nd"
+msgstr "作用于第二自发光"
+
+msgid "Apply to Emission 2nd Gradation"
+msgstr "作用于第二自发光渐变"
+
+msgid "Apply to Vertices"
+msgstr "作用于顶点"
+
+msgid "Vertex UV Mode"
+msgstr "顶点 UV 模式"
+
+msgid "Vertex UV and Band"
+msgstr "顶点 UV 与频段"
+
+msgid "Vertex Start Position"
+msgstr "顶点 初始位置"
+
+msgid "Vertex Movement"
+msgstr "顶点 运动"
+
+msgid "Use Local Map"
+msgstr "使用本地 Map"
+
+msgid "Local Map"
+msgstr "本地 Map"
+
+msgid "Local Map Timing"
+msgstr "本地 Map 节拍"
+
+msgid "ID Mask"
+msgstr "ID 遮罩（按顶点 ID 隐藏）"
+
+msgid "VertexID"
+msgstr "顶点 ID"
+
+msgid "ID Source"
+msgstr "ID 来源"
+
+msgid "Hide Part 1"
+msgstr "隐藏第 1 部分"
+
+msgid "Hide Part 2"
+msgstr "隐藏第 2 部分"
+
+msgid "Hide Part 3"
+msgstr "隐藏第 3 部分"
+
+msgid "Hide Part 4"
+msgstr "隐藏第 4 部分"
+
+msgid "Hide Part 5"
+msgstr "隐藏第 5 部分"
+
+msgid "Hide Part 6"
+msgstr "隐藏第 6 部分"
+
+msgid "Hide Part 7"
+msgstr "隐藏第 7 部分"
+
+msgid "Hide Part 8"
+msgstr "隐藏第 8 部分"
+
+msgid "IDs Are Bitmaps"
+msgstr "ID 作为位掩码"
+
+msgid "Part 1 Start ID"
+msgstr "第 1 部分起始 ID"
+
+msgid "Part 2 Start ID"
+msgstr "第 2 部分起始 ID"
+
+msgid "Part 3 Start ID"
+msgstr "第 3 部分起始 ID"
+
+msgid "Part 4 Start ID"
+msgstr "第 4 部分起始 ID"
+
+msgid "Part 5 Start ID"
+msgstr "第 5 部分起始 ID"
+
+msgid "Part 6 Start ID"
+msgstr "第 6 部分起始 ID"
+
+msgid "Part 7 Start ID"
+msgstr "第 7 部分起始 ID"
+
+msgid "Part 8 Start ID"
+msgstr "第 8 部分起始 ID"
+
+msgid "Control Dissolve"
+msgstr "用于控制溶解"
+
+msgid "Part 1 Previous State"
+msgstr "第 1 部分切换前的状态"
+
+msgid "Part 2 Previous State"
+msgstr "第 2 部分切换前的状态"
+
+msgid "Part 3 Previous State"
+msgstr "第 3 部分切换前的状态"
+
+msgid "Part 4 Previous State"
+msgstr "第 4 部分切换前的状态"
+
+msgid "Part 5 Previous State"
+msgstr "第 5 部分切换前的状态"
+
+msgid "Part 6 Previous State"
+msgstr "第 6 部分切换前的状态"
+
+msgid "Part 7 Previous State"
+msgstr "第 7 部分切换前的状态"
+
+msgid "Part 8 Previous State"
+msgstr "第 8 部分切换前的状态"
+
+msgid "UV Tile Discard"
+msgstr "UV 分块隐藏 (UDIM)"
+
+msgid "Discard UV"
+msgstr "使用的 UV"
+
+msgid "Discard Mode"
+msgstr "隐藏方式"
+
+msgid "Pixel slower"
+msgstr "像素（较慢）"
+
+msgid "Hide Tile U3 V3"
+msgstr "隐藏 U3 V3"
+
+msgid "Hide Tile U2 V3"
+msgstr "隐藏 U2 V3"
+
+msgid "Hide Tile U1 V3"
+msgstr "隐藏 U1 V3"
+
+msgid "Hide Tile U0 V3"
+msgstr "隐藏 U0 V3"
+
+msgid "Hide Tile U3 V2"
+msgstr "隐藏 U3 V2"
+
+msgid "Hide Tile U2 V2"
+msgstr "隐藏 U2 V2"
+
+msgid "Hide Tile U1 V2"
+msgstr "隐藏 U1 V2"
+
+msgid "Hide Tile U0 V2"
+msgstr "隐藏 U0 V2"
+
+msgid "Hide Tile U3 V1"
+msgstr "隐藏 U3 V1"
+
+msgid "Hide Tile U2 V1"
+msgstr "隐藏 U2 V1"
+
+msgid "Hide Tile U1 V1"
+msgstr "隐藏 U1 V1"
+
+msgid "Hide Tile U0 V1"
+msgstr "隐藏 U0 V1"
+
+msgid "Hide Tile U3 V0"
+msgstr "隐藏 U3 V0"
+
+msgid "Hide Tile U2 V0"
+msgstr "隐藏 U2 V0"
+
+msgid "Hide Tile U1 V0"
+msgstr "隐藏 U1 V0"
+
+msgid "Hide Tile U0 V0"
+msgstr "隐藏 U0 V0"
+
+msgid "Outline"
+msgstr "轮廓"
+
+msgid "Tessellation"
+msgstr "曲面细分"
+
+msgid "Near Clipping"
+msgstr "近距离裁剪"
+
+msgid "Distance Clipping Canceller"
+msgstr "近距离裁剪消除"
+
+msgid "Unused"
+msgstr "未使用"
+
+msgid "VRChat Fallback"
+msgstr "VRChat 备用着色器"
+
+msgid "Shadow Ramp for Toon Standard Fallback"
+msgstr "备用 Toon Standard 的阴影渐变"
+
+msgid "Rendering and Stencil"
+msgstr "渲染与模板测试"
+
+msgid "Forward SrcBlend RGB"
+msgstr "基础光照 SrcBlend RGB"
+
+msgid "Forward DstBlend RGB"
+msgstr "基础光照 DstBlend RGB"
+
+msgid "Forward SrcBlend Alpha"
+msgstr "基础光照 SrcBlend Alpha"
+
+msgid "Forward DstBlend Alpha"
+msgstr "基础光照 DstBlend Alpha"
+
+msgid "Forward BlendOp RGB"
+msgstr "基础光照 BlendOp RGB"
+
+msgid "Forward BlendOp Alpha"
+msgstr "基础光照 BlendOp Alpha"
+
+msgid "ForwardAdd SrcBlend RGB"
+msgstr "附加光照 SrcBlend RGB"
+
+msgid "ForwardAdd DstBlend RGB"
+msgstr "附加光照 DstBlend RGB"
+
+msgid "ForwardAdd SrcBlend Alpha"
+msgstr "附加光照 SrcBlend Alpha"
+
+msgid "ForwardAdd DstBlend Alpha"
+msgstr "附加光照 DstBlend Alpha"
+
+msgid "ForwardAdd BlendOp RGB"
+msgstr "附加光照 BlendOp RGB"
+
+msgid "ForwardAdd BlendOp Alpha"
+msgstr "附加光照 BlendOp Alpha"
+
+msgid "ZClip"
+msgstr "深度裁剪 (ZClip)"
+
+msgid "ZWrite"
+msgstr "写入深度 (ZWrite)"
+
+msgid "ZTest"
+msgstr "深度测试 (ZTest)"
+
+msgid "Stencil Reference"
+msgstr "模板 参考值"
+
+msgid "Stencil Read Mask"
+msgstr "模板 读取掩码"
+
+msgid "Stencil Write Mask"
+msgstr "模板 写入掩码"
+
+msgid "Stencil Compare"
+msgstr "模板 比较函数"
+
+msgid "Stencil Pass"
+msgstr "模板 通过时"
+
+msgid "Stencil Fail"
+msgstr "模板 失败时"
+
+msgid "Stencil ZFail"
+msgstr "模板 深度失败时"
+
+msgid "Offset Factor"
+msgstr "深度偏移系数 (Offset Factor)"
+
+msgid "Offset Units"
+msgstr "深度偏移单位 (Offset Units)"
+
+msgid "Color Mask"
+msgstr "颜色写入通道"
+
+msgid "Shadow Caster Bias"
+msgstr "投影偏移 (Shadow Caster Bias)"
+
+msgid "Outline Rendering"
+msgstr "轮廓的渲染设置"
+
+msgid "Lit Color (Alpha: Strength)"
+msgstr "受光面颜色（A = 强度）"
+
+msgid "Lit Color from Main"
+msgstr "受光面颜色取自主色"
+
+msgid "Lit Range Scale"
+msgstr "受光面范围 倍率"
+
+msgid "Lit Range"
+msgstr "受光面范围"
+
+msgid "Lit Side Receives Shadow"
+msgstr "受光面接收投影"
+
+msgid "Width"
+msgstr "宽度"
+
+msgid "Width Mask"
+msgstr "宽度遮罩"
+
+msgid "Fix width by distance"
+msgstr "按距离补偿宽度"
+
+msgid "Vertex Color"
+msgstr "顶点颜色用途"
+
+msgid "R to Width"
+msgstr "R → 宽度"
+
+msgid "RGBA to Normal and Width"
+msgstr "RGBA → 法线和宽度"
+
+msgid "Remove Zero Width Vertices"
+msgstr "删除宽度为 0 的顶点"
+
+msgid "Vector Map"
+msgstr "方向贴图"
+
+msgid "Vector Map UV"
+msgstr "方向贴图 UV"
+
+msgid "Vector Strength"
+msgstr "方向强度"
+
+msgid "Depth Bias"
+msgstr "深度偏移"
+
+msgid "Disable in VR"
+msgstr "在 VR 中禁用"
+
+msgid "Cutoff"
+msgstr "透明裁剪阈值 (Cutoff)"
+
+msgid "Dither"
+msgstr "抖动 (Dither)"
+
+msgid "Dither Texture"
+msgstr "抖动贴图"
+
+msgid "Dither Max Value"
+msgstr "抖动最大值"
+
+msgid "Mask Texture"
+msgstr "遮罩贴图"
+
+msgid "Mask Scale"
+msgstr "遮罩倍率"
+
+msgid "Mask Adjustment"
+msgstr "遮罩调整"
+
+msgid "Alpha Boost for Point and Spot Lights"
+msgstr "点光源/聚光灯下的透明度提升"
+
+msgid "PrePass"
+msgstr "预通道 (PrePass)"
+
+msgid "PrePass Color"
+msgstr "预通道颜色"
+
+msgid "Out Type"
+msgstr "输出类型"
+
+msgid "Mono"
+msgstr "单色"
+
+msgid "PrePass Cutoff"
+msgstr "预通道裁剪阈值"
+
+msgid "Fur"
+msgstr "毛发"
+
+msgid "Fur Noise"
+msgstr "毛发噪点"
+
+msgid "Fur Mask"
+msgstr "毛发遮罩"
+
+msgid "Length Mask"
+msgstr "长度遮罩"
+
+msgid "Fur Direction"
+msgstr "毛发方向"
+
+msgid "Vertex Color to Vector"
+msgstr "用顶点颜色作为方向"
+
+msgid "Gravity"
+msgstr "重力"
+
+msgid "Randomize"
+msgstr "随机化"
+
+msgid "Ambient Occlusion"
+msgstr "毛发根部变暗 (AO)"
+
+msgid "Layer Counts"
+msgstr "层数"
+
+msgid "Layer Count"
+msgstr "层数"
+
+msgid "Root Width"
+msgstr "根部厚度"
+
+msgid "Length for Cutout"
+msgstr "镂空部分长度"
+
+msgid "Touch Strength"
+msgstr "触摸影响强度"
+
+msgid "Rim Fades in Bright Light"
+msgstr "边缘 亮处减弱"
+
+msgid "Fur Rendering"
+msgstr "毛发的渲染设置"
+
+msgid "Refraction"
+msgstr "折射"
+
+msgid "Refraction Strength"
+msgstr "折射强度"
+
+msgid "Refraction Fresnel Power"
+msgstr "折射菲涅尔强度"
+
+msgid "Gem"
+msgstr "宝石"
+
+msgid "Chromatic Aberration"
+msgstr "色差"
+
+msgid "Environment Contrast"
+msgstr "环境反射对比度"
+
+msgid "Environment Color"
+msgstr "环境反射颜色"
+
+msgid "Particle Loop"
+msgstr "粒子循环数"
+
+msgid "Particle Color"
+msgstr "粒子颜色"
+
+msgid "Get color from Main"
+msgstr "从主色获取颜色"
+
+msgid "Fake Shadow Direction"
+msgstr "假阴影方向"
+
+msgid "Edge Threshold"
+msgstr "边长阈值"
+
+msgid "Smoothing Strength"
+msgstr "平滑强度"
+
+msgid "Shrink"
+msgstr "收缩幅度"
+
+msgid "Max Factor"
+msgstr "最大细分数"

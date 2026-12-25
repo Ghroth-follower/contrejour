@@ -18,6 +18,9 @@ if (_Enable && _Emission__N__Enable)
     half amount = emi.a * mask * _Emission__N__Strength;
     amount *= lerp(1, blink, _Emission__N__Blink);
     amount *= lerp(1, dark, _Emission__N__DarkOnly);
+    #if defined(CONTREJOUR_BODY)
+    amount *= _CJEmissionScale;
+    #endif
     sd.postadd += emi.rgb * amount;
 }
 #endif

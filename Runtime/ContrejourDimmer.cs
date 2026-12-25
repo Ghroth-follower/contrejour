@@ -1,0 +1,61 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Ghroth.Contrejour
+{
+    /// <summary>
+    /// Settings of the in-game light menu. Everything is generated when the avatar is built (Editor/Dimmer/Build),
+    /// this component itself never reaches the uploaded avatar.
+    /// </summary>
+    [AddComponentMenu("Contrejour/Contrejour 调光菜单")]
+    [DisallowMultipleComponent]
+    public sealed class ContrejourDimmer : MonoBehaviour
+#if CJ_VRCSDK
+        , VRC.SDKBase.IEditorOnly
+#endif
+    {
+        [Serializable]
+        public sealed class Control
+        {
+            public bool enabled;
+            public float min;
+            public float max;
+            public float value;
+            public bool saved = true;
+            public bool synced = true;
+
+            public Control()
+            {
+            }
+
+            public Control(bool enabled, float min, float max, float value)
+            {
+                this.enabled = enabled;
+                this.min = min;
+                this.max = max;
+                this.value = value;
+            }
+        }
+
+        public string menuName = "调光";
+        public Texture2D menuIcon;
+
+        public bool masterToggle = true;
+        public bool masterDefault = true;
+        public bool masterSaved = true;
+        public bool masterSynced = true;
+
+        public bool keepMaterialValues = true;
+        public bool includeLilToon = true;
+        public List<GameObject> excludes = new List<GameObject>();
+
+        public Control minLight = new Control(true, 0f, 1f, 0.05f);
+        public Control maxLight = new Control(true, 0f, 1f, 1f);
+        public Control monochrome = new Control(false, 0f, 1f, 0f);
+        public Control unlit = new Control(false, 0f, 1f, 0f);
+        public Control saturation = new Control(false, 0f, 2f, 1f);
+        public Control temperature = new Control(false, -1f, 1f, 0f);
+        public Control emission = new Control(false, 0f, 2f, 1f);
+    }
+}

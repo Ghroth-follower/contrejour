@@ -1,4 +1,18 @@
 // Modified from NonToon 0.3.0 by lilxyzw. See LICENSE.
+// Dimmer (see Editor/Dimmer). Neutral values return the input untouched.
+half3 CJTemperatureTint(float t)
+{
+    if (t == 0) return 1;
+    half3 tint = t > 0 ? lerp(half3(1,1,1), half3(1,0.78,0.52), t) : lerp(half3(1,1,1), half3(0.62,0.82,1), -t);
+    return tint / dot(tint, half3(0.2126,0.7152,0.0722));
+}
+
+half3 CJSaturate(half3 color, float saturation)
+{
+    if (saturation == 1) return color;
+    return max(lerp(dot(color, half3(0.2126,0.7152,0.0722)), color, saturation), 0);
+}
+
 void SCCalculateEnvironmentLight(inout SCLightData lightSum, inout half3 env, inout SCShadingData sd, inout SCCustomData cd, SCVertexData vertex, half4 SHAr, half4 SHAg, half4 SHAb, half4 SHBr, half4 SHBg, half4 SHBb, half4 SHC)
 {
     half4 vB = vertex.Head.xyzz * vertex.Head.yzzx;
@@ -149,6 +163,13 @@ half4 frag(v2f i, bool isFront : SV_IsFrontFace) : SV_Target
     #if !defined(UNITY_PASS_FORWARDADD)
     sd.lightColor = max(sd.lightColor, _LightMin);
     #endif
+    sd.lightColor = lerp(sd.lightColor, dot(sd.lightColor, 0.333333), _CJMonochrome);
+    #if defined(UNITY_PASS_FORWARDADD)
+    sd.lightColor = lerp(sd.lightColor, 0, _CJUnlit);
+    #else
+    sd.lightColor = lerp(sd.lightColor, 1, _CJUnlit);
+    #endif
+    sd.lightColor *= CJTemperatureTint(_CJTemperature);
 
     __SC_PHASE_modifylight__
 
@@ -164,6 +185,7 @@ half4 frag(v2f i, bool isFront : SV_IsFrontFace) : SV_Target
 
     sd.col.rgb += sd.add;
     sd.col.rgb *= sd.lightColor;
+    sd.col.rgb = CJSaturate(sd.col.rgb, _CJSaturation);
     sd.col.rgb += sd.postadd;
 
     __SC_PHASE_postpixel__

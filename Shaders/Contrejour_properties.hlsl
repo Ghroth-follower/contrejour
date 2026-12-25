@@ -31,4 +31,9 @@ SC_BoxEnd
 SC_Box
 SC_float(_LightMin, 0, [SCRange(0,1)], "Light Min", "")
 SC_float(_LightMax, 1, [SCRange(0,5)], "Light Max", "")
+SC_float(_CJMonochrome, 0, [SCRange(0,1)], "Monochrome Light", "")
+SC_float(_CJUnlit, 0, [SCRange(0,1)], "Unlit", "")
+SC_float(_CJTemperature, 0, [SCRange(-1,1)], "Light Temperature", "")
+SC_float(_CJSaturation, 1, [SCRange(0,2)], "Final Saturation", "")
+SC_float(_CJEmissionScale, 1, [SCRange(0,2)], "Emission Scale", "")
 SC_BoxEnd

@@ -7,6 +7,8 @@
 ## lilToon
 
 The Shade and Glitter modules contain code ported from [lilToon](https://github.com/lilxyzw/lilToon) 2.4.1.
+`Shaders/Plus` is generated from lilToon 2.4.1: `Shaders/Plus/lil` holds its include files (three of them slightly changed, see `Tools~/build_plus.py`), the `.scshader` files are derived from its shaders and the labels from its localization.
+Code that lilToon took from others is listed in `Shaders/Plus/lil/Third Party Notices.md`.
 
 MIT License
 
@@ -29,3 +31,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## VRC Light Volumes
+
+`Shaders/Plus/lil/VRC Light Volumes` comes from [VRC Light Volumes](https://github.com/REDSIM/VRCLightVolumes), as distributed with lilToon. MIT License, Copyright (c) 2025 RED_SIM, see `license.txt` in that folder.

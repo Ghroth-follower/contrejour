@@ -1,0 +1,243 @@
+// Contrejour lighting for the lilToon based shaders.
+// NonToon light model by lilxyzw (zlib), see birp.hlsl one folder up for the original flow.
+// Careful: Shader Core's minifier removes spaces around brackets, so "#define X (..)" must not be used here.
+
+uniform float _CJStyle;               // 0: Contrejour, 1: lilToon
+uniform float _CJShade;               // use lilToon's shade in Contrejour style
+uniform float _CJLilBacklight;        // use lilToon's backlight in Contrejour style
+uniform float4 _CJBacklightColor;
+uniform float _CJBacklightStrength;
+uniform float _CJBacklightSharpness;
+uniform float _CJBacklightRange;
+uniform float _CJBacklightWidth;
+uniform float _CJBacklightShadowless;
+uniform uint _CJBacklightMaskChannel;
+uniform float _CJBacklightRelief;
+uniform float _CJBacklitSoften;
+uniform Texture2D _SharedMask;
+
+// Dimmer, neutral by default. lilToon's own _LightMinLimit, _LightMaxLimit, _MonochromeLighting and _AsUnlit do the rest.
+uniform float _CJSaturation;
+uniform float _CJTemperature;
+uniform float _CJEmissionScale;
+
+static float cjBacklight = 0; // share of the final light that comes from the backlit edge
+static float cjDimmed = 0;    // share of light that was taken away from the front
+static float3 cjPostAdd = 0;  // emission of the module slots
+static bool cjFinished = false;
+
+// Same functions as in birp.hlsl one folder up
+half3 CJTemperatureTint(float t)
+{
+    if (t == 0) return 1;
+    half3 tint = t > 0 ? lerp(half3(1,1,1), half3(1,0.78,0.52), t) : lerp(half3(1,1,1), half3(0.62,0.82,1), -t);
+    return tint / dot(tint, half3(0.2126,0.7152,0.0722));
+}
+half3 CJSaturate(half3 color, float saturation)
+{
+    if (saturation == 1) return color;
+    return max(lerp(dot(color, half3(0.2126,0.7152,0.0722)), color, saturation), 0);
+}
+
+// lilToon keeps its values, Contrejour style only decides whether they are used.
+// lilToon declares the uniforms of a feature only when the feature is compiled in.
+#if defined(LIL_FEATURE_SHADOW)
+    bool CJUseShadow() { return _UseShadow && (_CJStyle > 0.5 || _CJShade > 0.5); }
+    #define _UseShadow CJUseShadow()
+#endif
+#if defined(LIL_FEATURE_BACKLIGHT)
+    bool CJUseBacklight() { return _UseBacklight && (_CJStyle > 0.5 || _CJLilBacklight > 0.5); }
+    #define _UseBacklight CJUseBacklight()
+#endif
+
+// Up to 1 the scale fades the emission out in every blend mode, above 1 it brightens the color
+float4 CJEmissionScale() { return float2(max(_CJEmissionScale, 1), saturate(_CJEmissionScale)).xxxy; }
+#if defined(LIL_FEATURE_EMISSION_1ST)
+    float4 CJEmissionColor() { return _EmissionColor * CJEmissionScale(); }
+    #define _EmissionColor CJEmissionColor()
+#endif
+#if defined(LIL_FEATURE_EMISSION_2ND)
+    float4 CJEmission2ndColor() { return _Emission2ndColor * CJEmissionScale(); }
+    #define _Emission2ndColor CJEmission2ndColor()
+#endif
+
+#if defined(CJ_SCREEN_SHADOW)
+    // Fur: lilToon compiles it without realtime shadows, Contrejour style needs them to match the body
+    UNITY_DECLARE_SCREENSPACE_SHADOWMAP(_ShadowMapTexture);
+#endif
+
+float CJAttenuation(lilFragData fd)
+{
+    #if defined(LIL_PASS_FORWARDADD)
+        return fd.attenuation;
+    #elif defined(CJ_SCREEN_SHADOW)
+        float4 shadowCoord = ComputeScreenPos(mul(UNITY_MATRIX_VP, float4(fd.positionWS, 1)));
+        return UNITY_SAMPLE_SCREEN_SHADOW(_ShadowMapTexture, shadowCoord);
+    #elif defined(SHADOWS_SCREEN) && !defined(UNITY_NO_SCREENSPACE_SHADOWS)
+        float4 shadowCoord = ComputeScreenPos(mul(UNITY_MATRIX_VP, float4(fd.positionWS, 1)));
+        return unitySampleShadow(shadowCoord);
+    #else
+        return 1;
+    #endif
+}
+
+float3 CJVertexLighting(float3 positionWS)
+{
+    float3 sum = 0;
+    #if defined(VERTEXLIGHT_ON) && !defined(LIL_PASS_FORWARDADD)
+    float4 toLightX = unity_4LightPosX0 - positionWS.x;
+    float4 toLightY = unity_4LightPosY0 - positionWS.y;
+    float4 toLightZ = unity_4LightPosZ0 - positionWS.z;
+    float4 lengthSq = toLightX * toLightX + 0.000001;
+    lengthSq += toLightY * toLightY;
+    lengthSq += toLightZ * toLightZ;
+    float4 atten = saturate(saturate((25.0 - lengthSq * unity_4LightAtten0) * 0.111375) / (0.987725 + lengthSq * unity_4LightAtten0));
+    [unroll]
+    for (int i = 0; i < 4; i++) sum += unity_LightColor[i].rgb * atten[i];
+    #endif
+    return sum;
+}
+
+float3 CJHeadDirection(float3 positionWS)
+{
+    float3 forward = LIL_MATRIX_V._m20_m21_m22;
+    if (LIL_MATRIX_P._m33 != 0.0) return forward;
+    float3 head = lilHeadDirection(positionWS);
+    return normalize(head + forward * max(dot(-head, forward) * 2 + 0.25, 0));
+}
+
+// Outer contour from the depth texture. 1 when the world provides no depth texture, same as NonToon.
+float CJScreenRim(lilFragData fd)
+{
+    float rim = 1;
+    if (LIL_ENABLED_DEPTH_TEX)
+    {
+        rim = 0;
+        float random = frac(sin(dot(fd.positionCS.xy / _ScreenParams.xy, float2(12.9898,78.233))) * 36203.4357);
+        float2 offset = normalize(mul((float3x3)LIL_MATRIX_V, fd.origN)).xy * abs(LIL_MATRIX_P._m00_m11 / fd.positionCS.w) * 0.02 * _CJBacklightWidth;
+        offset *= _ScreenParams.xy;
+        if (_ProjectionParams.x > 0) offset.y = -offset.y;
+        [loop]
+        for (int i = 0; i < 8; i++)
+        {
+            float2 pixel = clamp(fd.positionCS.xy + offset * (i + random) * 0.125, 0, _ScreenParams.xy - 1);
+            float depth = lilLinearEyeDepth(LIL_GET_DEPTH_TEX_CS(pixel).r, pixel);
+            rim += saturate((depth - fd.positionCS.w - 0.2) * 2) * 0.125;
+        }
+        rim = saturate(rim);
+    }
+    return rim;
+}
+
+void CJApplyLight(inout lilFragData fd)
+{
+    if (_CJStyle < 0.5)
+    {
+        float3 head = CJHeadDirection(fd.positionWS);
+        #if defined(LIL_OUTLINE)
+            float contour = 0;
+        #else
+            float contour = CJScreenRim(fd);
+        #endif
+
+        // Main light
+        #if defined(LIL_PASS_FORWARDADD)
+            float3 direction = lilGetLightDirection(fd.positionWS);
+        #else
+            float3 direction = LIL_MAINLIGHT_DIRECTION;
+        #endif
+        float3 color = LIL_MAINLIGHT_COLOR * CJAttenuation(fd);
+        float3 directionSum = direction * dot(color, 0.333333);
+
+        bool cast = true;
+        #if !defined(SHADOWS_SCREEN) && !defined(CJ_SCREEN_SHADOW) && !defined(SHADOWS_DEPTH) && !defined(SHADOWS_CUBE) && !defined(POINT) && !defined(POINT_COOKIE) && !defined(SPOT)
+            cast = _CJBacklightShadowless > 0.5;
+        #endif
+        if (cast)
+        {
+            float factor = saturate(dot(direction, head) + 0.25);
+            float mix = (_CJBacklightRange - dot(fd.N, head) + dot(fd.N, direction)) * _CJBacklightSharpness + 0.5;
+            float rim = saturate(mix - (factor * 0.75 + 0.25)) * contour;
+            rim *= LIL_SAMPLE_2D(_SharedMask, sampler_MainTex, fd.uvMain)[_CJBacklightMaskChannel];
+            float keep = saturate(factor + rim * rim);
+            float3 edge = (keep - factor) * _CJBacklightStrength * _CJBacklightColor.rgb;
+            float lum = dot(color, 0.333333);
+            cjBacklight += lum * dot(edge, 0.333333);
+            cjDimmed += lum * (1 - keep) * saturate(0.5 - dot(direction, head) * 2);
+            color *= factor + edge;
+        }
+
+        // Environment light
+        float3 env = 0;
+        #if !defined(LIL_PASS_FORWARDADD)
+            InitializeSH(fd.positionWS); // also reads VRC Light Volumes
+            float3 res = float3(olSHAr.w, olSHAg.w, olSHAb.w) + float3(olSHBr.z, olSHBg.z, olSHBb.z) * 0.333333;
+            float3 l1 = float3(dot(olSHAr.rgb, head), dot(olSHAg.rgb, head), dot(olSHAb.rgb, head));
+            float3 envF = res + max(l1 * 0.666666, 0);
+            float3 envB = res - l1 * 0.666666;
+            #if defined(UNITY_COLORSPACE_GAMMA)
+                envF = LinearToGammaSpace(envF);
+                envB = LinearToGammaSpace(envB);
+            #endif
+            directionSum += olSHAr.rgb * 0.333333 + olSHAg.rgb * 0.333333 + olSHAb.rgb * 0.333333;
+            float3 envL = dot(directionSum, directionSum) == 0 ? 0 : normalize(directionSum);
+            float NdotL = dot(fd.N, envL);
+            float fakerim = saturate((NdotL - dot(head, envL) - 0.5) * 2) * saturate(NdotL * 3);
+            float3 edgeEnv = saturate(envB - envF) * fakerim * fakerim * contour * _CJBacklightStrength * _CJBacklightColor.rgb;
+            cjBacklight += dot(edgeEnv, 0.333333) * 1.2;
+            env = (CJVertexLighting(fd.positionWS) + envF + edgeEnv) * 1.2;
+        #endif
+
+        float3 total = env + color;
+        float lumTotal = max(dot(total, 0.333333), 0.0001);
+        cjBacklight = saturate(cjBacklight / lumTotal);
+        cjDimmed = saturate(cjDimmed / (lumTotal + cjDimmed));
+
+        #if defined(LIL_PASS_FORWARDADD)
+            total = min(total, _LightMaxLimit);
+            total = lerp(total, lilGray(total), _MonochromeLighting);
+            total = lerp(total, 0.0, _AsUnlit);
+        #else
+            LIL_CORRECT_LIGHTCOLOR_VS(total);
+        #endif
+
+        fd.lightColor = total;
+        fd.addLightColor = 0; // vertex lights are already part of the sum
+        fd.invLighting = saturate((1.0 - total) * sqrt(total));
+    }
+
+    if (_CJTemperature != 0)
+    {
+        float3 tint = CJTemperatureTint(_CJTemperature);
+        fd.lightColor *= tint;
+        fd.addLightColor *= tint;
+    }
+}
+
+// Once per pixel, after everything that is lit and before emission
+void CJFinish(inout lilFragData fd)
+{
+    if (cjFinished) return;
+    cjFinished = true;
+    if (_CJSaturation != 1) fd.col.rgb = CJSaturate(fd.col.rgb, _CJSaturation);
+    fd.col.rgb += cjPostAdd;
+}
+
+// Keeps the shade from covering the backlit edge
+void CJAfterShading(inout lilFragData fd)
+{
+    if (_CJStyle < 0.5 && _CJShade > 0.5)
+    {
+        float relief = max(saturate(cjBacklight * _CJBacklightRelief), saturate(cjDimmed * _CJBacklitSoften));
+        fd.col.rgb = lerp(fd.col.rgb, fd.albedo * fd.lightColor, relief);
+    }
+}
+
+#define BEFORE_OUTLINE_COLOR CJApplyLight(fd);
+#define BEFORE_SHADOW CJApplyLight(fd);
+#define OVERRIDE_SHADOW lilGetShading(fd LIL_SAMP_IN(sampler_MainTex)); CJAfterShading(fd);
+#if defined(LIL_GEM)
+    #define BEFORE_ANISOTROPY CJApplyLight(fd);
+#endif
+#define BEFORE_EMISSION_1ST CJFinish(fd);
+#define BEFORE_DISTANCE_FADE CJFinish(fd);

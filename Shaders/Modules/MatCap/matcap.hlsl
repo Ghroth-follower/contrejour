@@ -25,7 +25,13 @@ if (_Enable && _MatCap__N__Enable)
         gain = 0;
     }
 
+    #if defined(CONTREJOUR_PLUS)
+    // The colour is already lit there, sd.add is lit afterwards
+    sd.col.rgb *= keep;
+    sd.add = sd.add * keep + gain * _MatCap__N__Lighting;
+    #else
     sd.col.rgb = sd.col.rgb * keep + gain * _MatCap__N__Lighting;
+    #endif
     #if !defined(UNITY_PASS_FORWARDADD)
     sd.postadd += gain * (1 - _MatCap__N__Lighting);
     #endif
