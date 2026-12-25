@@ -23,20 +23,23 @@ NonToon 自带的模块（细节、高光、边缘光、Ramp 阴影等）可以�
 
 需要 Unity 2022.3、内置渲染管线（VRChat Avatars 工程）。
 
-1. 用 VCC 或 ALCOM 安装 **NonToon 0.3.0** 和 **Shader Core 0.3.0**。
-2. 在工程的 `Packages` 文件夹里执行：
+1. 在 VCC 或 ALCOM 里添加两个仓库地址：
 
    ```
-   git clone https://github.com/Ghroth-follower/contrejour.git com.ghroth.contrejour
+   https://lilxyzw.github.io/vpm-repos/vpm.json
+   https://ghroth-follower.github.io/contrejour/vpm.json
    ```
 
-   文件夹名必须是 `com.ghroth.contrejour`，否则 Shader Core 找不到文件。
+   也可以打开[安装页面](https://ghroth-follower.github.io/contrejour/)点按钮添加。第一个是 NonToon 和 Shader Core 的来源，缺了会装不上。
+2. 在工程的包管理里安装 **Contrejour**，NonToon 和 Shader Core 0.3.0 会自动装好。
 3. 打开工程，材质的 shader 选 `Contrejour`。首次导入会自动启用推荐模块；没有生效时点菜单 `Tools > Contrejour > Enable Recommended Modules`。
 4. 材质面板顶部的 Language 可以选中文。
 
+**以前用 `git clone` 安装过：** 先关闭 Unity，删掉 `Packages/com.ghroth.contrejour` 文件夹，再按上面的步骤安装。材质不会丢失引用。
+
 从 NonToon 切换过来的材质会保留原有参数。切换前请先备份材质。
 
-**更新：** 在 `Packages/com.ghroth.contrejour` 文件夹里执行 `git pull`，再回到 Unity 等待导入。
+**更新：** 在 VCC 或 ALCOM 里把 Contrejour 换成新版本。
 
 ## 从 lilToon 一键转换
 
