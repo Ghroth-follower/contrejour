@@ -1,0 +1,147 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh-CN\n"
+
+msgid "Glitter"
+msgstr "闪粉"
+
+msgid "Glitter 0"
+msgstr "闪粉 0"
+
+msgid "Glitter 1"
+msgstr "闪粉 1"
+
+msgid "Glitter 2"
+msgstr "闪粉 2"
+
+msgid "Glitter 3"
+msgstr "闪粉 3"
+
+msgid "Glitter 4"
+msgstr "闪粉 4"
+
+msgid "Glitter 5"
+msgstr "闪粉 5"
+
+msgid "Glitter 6"
+msgstr "闪粉 6"
+
+msgid "Glitter 7"
+msgstr "闪粉 7"
+
+msgid "Shape 0"
+msgstr "形状 0"
+
+msgid "Shape 1"
+msgstr "形状 1"
+
+msgid "Shape 2"
+msgstr "形状 2"
+
+msgid "Shape 3"
+msgstr "形状 3"
+
+msgid "Shape 4"
+msgstr "形状 4"
+
+msgid "Shape 5"
+msgstr "形状 5"
+
+msgid "Shape 6"
+msgstr "形状 6"
+
+msgid "Shape 7"
+msgstr "形状 7"
+
+msgid "Color Texture"
+msgstr "颜色贴图"
+
+msgid "Strength"
+msgstr "强度"
+
+msgid "Multiply Albedo"
+msgstr "乘以主颜色"
+
+msgid "Receive Lighting"
+msgstr "受光程度"
+
+msgid "Hide in Shade"
+msgstr "阴影中隐藏"
+
+msgid "UV"
+msgstr "UV"
+
+msgid "Tiling"
+msgstr "密度"
+
+msgid "Particle Size"
+msgstr "颗粒大小"
+
+msgid "Random Size"
+msgstr "随机大小"
+
+msgid "Random Color"
+msgstr "随机颜色"
+
+msgid "Twinkle Speed"
+msgstr "闪烁速度"
+
+msgid "Sensitivity"
+msgstr "视角灵敏度"
+
+msgid "Contrast"
+msgstr "对比度（越小越密）"
+
+msgid "Post Contrast"
+msgstr "后对比度"
+
+msgid "Angle Limit"
+msgstr "角度限制"
+
+msgid "Follow Light Direction"
+msgstr "跟随光照方向"
+
+msgid "Normal Strength"
+msgstr "法线强度"
+
+msgid "VR Parallax"
+msgstr "VR 视差"
+
+msgid "Shape Texture"
+msgstr "形状贴图"
+
+msgid "Atlas Columns and Rows"
+msgstr "图集列数与行数"
+
+msgid "Shape Tiling"
+msgstr "形状平铺"
+
+msgid "Random Rotation"
+msgstr "随机旋转"
+
+msgid "UV0"
+msgstr "UV0"
+
+msgid "UV1"
+msgstr "UV1"
+
+msgid "UV2"
+msgstr "UV2"
+
+msgid "UV3"
+msgstr "UV3"
+
+msgid "Own Mask"
+msgstr "独立遮罩"
+
+msgid "Own Mask Channel"
+msgstr "独立遮罩通道"
+
+msgid "Shared Mask Channel"
+msgstr "共享遮罩通道"
+
+msgid "Remap"
+msgstr "重映射"

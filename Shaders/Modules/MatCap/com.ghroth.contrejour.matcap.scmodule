@@ -1,0 +1,14 @@
+{
+    "name": "MatCaps Extra",
+    "uniqueID": "com.ghroth.contrejour.matcap",
+    "phases": [
+        {
+            "name": "MatCaps Extra",
+            "phase": "reflection",
+            "path": "matcap.hlsl",
+            "afters": [
+                "MatCaps"
+            ]
+        }
+    ]
+}

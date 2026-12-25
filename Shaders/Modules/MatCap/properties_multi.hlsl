@@ -1,0 +1,18 @@
+SC_Foldout(MatCap __N__)
+SC_uint(_MatCap__N__Enable, 0, [SCInHeader][SCToggle][SCConstValue(1,pixel)], "", "")
+SC_color(_MatCap__N__Color, (1,1,1,1), [SCCache][HDR][SCHDR], "", "")
+SC_Texture2D(_MatCap__N__Texture, "black", [], "Texture", "")
+SC_float(_MatCap__N__Strength, 1, [SCRange(0,1)], "Strength", "")
+SC_uint(_MatCap__N__BlendMode, 1, [SCEnum(Normal, 0, Add, 1, Screen, 2, Multiply, 3)], "Blend Mode", "")
+SC_float(_MatCap__N__MultiplyAlbedo, 0, [SCRange(0,1)], "Multiply Albedo", "")
+SC_float(_MatCap__N__Lighting, 1, [SCRange(0,1)], "Receive Lighting", "")
+SC_float(_MatCap__N__ShadeMask, 0, [SCRange(0,1)], "Hide in Shade", "")
+SC_float(_MatCap__N__NormalStrength, 1, [SCRange(0,1)], "Normal Strength", "")
+SC_float(_MatCap__N__Detail, 1, [SCRange(0,1)], "Detail Normal", "")
+SC_Texture2D(_MatCap__N__Mask, "white", [SCMask], "Own Mask", "")
+SC_uint(_MatCap__N__OwnMaskChannel, 0, [SCMaskChannel(_com_ghroth_contrejour_matcap_MatCap__N__Mask)], "Own Mask Channel", "")
+SC_Foldout(SimpleFoldout)
+SC_uint(_MatCap__N__MaskChannel, 3, [SCInHeader][SCMaskChannel], "Shared Mask Channel", "")
+SC_float4(_MatCap__N__MaskRemap, (1,0,0,0), [SCRemap], "Remap", "")
+SC_FoldoutEnd
+SC_FoldoutEnd

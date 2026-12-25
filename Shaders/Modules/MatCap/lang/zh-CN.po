@@ -1,0 +1,81 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh-CN\n"
+
+msgid "MatCaps Extra"
+msgstr "额外 MatCap"
+
+msgid "MatCap 0"
+msgstr "MatCap 0"
+
+msgid "MatCap 1"
+msgstr "MatCap 1"
+
+msgid "MatCap 2"
+msgstr "MatCap 2"
+
+msgid "MatCap 3"
+msgstr "MatCap 3"
+
+msgid "MatCap 4"
+msgstr "MatCap 4"
+
+msgid "MatCap 5"
+msgstr "MatCap 5"
+
+msgid "MatCap 6"
+msgstr "MatCap 6"
+
+msgid "MatCap 7"
+msgstr "MatCap 7"
+
+msgid "Texture"
+msgstr "贴图"
+
+msgid "Strength"
+msgstr "强度"
+
+msgid "Blend Mode"
+msgstr "混合模式"
+
+msgid "Normal"
+msgstr "普通"
+
+msgid "Add"
+msgstr "加算"
+
+msgid "Screen"
+msgstr "滤色"
+
+msgid "Multiply"
+msgstr "乘算"
+
+msgid "Multiply Albedo"
+msgstr "乘以主颜色"
+
+msgid "Receive Lighting"
+msgstr "受光程度"
+
+msgid "Hide in Shade"
+msgstr "阴影中隐藏"
+
+msgid "Normal Strength"
+msgstr "法线强度"
+
+msgid "Detail Normal"
+msgstr "细节法线"
+
+msgid "Own Mask"
+msgstr "独立遮罩"
+
+msgid "Own Mask Channel"
+msgstr "独立遮罩通道"
+
+msgid "Shared Mask Channel"
+msgstr "共享遮罩通道"
+
+msgid "Remap"
+msgstr "重映射"

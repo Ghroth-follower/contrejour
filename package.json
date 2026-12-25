@@ -1,0 +1,15 @@
+{
+  "name": "com.ghroth.contrejour",
+  "version": "0.1.0",
+  "displayName": "Contrejour",
+  "description": "VRChat PC toon shader derived from NonToon: tri-layer shade that cooperates with the backlight, plus stackable matcap, emission and glitter slots. Unofficial modified version, not affiliated with lilxyzw.",
+  "unity": "2022.3",
+  "author": {
+    "name": "Ghroth-follower",
+    "url": "https://github.com/Ghroth-follower/contrejour"
+  },
+  "vpmDependencies": {
+    "jp.lilxyzw.nontoon": "0.3.x",
+    "jp.lilxyzw.shadercore": "0.3.x"
+  }
+}

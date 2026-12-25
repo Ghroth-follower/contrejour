@@ -1,0 +1,101 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
+using jp.lilxyzw.shadercore;
+using UnityEditor;
+using UnityEngine;
+
+namespace Ghroth.Contrejour
+{
+    /// <summary>
+    /// Shader Core only enables the modules that sit next to the shader. This also enables NonToon's own
+    /// modules, once per project. Shader Core has no public API for it, so its settings are reached by reflection.
+    /// </summary>
+    internal static class ContrejourSetup
+    {
+        private const string ShaderGuid = "4c3d16c7d8164a5daf8d5d615126e04b";
+        private const string DoneKey = "com.ghroth.contrejour.setup";
+
+        private static readonly string[] Modules =
+        {
+            "com.ghroth.contrejour.shade",
+            "jp.lilxyzw.nontoon.details",
+            "jp.lilxyzw.nontoon.distancefade",
+            "jp.lilxyzw.nontoon.hairspecular",
+            "jp.lilxyzw.nontoon.lighten",
+            "jp.lilxyzw.nontoon.matcaps",
+            "jp.lilxyzw.nontoon.nearer",
+            "jp.lilxyzw.nontoon.rimlight",
+            "jp.lilxyzw.nontoon.rimshade",
+            "jp.lilxyzw.nontoon.shade",
+            "jp.lilxyzw.nontoon.specular",
+        };
+
+        private static readonly Dictionary<string, int> Slots = new()
+        {
+            {"com.ghroth.contrejour.matcap", 2},
+            {"com.ghroth.contrejour.emission", 2},
+            {"com.ghroth.contrejour.glitter", 1},
+        };
+
+        [InitializeOnLoadMethod]
+        private static void Init() => EditorApplication.delayCall += () =>
+        {
+            if (EditorUserSettings.GetConfigValue(DoneKey) == "1") return;
+            if (Apply()) EditorUserSettings.SetConfigValue(DoneKey, "1");
+        };
+
+        [MenuItem("Tools/Contrejour/Enable Recommended Modules")]
+        private static void Menu()
+        {
+            if (Apply()) Debug.Log("[Contrejour] Recommended modules are enabled.");
+        }
+
+        // Only adds what is missing. Slot counts that were raised by the user are kept.
+        private static bool Apply()
+        {
+            var path = AssetDatabase.GUIDToAssetPath(ShaderGuid);
+            if (string.IsNullOrEmpty(path)) return false;
+
+            try
+            {
+                var type = typeof(AttributeActions).Assembly.GetType("jp.lilxyzw.shadercore.ProjectSettings", true);
+                var args = new object[] {path, null, null};
+                type.GetMethod("GetShaderModules", BindingFlags.Public | BindingFlags.Static).Invoke(null, args);
+
+                var modules = (List<string>)args[1];
+                foreach (var id in Modules)
+                    if (!modules.Contains(id)) modules.Add(id);
+
+                var multi = (IList)args[2];
+                var settingType = multi.GetType().GetGenericArguments()[0];
+                var nameField = settingType.GetField("name");
+                var countField = settingType.GetField("count");
+                foreach (var slot in Slots)
+                {
+                    object setting = null;
+                    foreach (var m in multi)
+                        if ((string)nameField.GetValue(m) == slot.Key) setting = m;
+                    if (setting == null)
+                    {
+                        setting = Activator.CreateInstance(settingType);
+                        nameField.SetValue(setting, slot.Key);
+                        multi.Add(setting);
+                    }
+                    countField.SetValue(setting, Math.Max((int)countField.GetValue(setting), slot.Value));
+                }
+
+                var instance = type.BaseType.GetProperty("instance", BindingFlags.Public | BindingFlags.Static).GetValue(null);
+                type.GetMethod("Save", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly, null, Type.EmptyTypes, null).Invoke(instance, null);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[Contrejour] Could not enable modules automatically. Open a Contrejour material and use \"Select Modules\" instead.\n{e}");
+                return false;
+            }
+        }
+    }
+}

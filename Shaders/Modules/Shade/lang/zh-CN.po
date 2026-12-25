@@ -1,0 +1,90 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh-CN\n"
+
+msgid "Tri Shade"
+msgstr "三层阴影"
+
+msgid "Strength"
+msgstr "强度"
+
+msgid "Shade 1 Color"
+msgstr "第 1 层颜色"
+
+msgid "Shade 2 Color"
+msgstr "第 2 层颜色（A 为强度）"
+
+msgid "Shade 3 Color"
+msgstr "第 3 层颜色（A 为强度）"
+
+msgid "Border"
+msgstr "边界"
+
+msgid "Blur"
+msgstr "模糊"
+
+msgid "Normal Strength"
+msgstr "法线强度"
+
+msgid "Border Color"
+msgstr "边界颜色"
+
+msgid "Border Range"
+msgstr "边界颜色范围"
+
+msgid "Contrast"
+msgstr "对比度"
+
+msgid "Environment Lift"
+msgstr "环境光提亮"
+
+msgid "Backface Shade"
+msgstr "背面强制阴影"
+
+msgid "Light Direction NonToon to lilToon"
+msgstr "光照方向（0 = NonToon，1 = lilToon）"
+
+msgid "Backlight Edge Relief"
+msgstr "背光亮边让位"
+
+msgid "Backlit Front Relief"
+msgstr "逆光正面减淡"
+
+msgid "Color Textures"
+msgstr "阴影颜色贴图"
+
+msgid "Shade 1 Texture"
+msgstr "第 1 层贴图"
+
+msgid "Shade 2 Texture"
+msgstr "第 2 层贴图"
+
+msgid "Shade 3 Texture"
+msgstr "第 3 层贴图"
+
+msgid "Masks and AO"
+msgstr "遮罩与 AO"
+
+msgid "Strength Mask R"
+msgstr "强度遮罩 (R)"
+
+msgid "Blur Mask RGB"
+msgstr "模糊遮罩 (RGB 对应三层)"
+
+msgid "AO Map RGB"
+msgstr "AO 贴图 (RGB 对应三层)"
+
+msgid "AO Remap"
+msgstr "AO 重映射"
+
+msgid "Face SDF"
+msgstr "面部 SDF"
+
+msgid "SDF Map"
+msgstr "SDF 贴图"
+
+msgid "Blend Vertical Light"
+msgstr "混合垂直光照"
