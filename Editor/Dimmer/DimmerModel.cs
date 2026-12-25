@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.Rendering;
+using static Ghroth.Contrejour.ContrejourText;
 
 [assembly: InternalsVisibleTo("com.ghroth.contrejour.Dimmer.Build")]
 
@@ -32,8 +33,8 @@ namespace Ghroth.Contrejour.Dimmer
     {
         public DimmerKind kind;
         public string field;    // field name in ContrejourDimmer
-        public string label;
-        public string tooltip;
+        public LocalizedText label;
+        public LocalizedText tooltip;
         public string parameter;
         public float lower, upper; // limits of the range sliders in the inspector
         public Func<ContrejourDimmer, ContrejourDimmer.Control> get;
@@ -67,13 +68,27 @@ namespace Ghroth.Contrejour.Dimmer
 
         public static readonly ControlInfo[] Controls =
         {
-            new ControlInfo {kind = DimmerKind.MinLight, field = "minLight", label = "最低亮度", parameter = "MinLight", lower = 0, upper = 1, get = d => d.minLight, tooltip = "越暗的世界里，身体至少保持多亮"},
-            new ControlInfo {kind = DimmerKind.MaxLight, field = "maxLight", label = "最高亮度", parameter = "MaxLight", lower = 0, upper = 5, get = d => d.maxLight, tooltip = "越亮的世界里，身体最多有多亮"},
-            new ControlInfo {kind = DimmerKind.Monochrome, field = "monochrome", label = "光照去色", parameter = "Monochrome", lower = 0, upper = 1, get = d => d.monochrome, tooltip = "去掉世界灯光的颜色，只保留明暗"},
-            new ControlInfo {kind = DimmerKind.Unlit, field = "unlit", label = "无光照", parameter = "Unlit", lower = 0, upper = 1, get = d => d.unlit, tooltip = "1 = 完全不受世界灯光影响"},
-            new ControlInfo {kind = DimmerKind.Saturation, field = "saturation", label = "饱和度", parameter = "Saturation", lower = 0, upper = 2, get = d => d.saturation, tooltip = "1 = 原样"},
-            new ControlInfo {kind = DimmerKind.Temperature, field = "temperature", label = "色温", parameter = "Temperature", lower = -1, upper = 1, get = d => d.temperature, tooltip = "负数偏冷，正数偏暖，0 = 原样"},
-            new ControlInfo {kind = DimmerKind.Emission, field = "emission", label = "自发光", parameter = "Emission", lower = 0, upper = 2, get = d => d.emission, tooltip = "自发光倍率，1 = 原样"},
+            new ControlInfo {kind = DimmerKind.MinLight, field = "minLight", parameter = "MinLight", lower = 0, upper = 1, get = d => d.minLight,
+                label = new LocalizedText("最低亮度", "Min Brightness", "明るさの下限"),
+                tooltip = new LocalizedText("越暗的世界里，身体至少保持多亮", "How bright you stay at least in dark worlds", "暗いワールドでも最低限保つ明るさ")},
+            new ControlInfo {kind = DimmerKind.MaxLight, field = "maxLight", parameter = "MaxLight", lower = 0, upper = 5, get = d => d.maxLight,
+                label = new LocalizedText("最高亮度", "Max Brightness", "明るさの上限"),
+                tooltip = new LocalizedText("越亮的世界里，身体最多有多亮", "How bright you get at most in bright worlds", "明るいワールドでの明るさの上限")},
+            new ControlInfo {kind = DimmerKind.Monochrome, field = "monochrome", parameter = "Monochrome", lower = 0, upper = 1, get = d => d.monochrome,
+                label = new LocalizedText("光照去色", "Monochrome Light", "ライトのモノクロ化"),
+                tooltip = new LocalizedText("去掉世界灯光的颜色，只保留明暗", "Removes the color of the world's lights and keeps their brightness", "ワールドのライトの色を取り除き、明暗だけを残します")},
+            new ControlInfo {kind = DimmerKind.Unlit, field = "unlit", parameter = "Unlit", lower = 0, upper = 1, get = d => d.unlit,
+                label = new LocalizedText("无光照", "Unlit", "ライト無視"),
+                tooltip = new LocalizedText("1 = 完全不受世界灯光影响", "1 = not affected by the world's lights at all", "1 = ワールドのライトの影響をまったく受けません")},
+            new ControlInfo {kind = DimmerKind.Saturation, field = "saturation", parameter = "Saturation", lower = 0, upper = 2, get = d => d.saturation,
+                label = new LocalizedText("饱和度", "Saturation", "彩度"),
+                tooltip = new LocalizedText("1 = 原样", "1 = unchanged", "1 = 元のまま")},
+            new ControlInfo {kind = DimmerKind.Temperature, field = "temperature", parameter = "Temperature", lower = -1, upper = 1, get = d => d.temperature,
+                label = new LocalizedText("色温", "Color Temperature", "色温度"),
+                tooltip = new LocalizedText("负数偏冷，正数偏暖，0 = 原样", "Negative is colder, positive is warmer, 0 = unchanged", "マイナスは寒色、プラスは暖色、0 = 元のまま")},
+            new ControlInfo {kind = DimmerKind.Emission, field = "emission", parameter = "Emission", lower = 0, upper = 2, get = d => d.emission,
+                label = new LocalizedText("自发光", "Emission", "発光"),
+                tooltip = new LocalizedText("自发光倍率，1 = 原样", "Multiplier of the emission, 1 = unchanged", "発光の倍率、1 = 元のまま")},
         };
 
         public static IEnumerable<ControlInfo> Active(ContrejourDimmer dimmer) => Controls.Where(c =>
@@ -194,13 +209,13 @@ namespace Ghroth.Contrejour.Dimmer
                 if (users.Count == 0) return false;
                 if (animated(property))
                 {
-                    plan.problems.Add($"{info.label}：已有动画在控制 {property}，跳过以免互相覆盖");
+                    plan.problems.Add(T($"{info.label}：已有动画在控制 {property}，跳过以免互相覆盖", $"{info.label}: {property} is already animated, skipped so that they do not overwrite each other", $"{info.label}：{property} は既存のアニメーションで制御されているため、競合を避けてスキップしました"));
                     return false;
                 }
                 value = users[0].GetFloat(property);
                 float first = value;
                 if (users.Any(m => Mathf.Abs(m.GetFloat(property) - first) > 0.001f))
-                    plan.problems.Add($"{info.label}：各材质槽的 {property} 不同，统一使用第一个的值 {first:0.###}");
+                    plan.problems.Add(T($"{info.label}：各材质槽的 {property} 不同，统一使用第一个的值 {first:0.###}", $"{info.label}: {property} differs between the material slots, the value of the first one is used for all: {first:0.###}", $"{info.label}：マテリアルスロットごとに {property} が異なるため、最初の値 {first:0.###} に統一します"));
                 return true;
             }
 
@@ -236,9 +251,9 @@ namespace Ghroth.Contrejour.Dimmer
                 var users = Lil(property);
                 if (users.Count == 0) return;
                 var hsvg = users[0].GetVector(property);
-                if (animated(property)) plan.problems.Add($"{info.label}：已有动画在控制 {property}，lilToon 部分跳过");
+                if (animated(property)) plan.problems.Add(T($"{info.label}：已有动画在控制 {property}，lilToon 部分跳过", $"{info.label}: {property} is already animated, skipped for lilToon", $"{info.label}：{property} は既存のアニメーションで制御されているため、lilToon ではスキップしました"));
                 else if (!Exclusive(property, users) || users.Any(m => m.GetVector(property) != hsvg))
-                    plan.problems.Add($"{info.label}：各材质槽的 lilToon 颜色设置不同，lilToon 部分跳过（转换成 Contrejour Plus 后即可调节）");
+                    plan.problems.Add(T($"{info.label}：各材质槽的 lilToon 颜色设置不同，lilToon 部分跳过（转换成 Contrejour Plus 后即可调节）", $"{info.label}: the lilToon color settings differ between the material slots, skipped for lilToon (works after converting to Contrejour Plus)", $"{info.label}：マテリアルスロットごとに lilToon の色設定が異なるため、lilToon ではスキップしました（Contrejour Plus に変換すると調整できます）"));
                 else
                 {
                     Add(info, control, property + ".x", hsvg.x, _ => hsvg.x);
@@ -258,9 +273,9 @@ namespace Ghroth.Contrejour.Dimmer
                 if (layers.Length == 0) return;
                 foreach (var (property, users) in layers)
                 {
-                    if (animated(property)) plan.problems.Add($"{info.label}：已有动画在控制 {property}，lilToon 部分跳过");
+                    if (animated(property)) plan.problems.Add(T($"{info.label}：已有动画在控制 {property}，lilToon 部分跳过", $"{info.label}: {property} is already animated, skipped for lilToon", $"{info.label}：{property} は既存のアニメーションで制御されているため、lilToon ではスキップしました"));
                     else if (users.Any(m => !Lil(property).Contains(m) || m.GetColor(property) != users[0].GetColor(property)))
-                        plan.problems.Add($"{info.label}：各材质槽的 lilToon 颜色设置不同，lilToon 部分跳过（转换成 Contrejour Plus 后即可调节）");
+                        plan.problems.Add(T($"{info.label}：各材质槽的 lilToon 颜色设置不同，lilToon 部分跳过（转换成 Contrejour Plus 后即可调节）", $"{info.label}: the lilToon color settings differ between the material slots, skipped for lilToon (works after converting to Contrejour Plus)", $"{info.label}：マテリアルスロットごとに lilToon の色設定が異なるため、lilToon ではスキップしました（Contrejour Plus に変換すると調整できます）"));
                     else continue;
                     return;
                 }
@@ -292,12 +307,12 @@ namespace Ghroth.Contrejour.Dimmer
                 if (users.Count == 0) return false;
                 if (animated(property))
                 {
-                    plan.problems.Add($"{info.label}：已有动画在控制 {property}，lilToon 部分跳过");
+                    plan.problems.Add(T($"{info.label}：已有动画在控制 {property}，lilToon 部分跳过", $"{info.label}: {property} is already animated, skipped for lilToon", $"{info.label}：{property} は既存のアニメーションで制御されているため、lilToon ではスキップしました"));
                     return false;
                 }
                 if (all.Any(m => !users.Contains(m) && m.HasProperty(property) && m.HasProperty(use) && IsOn(m, use)))
                 {
-                    plan.problems.Add($"{info.label}：同一个 Renderer 上混有其他着色器的自发光，lilToon 部分跳过");
+                    plan.problems.Add(T($"{info.label}：同一个 Renderer 上混有其他着色器的自发光，lilToon 部分跳过", $"{info.label}: the renderer also has emission from other shaders, skipped for lilToon", $"{info.label}：同じ Renderer に他のシェーダーの発光が混在しているため、lilToon ではスキップしました"));
                     return false;
                 }
 
@@ -305,7 +320,7 @@ namespace Ghroth.Contrejour.Dimmer
                 bool bake = users.Any(m => Mathf.Abs(m.GetFloat(property) - blend) > 0.001f);
                 if (bake && users.Any(m => !own.Contains(m)))
                 {
-                    plan.problems.Add($"{info.label}：动画切换的材质与原材质的 {property} 不同，lilToon 部分跳过");
+                    plan.problems.Add(T($"{info.label}：动画切换的材质与原材质的 {property} 不同，lilToon 部分跳过", $"{info.label}: materials swapped in by animations have a different {property}, skipped for lilToon", $"{info.label}：アニメーションで切り替わるマテリアルの {property} が元と異なるため、lilToon ではスキップしました"));
                     return false;
                 }
                 if (bake) blend = 1;

@@ -40,14 +40,14 @@ namespace Ghroth.Contrejour
         [SerializeField] private float yaw;
         [SerializeField] private Vector2 scroll;
 
-        [MenuItem("Tools/Contrejour/新旧材质对比", false, 21)]
+        [MenuItem(ContrejourMenu.Tools + ContrejourMenu.Compare, false, 21)]
         private static void Open() => Show(ContrejourPlus.SelectedMaterials().Where(ContrejourPlus.IsPlus)
             .Select(m => (ContrejourConverter.SourceOf(m) as Material, m)).Where(p => p.Item1));
 
         public static void Show(IEnumerable<(Material original, Material converted)> materials)
         {
             var window = GetWindow<ContrejourCompare>();
-            window.titleContent = new GUIContent(T("新旧材质对比", "Compare Materials"));
+            window.titleContent = new GUIContent(T("新旧材质对比", "Compare Materials", "マテリアル比較"));
             window.minSize = new Vector2(Size * 4 + 60, 400);
             var list = materials.Select(m => new Pair {original = m.original, converted = m.converted}).ToList();
             if (list.Count == 0) return;
@@ -75,12 +75,11 @@ namespace Ghroth.Contrejour
         // ---------------------------------------------------------------- window
         private void OnGUI()
         {
-            EditorGUILayout.HelpBox(T("前三列用来检查转换是否准确：原材质、新材质的 lilToon 风格、两者差异（放大 8 倍）。最后一列是新材质现在的样子，Contrejour 风格本来就和原版不同。\n会动的效果（闪粉、滚动、AudioLink）每次渲染时间不同，有少量差异是正常的。",
-                "Columns: original, conversion in lilToon style, difference (x8), conversion as it is now. Animated effects always differ a little."), MessageType.Info);
+            EditorGUILayout.HelpBox(T("前三列用来检查转换是否准确：原材质、新材质的 lilToon 风格、两者差异（放大 8 倍）。最后一列是新材质现在的样子，Contrejour 风格本来就和原版不同。\n会动的效果（闪粉、滚动、AudioLink）每次渲染时间不同，有少量差异是正常的。", "The first three columns check the conversion: original, new material in lilToon style, difference (8x). The last column shows the new material as it is now. The Contrejour style is meant to look different.\nMoving effects (glitter, scrolling, AudioLink) always differ a little.", "左の 3 列は変換の確認用です：元のマテリアル、新しいマテリアルの lilToon スタイル、両者の差（8 倍）。最後の列は新しいマテリアルの現在の見た目で、Contrejour スタイルが元と違うのは正常です。\n動く効果（ラメ、スクロール、AudioLink）には常にわずかな差が出ます。"), MessageType.Info);
             EditorGUILayout.BeginHorizontal();
-            mesh = (Mesh)EditorGUILayout.ObjectField(T("模型（空 = 球体）", "Mesh (empty = sphere)"), mesh, typeof(Mesh), true);
-            yaw = EditorGUILayout.Slider(T("旋转", "Rotation"), yaw, -180, 180);
-            if (GUILayout.Button(T("重新渲染", "Render"), GUILayout.Width(90)))
+            mesh = (Mesh)EditorGUILayout.ObjectField(T("模型（空 = 球体）", "Mesh (empty = sphere)", "メッシュ（空 = 球）"), mesh, typeof(Mesh), true);
+            yaw = EditorGUILayout.Slider(T("旋转", "Rotation", "回転"), yaw, -180, 180);
+            if (GUILayout.Button(T("重新渲染", "Render", "再描画"), GUILayout.Width(90)))
             {
                 RenderAll();
                 GUIUtility.ExitGUI();
@@ -98,7 +97,7 @@ namespace Ghroth.Contrejour
                 if (!pair.open || pair.shots == null) continue;
                 foreach (var shot in pair.shots)
                 {
-                    EditorGUILayout.LabelField(shot.name + T($"　平均差 {shot.mean:0.00}，最大差 {shot.peak:0}（满分 255）", $"  mean {shot.mean:0.00}, max {shot.peak:0} of 255") + (shot.Different ? "　⚠" : ""));
+                    EditorGUILayout.LabelField(shot.name + T($"　平均差 {shot.mean:0.00}，最大差 {shot.peak:0}（满分 255）", $"  mean {shot.mean:0.00}, max {shot.peak:0} of 255", $"  平均差 {shot.mean:0.00}、最大差 {shot.peak:0}（最大 255）") + (shot.Different ? "　⚠" : ""));
                     var rect = GUILayoutUtility.GetRect(Size * 4, Size, GUILayout.ExpandWidth(false));
                     rect.width = Size;
                     foreach (var texture in new[] {shot.original, shot.same, shot.difference, shot.current})
@@ -114,9 +113,9 @@ namespace Ghroth.Contrejour
         private static string Status(Pair pair)
         {
             if (pair.error != null) return "✕ " + pair.error;
-            if (pair.shots == null) return T("未渲染", "Not rendered");
+            if (pair.shots == null) return T("未渲染", "Not rendered", "未描画");
             int count = pair.shots.Count(s => s.Different);
-            return count == 0 ? T("✓ 一致", "✓ Same") : T($"⚠ {count} 种光照下有差异", $"⚠ {count} light setup(s) differ");
+            return count == 0 ? T("✓ 一致", "✓ Same", "✓ 一致") : T($"⚠ {count} 种光照下有差异", $"⚠ {count} light setup(s) differ", $"⚠ {count} 種類のライトで差があります");
         }
 
         // ---------------------------------------------------------------- rendering
@@ -133,7 +132,7 @@ namespace Ghroth.Contrejour
                 {
                     var pair = pairs[i];
                     Clear(pair);
-                    if (!pair.original || !pair.converted) { pair.error = T("材质丢失", "Missing material"); continue; }
+                    if (!pair.original || !pair.converted) { pair.error = T("材质丢失", "Missing material", "マテリアルが見つかりません"); continue; }
                     if (EditorUtility.DisplayCancelableProgressBar("Contrejour", pair.converted.name, (float)i / pairs.Count)) break;
                     try { pair.shots = RenderPair(preview, pair); }
                     catch (Exception e)
@@ -155,11 +154,11 @@ namespace Ghroth.Contrejour
 
         private static (string name, Action<PreviewRenderUtility> setup)[] Setups => new (string, Action<PreviewRenderUtility>)[]
         {
-            (T("正面光", "Front light"), p => Lights(p, Quaternion.Euler(30, 20, 0), 1, 0.2f)),
-            (T("侧光", "Side light"), p => Lights(p, Quaternion.Euler(10, 90, 0), 1, 0.2f)),
-            (T("逆光", "Backlight"), p => Lights(p, Quaternion.Euler(20, 170, 0), 1, 0.2f)),
-            (T("只有环境光", "Ambient only"), p => Lights(p, Quaternion.identity, 0, 0.35f)),
-            (T("暗处 + 点光源", "Dark with a point light"), p =>
+            (T("正面光", "Front light", "正面光"), p => Lights(p, Quaternion.Euler(30, 20, 0), 1, 0.2f)),
+            (T("侧光", "Side light", "横からの光"), p => Lights(p, Quaternion.Euler(10, 90, 0), 1, 0.2f)),
+            (T("逆光", "Backlight", "逆光"), p => Lights(p, Quaternion.Euler(20, 170, 0), 1, 0.2f)),
+            (T("只有环境光", "Ambient only", "環境光のみ"), p => Lights(p, Quaternion.identity, 0, 0.35f)),
+            (T("暗处 + 点光源", "Dark with a point light", "暗所 + ポイントライト"), p =>
             {
                 Lights(p, Quaternion.Euler(50, -30, 0), 0.1f, 0.05f);
                 var light = p.lights[1];

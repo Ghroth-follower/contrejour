@@ -22,7 +22,7 @@ namespace Ghroth.Contrejour
             return paths;
         }
 
-        [MenuItem("Tools/Contrejour/Sync VRChat Fallback")]
+        [MenuItem(ContrejourMenu.Tools + ContrejourMenu.Fallback)]
         private static void SyncAll()
         {
             int count = 0;
@@ -34,7 +34,7 @@ namespace Ghroth.Contrejour
                 count++;
             }
             AssetDatabase.SaveAssets();
-            Debug.Log($"[Contrejour] Updated {count} material(s).");
+            Debug.Log(ContrejourText.T($"[Contrejour] 已更新 {count} 个材质。", $"[Contrejour] Updated {count} material(s).", $"[Contrejour] {count} 個のマテリアルを更新しました。"));
         }
 
         private static bool Sync(Material material)

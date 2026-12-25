@@ -46,10 +46,10 @@ namespace Ghroth.Contrejour
             if (Apply()) EditorUserSettings.SetConfigValue(DoneKey, "1");
         };
 
-        [MenuItem("Tools/Contrejour/Enable Recommended Modules")]
+        [MenuItem(ContrejourMenu.Tools + ContrejourMenu.Modules)]
         private static void Menu()
         {
-            if (Apply()) Debug.Log("[Contrejour] Recommended modules are enabled.");
+            if (Apply()) Debug.Log(ContrejourText.T("[Contrejour] 推荐模块已启用。", "[Contrejour] Recommended modules are enabled.", "[Contrejour] 推奨モジュールを有効にしました。"));
         }
 
         private static bool Apply()
@@ -106,7 +106,8 @@ namespace Ghroth.Contrejour
             }
             catch (Exception e)
             {
-                Debug.LogWarning($"[Contrejour] Could not enable modules automatically. Open a Contrejour material and use \"Select Modules\" instead.\n{e}");
+                Debug.LogWarning(ContrejourText.T("[Contrejour] 无法自动启用模块，请打开 Contrejour 材质，用“Select Modules”手动启用。\n", "[Contrejour] Could not enable modules automatically. Open a Contrejour material and use \"Select Modules\" instead.\n",
+                    "[Contrejour] モジュールを自動で有効にできませんでした。Contrejour マテリアルを開き、\"Select Modules\" で有効にしてください。\n") + e);
                 return false;
             }
         }

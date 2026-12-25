@@ -43,16 +43,15 @@ Materials switched over from NonToon keep their settings. Back them up first.
 
 **Updating:** select the new version of Contrejour in VCC or ALCOM.
 
-> [!NOTE]
-> The converter and light menu commands, the light menu's settings and its in-game labels are currently only in Chinese. This page gives the Chinese name followed by its meaning.
+**Language:** the converter and the light menu are in English, Chinese and Japanese. They follow the Language setting of the material inspector, and the drop-down at the top of the converter window and of the light menu component overrides it. Menu commands are always in English with the Chinese name behind it.
 
 ## One-click lilToon conversion
 
-In the scene, **right-click the avatar > Contrejour > 一键转换 lilToon（整个 Avatar）** (convert the whole avatar). To convert only materials, right-click them or their folder in the Project window > Contrejour > 一键转换 lilToon 材质 (convert lilToon materials).
+In the scene, **right-click the avatar > Contrejour > Convert lilToon on Avatar**. To convert only materials, right-click them or their folder in the Project window > Contrejour > Convert lilToon Materials.
 
 - New materials are saved in a `Contrejour` folder next to the originals. Original materials, animations and controllers are never modified.
 - Animations that swap materials are copied and pointed to the new materials. Animations that change values need no work, because the property names are the same as in lilToon.
-- Undo scene changes with Ctrl+Z, or right-click the avatar > Contrejour > 还原为转换前的材质 (restore the original materials).
+- Undo scene changes with Ctrl+Z, or right-click the avatar > Contrejour > Restore Original Materials.
 - A report lists what is off by default and what could not be converted. Its Compare button shows old and new materials under the same lights.
 
 Converted materials use the `Contrejour Plus/…` shaders. Every regular lilToon shader has a counterpart. Contrejour's own settings are at the top of the inspector:
@@ -65,15 +64,16 @@ Converted materials use the `Contrejour Plus/…` shaders. Every regular lilToon
 
 The right-click menu has the same three settings and applies them to all selected materials or a whole avatar.
 
-- **Animations made after the conversion** that turn on a disabled feature need one more step: right-click the avatar > Contrejour > 更新动画用到的功能 (update animated features). Without it they have no effect in game.
+- **Animations made after the conversion** that turn on a disabled feature need one more step: right-click the avatar > Contrejour > Update Animated Features. Without it they have no effect in game.
 - **Extra slots** (2 matcaps, 2 emissions, 1 glitter) come after lilToon's own. Change their number with `Select Modules`.
 
 ## Light menu
 
 Light Limit Changer does not support this shader, so Contrejour has its own menu. It requires [Modular Avatar](https://modular-avatar.nadena.dev/) 1.13 or newer.
 
-1. Select the avatar and use `GameObject > Contrejour > 添加调光菜单` (add light menu).
+1. Select the avatar and use `GameObject > Contrejour > Add Light Menu`.
 2. Tick the controls you want. Only minimum and maximum brightness are on by default. Each control has a range, a default value, and saved and synced options.
+   `In-Game Menu Language` sets the language of the menu in VRChat. Automatic uses the language of your editor when you upload.
 3. The menu is generated when you upload or enter Play mode. Your files are not changed.
 
 It controls Contrejour, Contrejour Plus and unconverted lilToon materials together, so the whole avatar changes evenly. Materials keep their own values until you touch the menu. It uses 17 bits of synced parameters by default and 57 with everything on.

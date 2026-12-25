@@ -2,7 +2,8 @@
     "name": "com.ghroth.contrejour.Editor",
     "rootNamespace": "Ghroth.Contrejour",
     "references": [
-        "jp.lilxyzw.shadercore"
+        "jp.lilxyzw.shadercore",
+        "com.ghroth.contrejour.Localization"
     ],
     "includePlatforms": [
         "Editor"

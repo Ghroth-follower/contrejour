@@ -3,18 +3,20 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using static Ghroth.Contrejour.ContrejourText;
 
 namespace Ghroth.Contrejour.Dimmer
 {
     [CustomEditor(typeof(ContrejourDimmer))]
     internal sealed class DimmerEditor : Editor
     {
-        private const string MenuPath = "GameObject/Contrejour/添加调光菜单";
+        private const string MenuPath = ContrejourMenu.Object + ContrejourMenu.LightMenu;
 
         /// <summary>Set by the Modular Avatar part of the plugin. Lets the user pick where the menu goes.</summary>
         internal static Action<ContrejourDimmer> SelectMenu;
 
         private bool _dirty = true;
+        private Language _language;
         private bool _showProblems;
         private Transform _root;
         private Component _llc;
@@ -40,38 +42,42 @@ namespace Ghroth.Contrejour.Dimmer
         public override void OnInspectorGUI()
         {
             var dimmer = (ContrejourDimmer)target;
+            EditorGUIUtility.labelWidth = Mathf.Max(EditorGUIUtility.labelWidth, 200f); // the inspector resets it for the next component
+            DrawLanguage();
+            if (_language != Current) _dirty = true; // the notes are stored as text
             if (_dirty && Event.current.type == EventType.Layout) Analyze(dimmer);
 
             DrawRequirements();
-            if (!_root) EditorGUILayout.HelpBox("请把这个组件放在 Avatar（带 VRC Avatar Descriptor 的物体）自身或它的子物体上。", MessageType.Error);
-            if (_duplicates > 0) EditorGUILayout.HelpBox("这个 Avatar 上有多个调光组件，只有第一个会生效，请删掉多余的。", MessageType.Warning);
+            if (!_root) EditorGUILayout.HelpBox(T("请把这个组件放在 Avatar（带 VRC Avatar Descriptor 的物体）自身或它的子物体上。", "Put this component on the avatar (the object with the VRC Avatar Descriptor) or on one of its children.", "このコンポーネントは、アバター（VRC Avatar Descriptor のあるオブジェクト）またはその子オブジェクトに付けてください。"), MessageType.Error);
+            if (_duplicates > 0) EditorGUILayout.HelpBox(T("这个 Avatar 上有多个调光组件，只有第一个会生效，请删掉多余的。", "This avatar has several light menu components. Only the first one is used, please remove the others.", "このアバターには明るさメニューが複数あります。最初の 1 つだけが有効です。余分なものは削除してください。"), MessageType.Warning);
             DrawLlc();
 
             serializedObject.Update();
             EditorGUI.BeginChangeCheck();
 
-            EditorGUILayout.LabelField("菜单", EditorStyles.boldLabel);
-            Field("menuName", "菜单名称", "");
-            Field("menuIcon", "菜单图标", "可以留空");
-            Field("masterToggle", "加入总开关", "关闭总开关时，所有材质回到自己原本的数值");
+            EditorGUILayout.LabelField(T("菜单", "Menu", "メニュー"), EditorStyles.boldLabel);
+            LanguagePopup(serializedObject.FindProperty("menuLanguage"));
+            Field("menuName", T("菜单名称", "Menu Name", "メニュー名"), T("留空时使用菜单语言对应的默认名称", "Leave empty for the default name in the menu's language", "空の場合は、メニューの言語に合わせた既定の名前になります"));
+            Field("menuIcon", T("菜单图标", "Menu Icon", "メニューアイコン"), T("可以留空", "Optional", "空でもかまいません"));
+            Field("masterToggle", T("加入总开关", "Add Main Switch", "メインスイッチを追加"), T("关闭总开关时，所有材质回到自己原本的数值", "While it is off, all materials use their own values", "オフの間は、すべてのマテリアルが元の値に戻ります"));
             if (serializedObject.FindProperty("masterToggle").boolValue)
             {
                 EditorGUI.indentLevel++;
-                Field("masterDefault", "默认打开", "");
+                Field("masterDefault", T("默认打开", "On by Default", "初期状態でオン"), "");
                 Toggles("masterSaved", "masterSynced");
                 EditorGUI.indentLevel--;
             }
-            if (SelectMenu != null && _root && GUILayout.Button("选择安装到哪个菜单（默认为最外层）")) SelectMenu(dimmer);
+            if (SelectMenu != null && _root && GUILayout.Button(T("选择安装到哪个菜单（默认为最外层）", "Choose where the menu is installed (default: top level)", "メニューの追加先を選択（既定は最上位）"))) SelectMenu(dimmer);
 
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("调节项目", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(T("调节项目", "Controls", "調整項目"), EditorStyles.boldLabel);
             foreach (var info in DimmerModel.Controls) DrawControl(info);
 
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("范围", EditorStyles.boldLabel);
-            Field("keepMaterialValues", "默认位置保持材质原值", "开启：不碰菜单时，每个材质都和你在 Unity 里调好的一样；转动旋钮才会改变。\n关闭：所有材质统一使用上面填写的默认值。\n只影响最低/最高亮度、去色、无光照；其余项目始终以材质自身为基准。");
-            Field("includeLilToon", "同时控制 lilToon 材质", "让还没有转换的 lilToon 材质一起变暗/变亮。\nlilToon 没有专门的饱和度和色温属性，只能改贴图颜色设置，所以同一个 Renderer 的各材质槽设置不同时会跳过这两项（见下方“需要留意的地方”）。");
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("excludes"), new GUIContent("排除物体", "这些物体和它们的子物体不受调光影响"), true);
+            EditorGUILayout.LabelField(T("范围", "Scope", "対象"), EditorStyles.boldLabel);
+            Field("keepMaterialValues", T("默认位置保持材质原值", "Keep Material Values at Default", "初期位置ではマテリアルの値を保つ"), T("开启：不碰菜单时，每个材质都和你在 Unity 里调好的一样；转动旋钮才会改变。\n关闭：所有材质统一使用上面填写的默认值。\n只影响最低/最高亮度、去色、无光照；其余项目始终以材质自身为基准。", "On: until you touch the menu, every material looks the way you set it up in Unity.\nOff: all materials use the default values above.\nOnly for min/max brightness, monochrome light and unlit. The other controls are always relative to the material.", "オン：メニューを操作するまで、各マテリアルは Unity で設定したままの見た目です。\nオフ：すべてのマテリアルに上の初期値を使います。\n明るさの下限/上限、ライトのモノクロ化、ライト無視だけに影響します。その他の項目は常にマテリアル自身の値が基準です。"));
+            Field("includeLilToon", T("同时控制 lilToon 材质", "Control lilToon Materials Too", "lilToon マテリアルも制御する"), T("让还没有转换的 lilToon 材质一起变暗/变亮。\nlilToon 没有专门的饱和度和色温属性，只能改贴图颜色设置，所以同一个 Renderer 的各材质槽设置不同时会跳过这两项（见下方“需要留意的地方”）。", "Also changes lilToon materials that are not converted yet.\nlilToon has no properties of its own for saturation and temperature, so its color settings are animated instead. Both are skipped on renderers whose material slots have different color settings (see \"Notes\" below).", "まだ変換していない lilToon マテリアルも一緒に調整します。\nlilToon には彩度と色温度の専用プロパティがなく、色設定を変更するため、同じ Renderer のマテリアルスロットで設定が異なる場合はこの 2 項目をスキップします（下の「注意点」を参照）。"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("excludes"), new GUIContent(T("排除物体", "Excluded Objects", "除外するオブジェクト"), T("这些物体和它们的子物体不受调光影响", "These objects and their children are not changed by the menu", "これらのオブジェクトとその子はメニューの影響を受けません")), true);
 
             bool changed = EditorGUI.EndChangeCheck();
             serializedObject.ApplyModifiedProperties();
@@ -79,7 +85,7 @@ namespace Ghroth.Contrejour.Dimmer
 
             EditorGUILayout.Space();
             int cost = DimmerModel.Cost(dimmer);
-            EditorGUILayout.HelpBox($"占用同步参数：{cost} / 256 bit\n（每个同步的旋钮 8 bit，总开关 1 bit。取消“同步”不占用，但只有自己能看到变化）", MessageType.Info);
+            EditorGUILayout.HelpBox(T($"占用同步参数：{cost} / 256 bit\n（每个同步的旋钮 8 bit，总开关 1 bit。取消“同步”不占用，但只有自己能看到变化）", $"Synced parameters: {cost} / 256 bits\n(8 bits per synced dial, 1 bit for the main switch. Without \"Synced\" a control costs nothing, but only you see the change)", $"同期パラメーター：{cost} / 256 bit\n（同期するダイヤルは 1 つ 8 bit、メインスイッチは 1 bit。「同期」をオフにすると消費しませんが、変化は自分にしか見えません）"), MessageType.Info);
             DrawSummary();
         }
 
@@ -90,20 +96,21 @@ namespace Ghroth.Contrejour.Dimmer
             missing.Add("VRChat SDK - Avatars");
 #endif
 #if !CJ_NDMF
-            missing.Add("NDMF 1.8.0 或更新版本");
+            missing.Add(T("NDMF 1.8.0 或更新版本", "NDMF 1.8.0 or newer", "NDMF 1.8.0 以降"));
 #endif
 #if !CJ_MA
-            missing.Add("Modular Avatar 1.13.0 或更新版本");
+            missing.Add(T("Modular Avatar 1.13.0 或更新版本", "Modular Avatar 1.13.0 or newer", "Modular Avatar 1.13.0 以降"));
 #endif
             if (missing.Count == 0) return;
-            EditorGUILayout.HelpBox("调光菜单现在不会生效。请在 VCC / ALCOM 里安装（或升级）：\n・" + string.Join("\n・", missing) + "\n安装 Modular Avatar 时会自动带上 NDMF。", MessageType.Error);
+            EditorGUILayout.HelpBox(T("调光菜单现在不会生效。请在 VCC / ALCOM 里安装（或升级）：", "The light menu does not work yet. Install or update in VCC / ALCOM:", "明るさメニューはまだ機能しません。VCC / ALCOM で次をインストールまたは更新してください：")
+                + "\n・" + string.Join("\n・", missing) + "\n" + T("安装 Modular Avatar 时会自动带上 NDMF。", "NDMF is installed together with Modular Avatar.", "NDMF は Modular Avatar と一緒にインストールされます。"), MessageType.Error);
         }
 
         private void DrawLlc()
         {
             if (!_llc) return;
-            EditorGUILayout.HelpBox("这个 Avatar 上还有 Light Limit Changer。两个工具会争抢同一批材质属性（LLC 也会把 Contrejour Plus 识别成 lilToon）。\n建议只保留本组件；如果一定要同时使用，请关闭下面的“同时控制 lilToon 材质”，并在 LLC 里排除使用 Contrejour 的物体。", MessageType.Warning);
-            if (GUILayout.Button("选中 Light Limit Changer 所在物体")) Selection.activeGameObject = _llc.gameObject;
+            EditorGUILayout.HelpBox(T("这个 Avatar 上还有 Light Limit Changer。两个工具会争抢同一批材质属性（LLC 也会把 Contrejour Plus 识别成 lilToon）。\n建议只保留本组件；如果一定要同时使用，请关闭下面的“同时控制 lilToon 材质”，并在 LLC 里排除使用 Contrejour 的物体。", "This avatar also has Light Limit Changer. Both tools animate the same material properties (LLC also takes Contrejour Plus for lilToon).\nIt is best to keep only this component. To use both, turn off \"Control lilToon Materials Too\" below and exclude the objects with Contrejour in LLC.", "このアバターには Light Limit Changer もあります。両者は同じマテリアルプロパティを制御します（LLC は Contrejour Plus も lilToon と認識します）。\nこのコンポーネントだけを残すことをおすすめします。併用する場合は、下の「lilToon マテリアルも制御する」をオフにし、LLC 側で Contrejour を使うオブジェクトを除外してください。"), MessageType.Warning);
+            if (GUILayout.Button(T("选中 Light Limit Changer 所在物体", "Select the object with Light Limit Changer", "Light Limit Changer のあるオブジェクトを選択"))) Selection.activeGameObject = _llc.gameObject;
         }
 
         private void DrawControl(ControlInfo info)
@@ -120,7 +127,7 @@ namespace Ghroth.Contrejour.Dimmer
 
             float low = min.floatValue, high = max.floatValue;
             EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.PrefixLabel(new GUIContent("旋钮范围", "旋钮 0% 和 100% 对应的数值"));
+            EditorGUILayout.PrefixLabel(new GUIContent(T("旋钮范围", "Dial Range", "ダイヤルの範囲"), T("旋钮 0% 和 100% 对应的数值", "The values at 0% and 100% of the dial", "ダイヤルの 0% と 100% に対応する値")));
             int indent = EditorGUI.indentLevel;
             EditorGUI.indentLevel = 0;
             low = EditorGUILayout.DelayedFloatField(low, GUILayout.Width(50));
@@ -132,20 +139,29 @@ namespace Ghroth.Contrejour.Dimmer
             high = Mathf.Clamp(high, low, info.upper);
             if (low != min.floatValue) min.floatValue = low;
             if (high != max.floatValue) max.floatValue = high;
-            if (high - low <= 0.0001f) EditorGUILayout.HelpBox("范围为零，这一项不会生成。", MessageType.Warning);
+            if (high - low <= 0.0001f) EditorGUILayout.HelpBox(T("范围为零，这一项不会生成。", "The range is zero, this control is left out.", "範囲がゼロのため、この項目は生成されません。"), MessageType.Warning);
             else
             {
-                float v = EditorGUILayout.Slider(new GUIContent("默认值", "新进房间、没有动过菜单时旋钮停在的位置"), value.floatValue, low, high);
+                float v = EditorGUILayout.Slider(new GUIContent(T("默认值", "Default", "初期値"), T("新进房间、没有动过菜单时旋钮停在的位置", "Where the dial is until you touch the menu", "メニューを操作していないときのダイヤルの位置")), value.floatValue, low, high);
                 if (v != value.floatValue) value.floatValue = v;
             }
             Toggles(info.field + ".saved", info.field + ".synced");
             EditorGUI.indentLevel--;
         }
 
+        private static void LanguagePopup(SerializedProperty property)
+        {
+            var label = new GUIContent(T("游戏内菜单语言", "In-Game Menu Language", "ゲーム内メニューの言語"),
+                T("“自动”= 与上面的界面语言相同，在上传时确定", "Automatic: the interface language above, fixed when you upload", "「自動」は上の表示言語と同じで、アップロード時に決まります"));
+            // Same order as MenuLanguage
+            var options = new[] {new GUIContent(T("自动", "Automatic", "自動")), new GUIContent("English"), new GUIContent("简体中文"), new GUIContent("日本語")};
+            property.enumValueIndex = EditorGUILayout.Popup(label, property.enumValueIndex, options);
+        }
+
         private void Toggles(string saved, string synced)
         {
-            Field(saved, "保存", "换房间后保留");
-            Field(synced, "同步", "别人也能看到变化");
+            Field(saved, T("保存", "Saved", "保存"), T("换房间后保留", "Kept when you change worlds", "ワールドを移動しても保持します"));
+            Field(synced, T("同步", "Synced", "同期"), T("别人也能看到变化", "Others see the change too", "他の人にも変化が見えます"));
         }
 
         private void Field(string name, string label, string tooltip)
@@ -159,17 +175,17 @@ namespace Ghroth.Contrejour.Dimmer
             int Count(ShaderFamily f) => _counts.TryGetValue(f, out var c) ? c : 0;
             int total = _counts.Values.Sum();
             EditorGUILayout.HelpBox(total == 0
-                    ? "没有找到可以控制的材质（Contrejour、Contrejour Plus 或 lilToon）。"
-                    : $"找到的材质：Contrejour {Count(ShaderFamily.Contrejour)} 个，Contrejour Plus {Count(ShaderFamily.ContrejourPlus)} 个，lilToon {Count(ShaderFamily.LilToon)} 个。\n由动画切换出来的材质会在上传/进入 Play 模式时一并处理。",
+                    ? T("没有找到可以控制的材质（Contrejour、Contrejour Plus 或 lilToon）。", "No material to control was found (Contrejour, Contrejour Plus or lilToon).", "制御できるマテリアルが見つかりません（Contrejour、Contrejour Plus、lilToon）。")
+                    : T($"找到的材质：Contrejour {Count(ShaderFamily.Contrejour)} 个，Contrejour Plus {Count(ShaderFamily.ContrejourPlus)} 个，lilToon {Count(ShaderFamily.LilToon)} 个。\n由动画切换出来的材质会在上传/进入 Play 模式时一并处理。", $"Materials found: {Count(ShaderFamily.Contrejour)} Contrejour, {Count(ShaderFamily.ContrejourPlus)} Contrejour Plus, {Count(ShaderFamily.LilToon)} lilToon.\nMaterials swapped in by animations are added when you upload or enter Play mode.", $"見つかったマテリアル：Contrejour {Count(ShaderFamily.Contrejour)} 個、Contrejour Plus {Count(ShaderFamily.ContrejourPlus)} 個、lilToon {Count(ShaderFamily.LilToon)} 個。\nアニメーションで切り替わるマテリアルは、アップロード時または Play モード開始時に処理されます。"),
                 total == 0 ? MessageType.Warning : MessageType.None);
             if (_problems.Count == 0) return;
-            _showProblems = EditorGUILayout.Foldout(_showProblems, $"需要留意的地方（{_problems.Count}）", true);
+            _showProblems = EditorGUILayout.Foldout(_showProblems, T($"需要留意的地方（{_problems.Count}）", $"Notes ({_problems.Count})", $"注意点（{_problems.Count}）"), true);
             if (!_showProblems) return;
             foreach (var (renderer, text) in _problems)
             {
                 EditorGUILayout.BeginHorizontal();
-                EditorGUILayout.LabelField((renderer ? renderer.name + "：" : "") + text, EditorStyles.wordWrappedMiniLabel);
-                if (renderer && GUILayout.Button("选中", GUILayout.Width(44))) EditorGUIUtility.PingObject(renderer);
+                EditorGUILayout.LabelField((renderer ? renderer.name + ": " : "") + text, EditorStyles.wordWrappedMiniLabel);
+                if (renderer && GUILayout.Button(T("选中", "Select", "選択"), GUILayout.Width(52))) EditorGUIUtility.PingObject(renderer);
                 EditorGUILayout.EndHorizontal();
             }
         }
@@ -177,6 +193,7 @@ namespace Ghroth.Contrejour.Dimmer
         private void Analyze(ContrejourDimmer dimmer)
         {
             _dirty = false;
+            _language = Current;
             _counts.Clear();
             _problems.Clear();
             _root = FindAvatar(dimmer.transform);
@@ -217,7 +234,7 @@ namespace Ghroth.Contrejour.Dimmer
             var root = selected ? FindAvatar(selected.transform) : null;
             if (!root)
             {
-                EditorUtility.DisplayDialog("Contrejour 调光菜单", "请先在 Hierarchy 里选中 Avatar（带 VRC Avatar Descriptor 的物体），再执行这个命令。", "好的");
+                EditorUtility.DisplayDialog(T("Contrejour 调光菜单", "Contrejour Light Menu", "Contrejour 明るさメニュー"), T("请先在 Hierarchy 里选中 Avatar（带 VRC Avatar Descriptor 的物体），再执行这个命令。", "Select the avatar (the object with the VRC Avatar Descriptor) in the Hierarchy first, then run this again.", "先に Hierarchy でアバター（VRC Avatar Descriptor のあるオブジェクト）を選択してから、もう一度実行してください。"), "OK");
                 return;
             }
 
@@ -229,8 +246,8 @@ namespace Ghroth.Contrejour.Dimmer
                 return;
             }
 
-            var child = new GameObject("Contrejour 调光");
-            Undo.RegisterCreatedObjectUndo(child, "添加调光菜单");
+            var child = new GameObject("Contrejour Light Menu");
+            Undo.RegisterCreatedObjectUndo(child, "Add Contrejour Light Menu");
             GameObjectUtility.SetParentAndAlign(child, root.gameObject);
             Undo.AddComponent<ContrejourDimmer>(child);
             Selection.activeGameObject = child;

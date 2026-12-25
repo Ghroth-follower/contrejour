@@ -34,8 +34,8 @@ NonToon 自带的模块（细节、高光、边缘光、Ramp 阴影等）可以�
    ```
 
 2. 在工程的包管理里安装 **Contrejour**，NonToon 和 Shader Core 0.3.0 会自动装好。
-3. 打开工程，材质的 shader 选 `Contrejour`。首次导入会自动启用推荐模块；没有生效时点菜单 `Tools > Contrejour > Enable Recommended Modules`。
-4. 材质面板顶部的 Language 可以选中文。
+3. 打开工程，材质的 shader 选 `Contrejour`。首次导入会自动启用推荐模块；没有生效时点菜单 `Tools > Contrejour > Enable Recommended Modules（启用推荐模块）`。
+4. 材质面板顶部的 Language 可以选中文。转换器和调光菜单支持中文、英文、日文，默认跟随这个设置，也可以在转换器窗口或调光组件顶部单独选择。
 
 **以前用 `git clone` 安装过：** 先关闭 Unity，删掉 `Packages/com.ghroth.contrejour` 文件夹，再按上面的步骤安装。材质不会丢失引用。
 
@@ -45,11 +45,11 @@ NonToon 自带的模块（细节、高光、边缘光、Ramp 阴影等）可以�
 
 ## 从 lilToon 一键转换
 
-在场景里**右键 Avatar > Contrejour > 一键转换 lilToon（整个 Avatar）**。只想转材质时，在 Project 窗口右键材质或文件夹 > Contrejour > 一键转换 lilToon 材质。
+在场景里**右键 Avatar > Contrejour > Convert lilToon on Avatar（一键转换整个 Avatar）**。只想转材质时，在 Project 窗口右键材质或文件夹 > Contrejour > Convert lilToon Materials（一键转换材质）。
 
 - 新材质放在原材质旁边的 `Contrejour` 文件夹，原材质、动画和控制器都不会被修改。
 - 会切换材质的动画会复制一份并指向新材质；改数值的动画不用动，属性名和 lilToon 完全相同。
-- 场景里的改动可以 Ctrl+Z，也可以右键 Avatar > Contrejour > 还原为转换前的材质。
+- 场景里的改动可以 Ctrl+Z，也可以右键 Avatar > Contrejour > Restore Original Materials（还原为转换前的材质）。
 - 转换后会弹出报告，列出默认关闭的功能和没能处理的内容。点"新旧对比"可以在相同光照下逐个比较。
 
 转换后的材质使用 `Contrejour Plus/…` 着色器，每个 lilToon 着色器都有一个对应版本。面板最上方是 Contrejour 自己的设置：
@@ -62,15 +62,16 @@ NonToon 自带的模块（细节、高光、边缘光、Ramp 阴影等）可以�
 
 这三项也在右键菜单里，可以对选中的多个材质或整个 Avatar 一起切换。
 
-- **转换之后新做的动画**如果会打开某个原本关闭的功能，请右键 Avatar > Contrejour > 更新动画用到的功能，否则游戏里没有效果。
+- **转换之后新做的动画**如果会打开某个原本关闭的功能，请右键 Avatar > Contrejour > Update Animated Features（更新动画用到的功能），否则游戏里没有效果。
 - **额外插槽**（MatCap×2、自发光×2、闪粉×1）排在 lilToon 自带的之后，用 `Select Modules` 增减。
 
 ## 调光菜单
 
 Light Limit Changer 不支持本着色器，所以自带了一个。需要先安装 [Modular Avatar](https://modular-avatar.nadena.dev/) 1.13 或更新。
 
-1. 选中 Avatar，点 `GameObject > Contrejour > 添加调光菜单`。
+1. 选中 Avatar，点 `GameObject > Contrejour > Add Light Menu（添加调光菜单）`。
 2. 勾选需要的项目，默认只开最低亮度和最高亮度。每项可以设置范围、默认值、是否保存和同步。
+   "游戏内菜单语言"决定 VRChat 里显示的语言，"自动"表示使用上传时编辑器的语言。
 3. 上传或进入 Play 模式时自动生成菜单，原文件不改动。
 
 同时控制 Contrejour、Contrejour Plus 和还没转换的 lilToon 材质，整个 Avatar 会一起变化。不碰菜单时保持材质原本的数值。默认占用 17 bit 同步参数，全部打开是 57 bit。
@@ -86,7 +87,7 @@ Light Limit Changer 不支持本着色器，所以自带了一个。需要先安
 - **背光宽度：** 只在世界提供深度图时有效，没有深度图时用"背光范围"调整。
 - **背光强度：** 最终亮度受"最高亮度"限制，想让亮边超过 1 需要一起调高。
 - **游戏内动画：** 模块和槽位的开关是编译期关键字，动画改不了。请保持槽位开启，用动画控制**强度**。
-- **Fallback：** 保存材质时会自动把主贴图同步给 VRChat 的备用 shader。旧材质可以用 `Tools > Contrejour > Sync VRChat Fallback` 批量同步。
+- **Fallback：** 保存材质时会自动把主贴图同步给 VRChat 的备用 shader。旧材质可以用 `Tools > Contrejour > Sync VRChat Fallback（同步备用着色器）` 批量同步。
 
 ### 从 lilToon 搬阴影参数
 

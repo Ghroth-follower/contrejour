@@ -80,8 +80,7 @@ namespace Ghroth.Contrejour
             var report = new Report();
             var map = Convert(materials.Distinct().ToList(), null, options, report);
             if (map.Count > 0)
-                report.Add(Level.Notice, T("只转换了材质文件", "Materials only"), null, T("场景里的物体没有改动。如果有动画会开关这些材质的功能，换上新材质后请右键 Avatar > Contrejour > 更新动画用到的功能。",
-                    "Objects in the scene were not changed. If animations toggle features of these materials, assign them and use the avatar's Contrejour menu to update animated features."));
+                report.Add(Level.Notice, T("只转换了材质文件", "Only materials were converted", "マテリアルのみ変換しました"), null, T($"场景里的物体没有改动。如果有动画会打开这些材质的功能，换上新材质后请右键 Avatar > Contrejour > {ContrejourMenu.RefreshAnimated}。", $"Objects in the scene were not changed. If animations turn features of these materials on, assign the new materials, then right-click the avatar > Contrejour > {ContrejourMenu.RefreshAnimated}.", $"シーン内のオブジェクトは変更していません。アニメーションでこれらのマテリアルの機能をオンにする場合は、新しいマテリアルを割り当ててから、アバターを右クリック > Contrejour > {ContrejourMenu.RefreshAnimated} を実行してください。"));
             return report;
         }
 
@@ -117,7 +116,7 @@ namespace Ghroth.Contrejour
             if (!copy || copy == root)
             {
                 Selection.objects = selection;
-                throw new InvalidOperationException(T("复制物体失败。", "Could not duplicate the object."));
+                throw new InvalidOperationException(T("复制物体失败。", "Could not duplicate the object.", "オブジェクトを複製できませんでした。"));
             }
             Undo.RecordObjects(new Object[] {root, copy}, "Contrejour");
             copy.name = root.name + " (Contrejour)";
@@ -137,8 +136,8 @@ namespace Ghroth.Contrejour
                 var counterpart = Counterpart(material, out var skip);
                 if (counterpart != null) jobs.Add((material, counterpart));
                 else if (skip == ContrejourPlusRules.Skip.Lite)
-                    report.Add(Level.Skipped, material.name, material, T("lilToon Lite 是给手机用的简化着色器，没有转换。需要的话先在 lilToon 面板里把它改成普通版本。", "lilToon Lite is a mobile shader and was not converted."));
-                else report.Add(Level.Skipped, material.name, material, T($"\"{material.shader.name}\" 是 lilToon 的内部着色器，没有转换。", $"\"{material.shader.name}\" is an internal shader of lilToon."));
+                    report.Add(Level.Skipped, material.name, material, T("lilToon Lite 是给手机用的简化着色器，没有转换。需要的话先在 lilToon 面板里把它改成普通版本。", "lilToon Lite is a simplified shader for mobile and was not converted. Switch the material to the regular version in lilToon first if you need it.", "lilToon Lite はモバイル向けの簡易シェーダーのため変換していません。必要な場合は、先に lilToon 側で通常版に変更してください。"));
+                else report.Add(Level.Skipped, material.name, material, T($"\"{material.shader.name}\" 是 lilToon 的内部着色器，没有转换。", $"\"{material.shader.name}\" is an internal shader of lilToon and was not converted.", $"\"{material.shader.name}\" は lilToon の内部シェーダーのため変換していません。"));
             }
 
             // Shaders first: enabling slots reimports them
@@ -159,8 +158,7 @@ namespace Ghroth.Contrejour
                     var shader = shaders[counterpart];
                     if (!shader || ShaderUtil.ShaderHasError(shader))
                     {
-                        report.Add(Level.Skipped, source.name, source, T($"着色器 \"{ContrejourPlusRules.Prefix}{counterpart}\" 缺失或编译失败，没有转换。请看 Console，并确认 Shader Core 是 0.3.0 或更新。",
-                            $"Shader \"{ContrejourPlusRules.Prefix}{counterpart}\" is missing or has errors. Shader Core 0.3.0 or newer is required."));
+                        report.Add(Level.Skipped, source.name, source, T($"着色器 \"{ContrejourPlusRules.Prefix}{counterpart}\" 缺失或编译失败，没有转换。请看 Console，并确认 Shader Core 是 0.3.0 或更新。", $"Shader \"{ContrejourPlusRules.Prefix}{counterpart}\" is missing or has errors, nothing was converted. See the Console and make sure that Shader Core is 0.3.0 or newer.", $"シェーダー \"{ContrejourPlusRules.Prefix}{counterpart}\" が見つからないか、コンパイルに失敗したため変換していません。Console を確認し、Shader Core が 0.3.0 以降であることを確かめてください。"));
                         continue;
                     }
                     var entry = report.Add(Level.Converted, source.name, source);
@@ -192,11 +190,11 @@ namespace Ghroth.Contrejour
                     Object.DestroyImmediate(material);
                     material = existing;
                     EditorUtility.SetDirty(material);
-                    entry.notes.Add(T("覆盖了以前的转换结果。", "Replaced the previous result."));
+                    entry.notes.Add(T("覆盖了以前的转换结果。", "Replaced the previous result.", "以前の変換結果を上書きしました。"));
                 }
                 else SaveAsset(material, folder, source.name, ".mat", key);
             }
-            else entry.notes.Add(T("以前转换过，直接沿用（你在新材质上的调整都保留）。", "Converted before, the existing material is reused."));
+            else entry.notes.Add(T("以前转换过，直接沿用（你在新材质上的调整都保留）。", "Converted before. The existing material is reused with all changes you made to it.", "変換済みのため、既存のマテリアルをそのまま使います（調整内容も残ります）。"));
 
             ContrejourPlus.Keep(material, animated);
             ContrejourPlus.Sync(material);
@@ -275,12 +273,12 @@ namespace Ghroth.Contrejour
             }
 
             if (IsCustom(from))
-                entry.Add(Level.Warning, T($"\"{from.name}\" 是第三方改版 lilToon，只转换了标准部分，它自己增加的效果不会保留。", $"\"{from.name}\" is a customized lilToon. Only the standard part was converted."));
+                entry.Add(Level.Warning, T($"\"{from.name}\" 是第三方改版 lilToon，只转换了标准部分，它自己增加的效果不会保留。", $"\"{from.name}\" is a customized lilToon. Only the standard part was converted, its own effects are lost.", $"\"{from.name}\" は改変版 lilToon です。標準部分だけを変換し、独自の効果は引き継がれません。"));
             if (unknown.Count > 0)
-                entry.Add(Level.Warning, T("没有对应项的属性：", "Properties without counterpart: ") + string.Join(", ", unknown));
+                entry.Add(Level.Warning, T("没有对应项的属性：", "Properties without counterpart: ", "対応する項目がないプロパティ：") + string.Join(", ", unknown));
             int version = from.FindPropertyIndex("_lilToonVersion");
             if (version >= 0 && from.GetPropertyDefaultFloatValue(version) > KnownVersion)
-                entry.Add(Level.Notice, T("你的 lilToon 比 2.4.1 新，新版本增加或改动的效果可能不同。", "Your lilToon is newer than 2.4.1, recent changes may look different."));
+                entry.Add(Level.Notice, T("你的 lilToon 比 2.4.1 新，新版本增加或改动的效果可能不同。", "Your lilToon is newer than 2.4.1. Effects that were added or changed since then may look different.", "お使いの lilToon は 2.4.1 より新しいため、追加または変更された効果は見た目が異なる場合があります。"));
             return material;
         }
 
@@ -307,15 +305,15 @@ namespace Ghroth.Contrejour
             if (!On("_CJStyle"))
             {
                 if (material.HasProperty("_CJShade") && (On("_UseShadow") || kept.Contains("_UseShadow")) && !On("_CJShade"))
-                    entry.Add(Level.Notice, T("三层阴影：数值已转换，默认关闭。右键材质 > Contrejour > 三层阴影：开。", "Shade: values are converted, off by default. Right click > Contrejour to enable it.")
-                        + (kept.Contains("_UseShadow") ? T(" 有动画在控制它，打开后动画才有效果。", " It is animated, which has no effect while it is off.") : ""));
+                    entry.Add(Level.Notice, T($"三层阴影：数值已转换，默认关闭。右键材质 > Contrejour > {ContrejourMenu.ShadeOn}。", $"Shade: the values are converted, but it is off by default. Right-click the material > Contrejour > {ContrejourMenu.ShadeOn}.", $"影：値は変換済みですが、既定でオフです。マテリアルを右クリック > Contrejour > {ContrejourMenu.ShadeOn}")
+                        + (kept.Contains("_UseShadow") ? T(" 有动画在控制它，打开后动画才有效果。", " An animation controls it, which only works after you turn it on.", " アニメーションで制御されていますが、オンにするまで反映されません。") : ""));
                 if (material.HasProperty("_CJLilBacklight") && (On("_UseBacklight") || kept.Contains("_UseBacklight")) && !On("_CJLilBacklight"))
-                    entry.Add(Level.Notice, T("lilToon 背光：数值已转换，默认关闭（改用 Contrejour 背光）。右键材质 > Contrejour > lilToon 背光：开。", "lilToon backlight: values are converted, off by default in favour of Contrejour's backlight."));
+                    entry.Add(Level.Notice, T($"lilToon 背光：数值已转换，默认关闭（改用 Contrejour 背光）。右键材质 > Contrejour > {ContrejourMenu.BacklightOn}。", $"lilToon backlight: the values are converted, but it is off by default in favor of Contrejour's backlight. Right-click the material > Contrejour > {ContrejourMenu.BacklightOn}.", $"lilToon の逆光：値は変換済みですが、Contrejour の逆光を使うため既定でオフです。マテリアルを右クリック > Contrejour > {ContrejourMenu.BacklightOn}"));
             }
-            if (kept.Count > 0) entry.notes.Add(T("动画会改动的功能已保持可用：", "Kept for animations: ") + string.Join(", ", kept.OrderBy(k => k)));
+            if (kept.Count > 0) entry.notes.Add(T("动画会改动的功能已保持可用：", "Kept available for animations: ", "アニメーションで変わるため有効なままにした機能：") + string.Join(", ", kept.OrderBy(k => k)));
             using var so = new SerializedObject(source);
             if (so.FindProperty("m_Parent")?.objectReferenceValue)
-                entry.notes.Add(T("原材质是 Material Variant，新材质是独立材质，不再跟随父材质。", "The original is a material variant, the new material is independent."));
+                entry.notes.Add(T("原材质是 Material Variant，新材质是独立材质，不再跟随父材质。", "The original is a Material Variant. The new material is independent and no longer follows its parent.", "元は Material Variant です。新しいマテリアルは独立しており、親の変更には追従しません。"));
         }
 
         // ---------------------------------------------------------------- files
@@ -410,7 +408,7 @@ namespace Ghroth.Contrejour
                     var path = NewPath(folder, Path.GetFileNameWithoutExtension(node.path), Path.GetExtension(node.path));
                     if (!AssetDatabase.CopyAsset(node.path, path))
                     {
-                        report.Add(Level.Warning, node.main.name, node.main, T("复制失败，里面切换材质的动画仍然指向原材质。", "Could not be copied, its animations still use the original materials."));
+                        report.Add(Level.Warning, node.main.name, node.main, T("复制失败，里面切换材质的动画仍然指向原材质。", "Could not be copied. Its material swaps still use the original materials.", "複製できませんでした。マテリアルの切り替えは元のマテリアルを参照したままです。"));
                         continue;
                     }
                     Mark(path, KeyOfOriginal(node.main));
@@ -424,7 +422,7 @@ namespace Ghroth.Contrejour
                             map[o] = copy;
                             clones.Add(copy);
                         }
-                    report.Add(Level.Converted, node.main.name, node.main, T("含有切换材质的动画，复制了一份并指向新材质。", "Copied, material swaps now use the new materials.")).result = AssetDatabase.LoadMainAssetAtPath(path);
+                    report.Add(Level.Converted, node.main.name, node.main, T("含有切换材质的动画，复制了一份并指向新材质。", "Contains material swaps. A copy was made that uses the new materials.", "マテリアルを切り替えるアニメーションを含むため、複製して新しいマテリアルを参照するようにしました。")).result = AssetDatabase.LoadMainAssetAtPath(path);
                 }
                 else
                 {
@@ -434,7 +432,7 @@ namespace Ghroth.Contrejour
                     SaveAsset(copy, folder, copy.name, copy is AnimationClip ? ".anim" : ".asset", KeyOfOriginal(node.main));
                     map[node.main] = copy;
                     clones.Add(copy);
-                    report.Add(Level.Converted, node.main.name, node.main, T("含有切换材质的动画，复制了一份并指向新材质。", "Copied, material swaps now use the new materials.")).result = copy;
+                    report.Add(Level.Converted, node.main.name, node.main, T("含有切换材质的动画，复制了一份并指向新材质。", "Contains material swaps. A copy was made that uses the new materials.", "マテリアルを切り替えるアニメーションを含むため、複製して新しいマテリアルを参照するようにしました。")).result = copy;
                 }
             }
 
@@ -496,7 +494,7 @@ namespace Ghroth.Contrejour
                 catch (Exception e)
                 {
                     Debug.LogException(e, component);
-                    report.Add(Level.Warning, component.name, component, T($"{component.GetType().Name} 组件无法改写，请手动替换里面的材质。", $"References in {component.GetType().Name} could not be replaced."));
+                    report.Add(Level.Warning, component.name, component, T($"{component.GetType().Name} 组件无法改写，请手动替换里面的材质。", $"The {component.GetType().Name} component could not be changed. Replace its materials by hand.", $"{component.GetType().Name} コンポーネントを書き換えられませんでした。マテリアルを手動で置き換えてください。"));
                 }
             }
             return count;
@@ -504,18 +502,17 @@ namespace Ghroth.Contrejour
 
         private static void ReportObject(ContrejourAvatarScan scan, Dictionary<Object, Object> map, Report report)
         {
-            if (map.Count == 0) report.Add(Level.Notice, scan.root.name, scan.root, T("没有找到可以转换的 lilToon 材质。", "No lilToon material to convert was found."));
+            if (map.Count == 0) report.Add(Level.Notice, scan.root.name, scan.root, T("没有找到可以转换的 lilToon 材质。", "No lilToon material to convert was found.", "変換できる lilToon マテリアルが見つかりませんでした。"));
             foreach (var group in scan.materials.Where(m => m.shader && !IsLilToon(m) && !ContrejourPlus.IsPlus(m)).GroupBy(m => m.shader.name))
-                report.Add(Level.Skipped, group.Key, group.First(), T($"不是 lilToon，没有改动（{group.Count()} 个材质）：", $"Not lilToon, unchanged ({group.Count()}): ") + string.Join(", ", group.Select(m => m.name)));
+                report.Add(Level.Skipped, group.Key, group.First(), T($"不是 lilToon，没有改动（{group.Count()} 个材质）：", $"Not lilToon, unchanged ({group.Count()} material(s)): ", $"lilToon ではないため変更していません（{group.Count()} 個）：") + string.Join(", ", group.Select(m => m.name)));
             foreach (var pair in scan.others)
             {
                 var used = EditorUtility.CollectDependencies(new[] {pair.Key}).OfType<Material>().Where(IsLilToon).Select(m => m.name).Distinct().ToList();
                 if (used.Count == 0) continue;
-                report.Add(Level.Warning, pair.Key.name, pair.Value, T($"{pair.Value.GetType().Name} 引用的资源 \"{pair.Key.name}\" 里还有 lilToon 材质，需要手动处理：",
-                    $"Asset \"{pair.Key.name}\" used by {pair.Value.GetType().Name} still contains lilToon materials: ") + string.Join(", ", used));
+                report.Add(Level.Warning, pair.Key.name, pair.Value, T($"{pair.Value.GetType().Name} 引用的资源 \"{pair.Key.name}\" 里还有 lilToon 材质，需要手动处理：", $"The asset \"{pair.Key.name}\" used by {pair.Value.GetType().Name} still contains lilToon materials that have to be handled by hand: ", $"{pair.Value.GetType().Name} が参照するアセット \"{pair.Key.name}\" に lilToon マテリアルが残っています。手動で対応してください：") + string.Join(", ", used));
             }
             if (scan.missingScripts > 0)
-                report.Add(Level.Warning, scan.root.name, scan.root, T($"有 {scan.missingScripts} 个丢失的脚本，它们引用的材质无法检查。", $"{scan.missingScripts} missing script(s) could not be checked."));
+                report.Add(Level.Warning, scan.root.name, scan.root, T($"有 {scan.missingScripts} 个丢失的脚本，它们引用的材质无法检查。", $"{scan.missingScripts} missing script(s). Materials used by them could not be checked.", $"見つからないスクリプトが {scan.missingScripts} 個あります。それらが参照するマテリアルは確認できません。"));
         }
 
         /// <summary>Points everything back to the original materials and animations. The converted files stay in the project.</summary>
@@ -570,8 +567,7 @@ namespace Ghroth.Contrejour
                 if (LIL_OPTIMIZE_USE_LIGHTMAP) changed.Add(nameof(LIL_OPTIMIZE_USE_LIGHTMAP));
                 if (!LIL_OPTIMIZE_USE_VRCLIGHTVOLUMES) changed.Add(nameof(LIL_OPTIMIZE_USE_VRCLIGHTVOLUMES));
                 if (changed.Count > 0)
-                    report.Add(Level.Notice, T("lilToon 项目设置", "lilToon project settings"), null, T("这些光照选项和 lilToon 默认值不同，新着色器使用默认值，点光源等场合可能有差别：",
-                        "These lighting options differ from lilToon's defaults, which the new shaders use: ") + string.Join(", ", changed));
+                    report.Add(Level.Notice, T("lilToon 项目设置", "lilToon project settings", "lilToon のプロジェクト設定"), null, T("这些光照选项和 lilToon 默认值不同，新着色器使用默认值，点光源等场合可能有差别：", "These lighting options differ from lilToon's defaults. The new shaders use the defaults, so point lights and similar cases may look different: ", "次のライト設定が lilToon の既定値と異なります。新しいシェーダーは既定値を使うため、ポイントライトなどで差が出る場合があります：") + string.Join(", ", changed));
             }
         }
     }

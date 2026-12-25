@@ -8,7 +8,7 @@ namespace Ghroth.Contrejour
     /// Settings of the in-game light menu. Everything is generated when the avatar is built (Editor/Dimmer/Build),
     /// this component itself never reaches the uploaded avatar.
     /// </summary>
-    [AddComponentMenu("Contrejour/Contrejour 调光菜单")]
+    [AddComponentMenu("Contrejour/Contrejour Light Menu")]
     [DisallowMultipleComponent]
     public sealed class ContrejourDimmer : MonoBehaviour
 #if CJ_VRCSDK
@@ -38,7 +38,14 @@ namespace Ghroth.Contrejour
             }
         }
 
-        public string menuName = "调光";
+        // Do not reorder, saved by index
+        public enum MenuLanguage { Automatic, English, Chinese, Japanese }
+
+        /// <summary>Language of the menu in the game. Automatic is the language of the editor that builds the avatar.</summary>
+        public MenuLanguage menuLanguage = MenuLanguage.Automatic;
+
+        /// <summary>Empty for a title in the menu's language</summary>
+        public string menuName = "";
         public Texture2D menuIcon;
 
         public bool masterToggle = true;

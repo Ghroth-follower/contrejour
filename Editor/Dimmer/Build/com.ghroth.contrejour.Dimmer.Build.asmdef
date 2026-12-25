@@ -3,6 +3,7 @@
     "rootNamespace": "Ghroth.Contrejour.Dimmer",
     "references": [
         "com.ghroth.contrejour.Runtime",
+        "com.ghroth.contrejour.Localization",
         "com.ghroth.contrejour.Dimmer.Editor",
         "nadena.dev.ndmf",
         "nadena.dev.ndmf.runtime",

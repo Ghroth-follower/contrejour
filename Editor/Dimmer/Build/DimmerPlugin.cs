@@ -21,7 +21,7 @@ namespace Ghroth.Contrejour.Dimmer
     internal sealed class DimmerPlugin : Plugin<DimmerPlugin>
     {
         public override string QualifiedName => "com.ghroth.contrejour.dimmer";
-        public override string DisplayName => "Contrejour 调光菜单";
+        public override string DisplayName => "Contrejour Light Menu";
 
         // Modular Avatar merges the generated controller, parameters and menu afterwards
         protected override void Configure() => InPhase(BuildPhase.Transforming)
@@ -41,20 +41,27 @@ namespace Ghroth.Contrejour.Dimmer
     {
         public override string DisplayName => "Generate light menu";
 
-        private static readonly Localizer Messages = new Localizer("zh-Hans", () => new List<(string, Func<string, string>)>
+        // Follows the language of the NDMF window that shows them
+        private static readonly Localizer Messages = new Localizer("en-US", () => new List<(string, Func<string, string>)>
         {
-            ("zh-Hans", key => key switch
-            {
-                "duplicate" => "Avatar 上有多个 Contrejour 调光组件，只使用第一个",
-                "duplicate:hint" => "请删掉多余的组件。",
-                "llc" => "同时存在 Light Limit Changer 和 Contrejour 调光菜单",
-                "llc:description" => "两个工具会争抢同一批材质属性，结果可能互相覆盖。",
-                "llc:hint" => "建议删掉 Light Limit Changer；或者关闭调光组件的“同时控制 lilToon 材质”，并在 LLC 里排除使用 Contrejour 的物体。",
-                "empty" => "调光菜单没有找到可以控制的材质，未生成",
-                "empty:hint" => "需要使用 Contrejour、Contrejour Plus 或 lilToon 的材质。",
-                _ => null,
-            }),
+            ("en-US", key => Message(key)?.In(Language.English)),
+            ("zh-Hans", key => Message(key)?.In(Language.Chinese)),
+            ("ja-JP", key => Message(key)?.In(Language.Japanese)),
         });
+
+        private static LocalizedText Message(string key) => key switch
+        {
+            "duplicate" => new LocalizedText("Avatar 上有多个 Contrejour 调光组件，只使用第一个", "The avatar has several Contrejour light menus, only the first one is used", "アバターに Contrejour の明るさメニューが複数あるため、最初の 1 つだけを使います"),
+            "duplicate:hint" => new LocalizedText("请删掉多余的组件。", "Remove the other components.", "余分なコンポーネントを削除してください。"),
+            "llc" => new LocalizedText("同时存在 Light Limit Changer 和 Contrejour 调光菜单", "The avatar has both Light Limit Changer and the Contrejour light menu", "Light Limit Changer と Contrejour 明るさメニューが両方あります"),
+            "llc:description" => new LocalizedText("两个工具会争抢同一批材质属性，结果可能互相覆盖。", "Both tools animate the same material properties and may overwrite each other.", "両者は同じマテリアルプロパティを制御するため、互いに上書きする可能性があります。"),
+            "llc:hint" => new LocalizedText("建议删掉 Light Limit Changer；或者关闭调光组件的“同时控制 lilToon 材质”，并在 LLC 里排除使用 Contrejour 的物体。",
+                "It is best to remove Light Limit Changer. Otherwise turn off \"Control lilToon Materials Too\" in the light menu and exclude the objects with Contrejour in LLC.",
+                "Light Limit Changer の削除をおすすめします。併用する場合は、明るさメニューの「lilToon マテリアルも制御する」をオフにし、LLC 側で Contrejour を使うオブジェクトを除外してください。"),
+            "empty" => new LocalizedText("调光菜单没有找到可以控制的材质，未生成", "The light menu was not created because there is no material it can control", "制御できるマテリアルが見つからないため、明るさメニューを生成しませんでした"),
+            "empty:hint" => new LocalizedText("需要使用 Contrejour、Contrejour Plus 或 lilToon 的材质。", "Materials with Contrejour, Contrejour Plus or lilToon are needed.", "Contrejour、Contrejour Plus、lilToon のいずれかのマテリアルが必要です。"),
+            _ => null,
+        };
 
         protected override void Execute(nadena.dev.ndmf.BuildContext context)
         {
@@ -175,7 +182,7 @@ namespace Ghroth.Contrejour.Dimmer
                     swapped.TryGetValue(renderer, out var extra);
                     var plan = DimmerModel.Plan(dimmer, renderer.sharedMaterials, extra ?? new List<Material>(), Animated);
                     if (!plan.hasTarget) continue;
-                    notes.AddRange(plan.problems.Select(p => $"{path}：{p}"));
+                    notes.AddRange(plan.problems.Select(p => $"{path}: {p}"));
                     result.Add((path, renderer, plan));
                 }
             }
@@ -184,7 +191,7 @@ namespace Ghroth.Contrejour.Dimmer
                 context.DeactivateExtensionContext<AnimatorServicesContext>();
                 context.DeactivateExtensionContext<VirtualControllerContext>();
             }
-            if (notes.Count > 0) Debug.Log("[Contrejour] 调光菜单需要留意的地方：\n" + string.Join("\n", notes));
+            if (notes.Count > 0) Debug.Log(ContrejourText.T("[Contrejour] 调光菜单需要留意的地方：", "[Contrejour] Notes about the light menu:", "[Contrejour] 明るさメニューの注意点：") + "\n" + string.Join("\n", notes));
             return result;
         }
 
@@ -273,16 +280,16 @@ namespace Ghroth.Contrejour.Dimmer
             foreach (var info in controls)
             {
                 var control = info.get(dimmer);
-                dials.Add(Linear(info.label, DimmerModel.Prefix + info.parameter, DimmerModel.Positions(info, dimmer)
-                    .Select(p => (p, (Motion)Clip($"{info.label} {p * 100:0}%", t => t.kind == info.kind ? DimmerModel.Evaluate(t, control, p) : (float?)null)))
+                dials.Add(Linear(info.parameter, DimmerModel.Prefix + info.parameter, DimmerModel.Positions(info, dimmer)
+                    .Select(p => (p, (Motion)Clip($"{info.parameter} {p * 100:0}%", t => t.kind == info.kind ? DimmerModel.Evaluate(t, control, p) : (float?)null)))
                     .ToArray()));
             }
 
-            var active = Direct("调光", dials);
+            var active = Direct("Dimmer", dials);
             var root = !dimmer.masterToggle
                 ? active
                 // Off writes the material's own values, so every property is always animated
-                : Direct("总开关", new Motion[] {Linear("总开关", DimmerModel.EnableParameter, new[] {(0f, (Motion)Clip("关闭", t => t.original)), (1f, (Motion)active)})});
+                : Direct("Main Switch", new Motion[] {Linear("Main Switch", DimmerModel.EnableParameter, new[] {(0f, (Motion)Clip("Off", t => t.original)), (1f, (Motion)active)})});
 
             var state = Save(new AnimatorState {name = "Dimmer", motion = root, writeDefaultValues = true});
             var machine = Save(new AnimatorStateMachine {name = "Contrejour Dimmer"});
@@ -334,18 +341,27 @@ namespace Ghroth.Contrejour.Dimmer
 
             VRCExpressionsMenu.Control.Parameter Parameter(string name) => new VRCExpressionsMenu.Control.Parameter {name = name};
 
+            var language = dimmer.menuLanguage switch
+            {
+                ContrejourDimmer.MenuLanguage.English => Language.English,
+                ContrejourDimmer.MenuLanguage.Chinese => Language.Chinese,
+                ContrejourDimmer.MenuLanguage.Japanese => Language.Japanese,
+                _ => ContrejourText.Current,
+            };
             var items = new List<VRCExpressionsMenu.Control>();
             if (dimmer.masterToggle)
-                items.Add(new VRCExpressionsMenu.Control {name = "启用调光", type = VRCExpressionsMenu.Control.ControlType.Toggle, parameter = Parameter(DimmerModel.EnableParameter), value = 1f});
+                items.Add(new VRCExpressionsMenu.Control {name = ContrejourText.Pick(language, "启用调光", "Enable", "有効にする"), type = VRCExpressionsMenu.Control.ControlType.Toggle, parameter = Parameter(DimmerModel.EnableParameter), value = 1f});
             items.AddRange(controls.Select(i => new VRCExpressionsMenu.Control
             {
-                name = i.label,
+                name = i.label.In(language),
                 type = VRCExpressionsMenu.Control.ControlType.RadialPuppet,
                 parameter = Parameter(""),
                 subParameters = new[] {Parameter(DimmerModel.Prefix + i.parameter)},
             }));
 
-            var title = string.IsNullOrWhiteSpace(dimmer.menuName) ? "调光" : dimmer.menuName;
+            // "调光" is what 0.2.0 saved when the name was left alone
+            var title = string.IsNullOrWhiteSpace(dimmer.menuName) || dimmer.menuName == "调光"
+                ? ContrejourText.Pick(language, "调光", "Light", "明るさ") : dimmer.menuName;
             return Create("Contrejour Dimmer Root", new List<VRCExpressionsMenu.Control>
             {
                 new VRCExpressionsMenu.Control

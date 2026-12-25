@@ -137,7 +137,7 @@ namespace Ghroth.Contrejour
             var targets = materials.Where(m => IsPlus(m) && m.HasProperty(property)).ToArray();
             if (targets.Length == 0)
             {
-                EditorUtility.DisplayDialog("Contrejour", ContrejourText.T("选中的内容里没有 Contrejour Plus 材质。", "No Contrejour Plus material is selected."), "OK");
+                EditorUtility.DisplayDialog("Contrejour", ContrejourText.T("选中的内容里没有 Contrejour Plus 材质。", "No Contrejour Plus material is selected.", "選択したものに Contrejour Plus マテリアルはありません。"), "OK");
                 return;
             }
             Undo.RecordObjects(targets, "Contrejour");
@@ -150,9 +150,7 @@ namespace Ghroth.Contrejour
             Debug.Log($"[Contrejour] {property} = {value}: {targets.Length}");
         }
 
-        private const string A = "Assets/Contrejour/", G = "GameObject/Contrejour/";
-        private const string StyleCJ = "光照风格：Contrejour", StyleLil = "光照风格：lilToon（与原版一致）", ShadeOn = "三层阴影：开", ShadeOff = "三层阴影：关",
-            BackOn = "lilToon 背光：开", BackOff = "lilToon 背光：关";
+        private const string A = ContrejourMenu.Assets, G = ContrejourMenu.Object;
 
         // "GameObject/" menus run once per selected object, one run already covers the whole selection
         public static bool Repeated(MenuCommand command) => command.context && Selection.gameObjects.Length > 1 && command.context != Selection.gameObjects[0];
@@ -161,26 +159,26 @@ namespace Ghroth.Contrejour
             if (!Repeated(command)) Set(SelectedMaterials(), property, value);
         }
 
-        [MenuItem(A + StyleCJ, false, 1200)] private static void A1(MenuCommand c) => Set(c, "_CJStyle", 0);
-        [MenuItem(A + StyleLil, false, 1201)] private static void A2(MenuCommand c) => Set(c, "_CJStyle", 1);
-        [MenuItem(A + ShadeOn, false, 1220)] private static void A3(MenuCommand c) => Set(c, "_CJShade", 1);
-        [MenuItem(A + ShadeOff, false, 1221)] private static void A4(MenuCommand c) => Set(c, "_CJShade", 0);
-        [MenuItem(A + BackOn, false, 1240)] private static void A5(MenuCommand c) => Set(c, "_CJLilBacklight", 1);
-        [MenuItem(A + BackOff, false, 1241)] private static void A6(MenuCommand c) => Set(c, "_CJLilBacklight", 0);
-        [MenuItem(G + StyleCJ, false, 21)] private static void G1(MenuCommand c) => Set(c, "_CJStyle", 0);
-        [MenuItem(G + StyleLil, false, 21)] private static void G2(MenuCommand c) => Set(c, "_CJStyle", 1);
-        [MenuItem(G + ShadeOn, false, 21)] private static void G3(MenuCommand c) => Set(c, "_CJShade", 1);
-        [MenuItem(G + ShadeOff, false, 21)] private static void G4(MenuCommand c) => Set(c, "_CJShade", 0);
-        [MenuItem(G + BackOn, false, 21)] private static void G5(MenuCommand c) => Set(c, "_CJLilBacklight", 1);
-        [MenuItem(G + BackOff, false, 21)] private static void G6(MenuCommand c) => Set(c, "_CJLilBacklight", 0);
+        [MenuItem(A + ContrejourMenu.StyleContrejour, false, 1200)] private static void A1(MenuCommand c) => Set(c, "_CJStyle", 0);
+        [MenuItem(A + ContrejourMenu.StyleLilToon, false, 1201)] private static void A2(MenuCommand c) => Set(c, "_CJStyle", 1);
+        [MenuItem(A + ContrejourMenu.ShadeOn, false, 1220)] private static void A3(MenuCommand c) => Set(c, "_CJShade", 1);
+        [MenuItem(A + ContrejourMenu.ShadeOff, false, 1221)] private static void A4(MenuCommand c) => Set(c, "_CJShade", 0);
+        [MenuItem(A + ContrejourMenu.BacklightOn, false, 1240)] private static void A5(MenuCommand c) => Set(c, "_CJLilBacklight", 1);
+        [MenuItem(A + ContrejourMenu.BacklightOff, false, 1241)] private static void A6(MenuCommand c) => Set(c, "_CJLilBacklight", 0);
+        [MenuItem(G + ContrejourMenu.StyleContrejour, false, 21)] private static void G1(MenuCommand c) => Set(c, "_CJStyle", 0);
+        [MenuItem(G + ContrejourMenu.StyleLilToon, false, 21)] private static void G2(MenuCommand c) => Set(c, "_CJStyle", 1);
+        [MenuItem(G + ContrejourMenu.ShadeOn, false, 21)] private static void G3(MenuCommand c) => Set(c, "_CJShade", 1);
+        [MenuItem(G + ContrejourMenu.ShadeOff, false, 21)] private static void G4(MenuCommand c) => Set(c, "_CJShade", 0);
+        [MenuItem(G + ContrejourMenu.BacklightOn, false, 21)] private static void G5(MenuCommand c) => Set(c, "_CJLilBacklight", 1);
+        [MenuItem(G + ContrejourMenu.BacklightOff, false, 21)] private static void G6(MenuCommand c) => Set(c, "_CJLilBacklight", 0);
 
-        [MenuItem(G + "更新动画用到的功能", false, 21)]
+        [MenuItem(G + ContrejourMenu.RefreshAnimated, false, 21)]
         private static void RefreshAnimated(MenuCommand command)
         {
             if (Repeated(command)) return;
             int count = 0;
             foreach (var root in Selection.gameObjects) count += RefreshAnimated(root);
-            Debug.Log(ContrejourText.T($"[Contrejour] 已更新 {count} 个材质。之后新做的动画请再执行一次。", $"[Contrejour] Updated {count} material(s)."));
+            Debug.Log(ContrejourText.T($"[Contrejour] 已更新 {count} 个材质。之后新做的动画请再执行一次。", $"[Contrejour] Updated {count} material(s). Run this again after making new animations.", $"[Contrejour] {count} 個のマテリアルを更新しました。新しいアニメーションを作ったら、もう一度実行してください。"));
         }
 
         /// <summary>Compiles features that animations of this avatar switch on. Needed for animations made after the conversion.</summary>
@@ -200,37 +198,14 @@ namespace Ghroth.Contrejour
             return count;
         }
 
-        [MenuItem("Tools/Contrejour/重新同步 Plus 材质开关", false, 40)]
+        [MenuItem(ContrejourMenu.Tools + ContrejourMenu.Resync, false, 40)]
         private static void SyncProject()
         {
             int count = 0;
             foreach (var guid in AssetDatabase.FindAssets("t:Material"))
                 if (Sync(AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid)))) count++;
             AssetDatabase.SaveAssets();
-            Debug.Log(ContrejourText.T($"[Contrejour] 已更新 {count} 个材质。", $"[Contrejour] Updated {count} material(s)."));
-        }
-    }
-
-    internal static class ContrejourText
-    {
-        private static bool? english;
-
-        /// <summary>Chinese unless Shader Core's inspector is set to English or Japanese</summary>
-        public static string T(string zh, string en)
-        {
-            english ??= Language().StartsWith("en") || Language().StartsWith("ja");
-            return english.Value ? en : zh;
-        }
-
-        private static string Language()
-        {
-            try
-            {
-                var type = typeof(AttributeActions).Assembly.GetType("jp.lilxyzw.shadercore.Settings", true);
-                var instance = type.BaseType.GetProperty("instance", BindingFlags.Public | BindingFlags.Static).GetValue(null);
-                return (string)type.GetField("language").GetValue(instance) ?? "";
-            }
-            catch (Exception) { return CultureInfo.CurrentCulture.Name; }
+            Debug.Log(ContrejourText.T($"[Contrejour] 已更新 {count} 个材质。", $"[Contrejour] Updated {count} material(s).", $"[Contrejour] {count} 個のマテリアルを更新しました。"));
         }
     }
 }
