@@ -27,10 +27,10 @@ NonToon 自带的模块（细节、高光、边缘光、Ramp 阴影等）可以�
 
    ```
    https://lilxyzw.github.io/vpm-repos/vpm.json
-   https://ghroth-follower.github.io/contrejour/vpm.json
+   https://raw.githubusercontent.com/Ghroth-follower/contrejour/vpm/vpm.json
    ```
 
-   也可以打开[安装页面](https://ghroth-follower.github.io/contrejour/)点按钮添加。第一个是 NonToon 和 Shader Core 的来源，缺了会装不上。
+   VCC 在 Settings > Packages > Add Repository，ALCOM 在"资源包 > 仓库管理"。第一个是 NonToon 和 Shader Core 的来源，缺了会装不上。
 2. 在工程的包管理里安装 **Contrejour**，NonToon 和 Shader Core 0.3.0 会自动装好。
 3. 打开工程，材质的 shader 选 `Contrejour`。首次导入会自动启用推荐模块；没有生效时点菜单 `Tools > Contrejour > Enable Recommended Modules`。
 4. 材质面板顶部的 Language 可以选中文。
