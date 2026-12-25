@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrejour - Add to VCC / ALCOM</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 16px/1.7 system-ui, sans-serif; max-width: 38rem; margin: 3rem auto; padding: 0 1rem; }
+.add { display: inline-block; padding: .6rem 1.2rem; border-radius: .5rem; background: #0b62c4; color: #fff; text-decoration: none; font-weight: 600; }
+code { word-break: break-all; user-select: all; }
+section { display: none; }
+body[data-lang=en] [lang=en], body[data-lang=zh] [lang=zh-CN], body[data-lang=ja] [lang=ja] { display: block; }
+</style>
+</head>
+<body data-lang="en">
+<h1>Contrejour</h1>
+<section lang="en">
+<p>Your browser should ask to open VCC or ALCOM. If nothing happens, use the button:</p>
+<p><a class="add" href="vcc://vpm/addRepo?url=https%3A%2F%2Fraw.githubusercontent.com%2FGhroth-follower%2Fcontrejour%2Fvpm%2Fvpm.json">Add to VCC / ALCOM</a></p>
+<p>Still nothing? Add this repository by hand:</p>
+</section>
+<section lang="zh-CN">
+<p>浏览器会询问是否打开 VCC 或 ALCOM。没有反应时请点按钮：</p>
+<p><a class="add" href="vcc://vpm/addRepo?url=https%3A%2F%2Fraw.githubusercontent.com%2FGhroth-follower%2Fcontrejour%2Fvpm%2Fvpm.json">添加到 VCC / ALCOM</a></p>
+<p>仍然没有反应，请手动添加这个仓库地址：</p>
+</section>
+<section lang="ja">
+<p>VCC または ALCOM を開くか、ブラウザーに確認が表示されます。何も起きない場合はボタンを押してください。</p>
+<p><a class="add" href="vcc://vpm/addRepo?url=https%3A%2F%2Fraw.githubusercontent.com%2FGhroth-follower%2Fcontrejour%2Fvpm%2Fvpm.json">VCC / ALCOM に追加</a></p>
+<p>それでも開かない場合は、このリポジトリを手動で追加してください。</p>
+</section>
+<p><code>https://raw.githubusercontent.com/Ghroth-follower/contrejour/vpm/vpm.json</code></p>
+<p><a href="https://github.com/Ghroth-follower/contrejour">GitHub</a></p>
+<script>
+const lang = (navigator.language || 'en').slice(0, 2);
+document.body.dataset.lang = ['zh', 'ja'].includes(lang) ? lang : 'en';
+if (new URLSearchParams(location.search).has('add')) location.href = document.querySelector('.add').href;
+</script>
+</body>
+</html>
