@@ -1,126 +1,131 @@
-# Contrejour（逆光）
+**English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-面向 **VRChat PC** 的卡通 shader，改自 [lilxyzw/NonToon](https://github.com/lilxyzw/NonToon) 0.3.0。
-这是**非官方的修改版**，与 lilxyzw 无关，问题请不要反馈给原作者。
+# Contrejour
 
-*Contre-jour* 是摄影里"逆光"的意思。目标是保留 NonToon 的背光，再加上 lilToon 式的三层阴影和更多可叠加的槽位。
+[![Add to VCC / ALCOM](https://img.shields.io/badge/Add%20to%20VCC%20/%20ALCOM-0b62c4?style=for-the-badge)](https://ghroth-follower.github.io/contrejour/?add)
 
-## 功能
+A toon shader for **VRChat on PC**, based on [lilxyzw/NonToon](https://github.com/lilxyzw/NonToon) 0.3.0.
+This is an **unofficial modified version** and is not affiliated with lilxyzw. Please do not report its problems to the original author.
 
-| 模块 | 内容 |
+*Contre-jour* is the photography term for shooting against the light. The goal is to keep NonToon's backlight and add lilToon-style three-layer shade and more stackable slots.
+
+## Features
+
+| Module | What it does |
 |---|---|
-| 三层阴影 Tri Shade | 移植自 lilToon：三层颜色、边界、模糊、边界色、颜色贴图、遮罩、AO、面部 SDF，会给背光让位 |
-| 额外 MatCap | 可叠加槽位，普通 / 加算 / 滤色 / 乘算 |
-| 自发光 Emission | 可叠加槽位，HDR、滚动、闪烁、仅暗处发光 |
-| 闪粉 Glitter | 可叠加槽位，移植自 lilToon：随视角闪烁、随机大小和颜色、形状贴图 |
-| 本体 | 背光颜色 / 强度 / 宽度、无阴影平行光也启用背光、最低和最高亮度 |
-| [lilToon 一键转换](#从-liltoon-一键转换) | 整个 Avatar 或单个材质，含毛发、宝石、折射，原文件不改动 |
-| [调光菜单](#调光菜单) | 游戏内调最低 / 最高亮度、去色、饱和度、色温、自发光，作用类似 Light Limit Changer |
+| Tri Shade | Ported from lilToon: three shade colors with border, blur, border color, color textures, masks, AO and face SDF. Gives way to the backlight |
+| Extra MatCap | Stackable slots: normal, add, screen, multiply |
+| Emission | Stackable slots: HDR, scrolling, blinking, glow only in the dark |
+| Glitter | Stackable slots, ported from lilToon: sparkles with the view angle, random size and color, shape texture |
+| Base shader | Backlight color, strength and width, backlight for shadowless directional lights, minimum and maximum brightness |
+| [lilToon converter](#one-click-liltoon-conversion) | Whole avatars or single materials, including fur, gem and refraction. Original files are not changed |
+| [Light menu](#light-menu) | In-game control of brightness limits, monochrome light, saturation, color temperature and emission, similar to Light Limit Changer |
 
-NonToon 自带的模块（细节、高光、边缘光、Ramp 阴影等）可以照常使用。
+NonToon's own modules (details, specular, rim light, ramp shade and so on) work as usual.
 
-## 安装
+## Installation
 
-需要 Unity 2022.3、内置渲染管线（VRChat Avatars 工程）。
+Requires Unity 2022.3 with the built-in render pipeline (a VRChat Avatars project).
 
-1. 在 VCC 或 ALCOM 里添加两个仓库地址：
+1. Click the button above to add the repository to VCC or ALCOM. If nothing happens, add this address by hand (VCC: Settings > Packages > Add Repository):
 
    ```
-   https://lilxyzw.github.io/vpm-repos/vpm.json
    https://raw.githubusercontent.com/Ghroth-follower/contrejour/vpm/vpm.json
    ```
 
-   VCC 在 Settings > Packages > Add Repository，ALCOM 在"资源包 > 仓库管理"。第一个是 NonToon 和 Shader Core 的来源，缺了会装不上。
-2. 在工程的包管理里安装 **Contrejour**，NonToon 和 Shader Core 0.3.0 会自动装好。
-3. 打开工程，材质的 shader 选 `Contrejour`。首次导入会自动启用推荐模块；没有生效时点菜单 `Tools > Contrejour > Enable Recommended Modules`。
-4. 材质面板顶部的 Language 可以选中文。
+2. Install **Contrejour** in your project's package manager. NonToon and Shader Core 0.3.0 are installed with it.
+3. Open the project and set a material's shader to `Contrejour`. The recommended modules are enabled on the first import. If they are not, use `Tools > Contrejour > Enable Recommended Modules`.
+4. The Language setting at the top of the material inspector selects the display language. Contrejour's own settings are available in English and Chinese.
 
-**以前用 `git clone` 安装过：** 先关闭 Unity，删掉 `Packages/com.ghroth.contrejour` 文件夹，再按上面的步骤安装。材质不会丢失引用。
+**Installed with `git clone` before?** Close Unity, delete the folder `Packages/com.ghroth.contrejour`, then follow the steps above. Materials keep their references.
 
-从 NonToon 切换过来的材质会保留原有参数。切换前请先备份材质。
+Materials switched over from NonToon keep their settings. Back them up first.
 
-**更新：** 在 VCC 或 ALCOM 里把 Contrejour 换成新版本。
+**Updating:** select the new version of Contrejour in VCC or ALCOM.
 
-## 从 lilToon 一键转换
+> [!NOTE]
+> The converter and light menu commands, the light menu's settings and its in-game labels are currently only in Chinese. This page gives the Chinese name followed by its meaning.
 
-在场景里**右键 Avatar > Contrejour > 一键转换 lilToon（整个 Avatar）**。只想转材质时，在 Project 窗口右键材质或文件夹 > Contrejour > 一键转换 lilToon 材质。
+## One-click lilToon conversion
 
-- 新材质放在原材质旁边的 `Contrejour` 文件夹，原材质、动画和控制器都不会被修改。
-- 会切换材质的动画会复制一份并指向新材质；改数值的动画不用动，属性名和 lilToon 完全相同。
-- 场景里的改动可以 Ctrl+Z，也可以右键 Avatar > Contrejour > 还原为转换前的材质。
-- 转换后会弹出报告，列出默认关闭的功能和没能处理的内容。点"新旧对比"可以在相同光照下逐个比较。
+In the scene, **right-click the avatar > Contrejour > 一键转换 lilToon（整个 Avatar）** (convert the whole avatar). To convert only materials, right-click them or their folder in the Project window > Contrejour > 一键转换 lilToon 材质 (convert lilToon materials).
 
-转换后的材质使用 `Contrejour Plus/…` 着色器，每个 lilToon 着色器都有一个对应版本。面板最上方是 Contrejour 自己的设置：
+- New materials are saved in a `Contrejour` folder next to the originals. Original materials, animations and controllers are never modified.
+- Animations that swap materials are copied and pointed to the new materials. Animations that change values need no work, because the property names are the same as in lilToon.
+- Undo scene changes with Ctrl+Z, or right-click the avatar > Contrejour > 还原为转换前的材质 (restore the original materials).
+- A report lists what is off by default and what could not be converted. Its Compare button shows old and new materials under the same lights.
 
-| 设置 | 作用 |
+Converted materials use the `Contrejour Plus/…` shaders. Every regular lilToon shader has a counterpart. Contrejour's own settings are at the top of the inspector:
+
+| Setting | Effect |
 |---|---|
-| 光照风格 | `Contrejour`（默认）使用 NonToon 的光照和背光；`lilToon` 与原版一致 |
-| 启用三层阴影 | 默认关。原来的颜色、边界等数值已经转换好，打开即可 |
-| 启用 lilToon 背光 | 默认关，因为和 Contrejour 背光作用重复 |
+| Lighting Style | `Contrejour` (default) uses NonToon's lighting and backlight, `lilToon` looks like the original |
+| Use lilToon Shade in Contrejour Style | Off by default. Colors, borders and other values are already converted, just turn it on |
+| Use lilToon Backlight in Contrejour Style | Off by default, because it does the same job as Contrejour's backlight |
 
-这三项也在右键菜单里，可以对选中的多个材质或整个 Avatar 一起切换。
+The right-click menu has the same three settings and applies them to all selected materials or a whole avatar.
 
-- **转换之后新做的动画**如果会打开某个原本关闭的功能，请右键 Avatar > Contrejour > 更新动画用到的功能，否则游戏里没有效果。
-- **额外插槽**（MatCap×2、自发光×2、闪粉×1）排在 lilToon 自带的之后，用 `Select Modules` 增减。
+- **Animations made after the conversion** that turn on a disabled feature need one more step: right-click the avatar > Contrejour > 更新动画用到的功能 (update animated features). Without it they have no effect in game.
+- **Extra slots** (2 matcaps, 2 emissions, 1 glitter) come after lilToon's own. Change their number with `Select Modules`.
 
-## 调光菜单
+## Light menu
 
-Light Limit Changer 不支持本着色器，所以自带了一个。需要先安装 [Modular Avatar](https://modular-avatar.nadena.dev/) 1.13 或更新。
+Light Limit Changer does not support this shader, so Contrejour has its own menu. It requires [Modular Avatar](https://modular-avatar.nadena.dev/) 1.13 or newer.
 
-1. 选中 Avatar，点 `GameObject > Contrejour > 添加调光菜单`。
-2. 勾选需要的项目，默认只开最低亮度和最高亮度。每项可以设置范围、默认值、是否保存和同步。
-3. 上传或进入 Play 模式时自动生成菜单，原文件不改动。
+1. Select the avatar and use `GameObject > Contrejour > 添加调光菜单` (add light menu).
+2. Tick the controls you want. Only minimum and maximum brightness are on by default. Each control has a range, a default value, and saved and synced options.
+3. The menu is generated when you upload or enter Play mode. Your files are not changed.
 
-同时控制 Contrejour、Contrejour Plus 和还没转换的 lilToon 材质，整个 Avatar 会一起变化。不碰菜单时保持材质原本的数值。默认占用 17 bit 同步参数，全部打开是 57 bit。
+It controls Contrejour, Contrejour Plus and unconverted lilToon materials together, so the whole avatar changes evenly. Materials keep their own values until you touch the menu. It uses 17 bits of synced parameters by default and 57 with everything on.
 
-- **不要和 Light Limit Changer 同时使用**，两者会争抢同一批属性。
-- 动画会作用于一个 Renderer 的所有材质槽。各槽的亮度限制不同时，统一使用第一个的值。
+- **Do not use it together with Light Limit Changer.** Both would drive the same properties.
+- Animations affect every material slot of a renderer. If the slots have different brightness limits, the first slot's values are used for all of them.
 
-## 使用提示
+## Tips
 
-- **两种阴影：** "Shade"（NonToon 的 Ramp）和"三层阴影"通常只开一个，都开会叠加变暗。
-- **光照方向：** `0` 是 NonToon 的光感，正面偏亮；`1` 接近 lilToon，明暗更分明。
-- **背光：** 默认值与 NonToon 一致。背光消失时，多半是世界的平行光没开阴影，可以打开"无阴影平行光也启用背光"。
-- **背光宽度：** 只在世界提供深度图时有效，没有深度图时用"背光范围"调整。
-- **背光强度：** 最终亮度受"最高亮度"限制，想让亮边超过 1 需要一起调高。
-- **游戏内动画：** 模块和槽位的开关是编译期关键字，动画改不了。请保持槽位开启，用动画控制**强度**。
-- **Fallback：** 保存材质时会自动把主贴图同步给 VRChat 的备用 shader。旧材质可以用 `Tools > Contrejour > Sync VRChat Fallback` 批量同步。
+- **Two kinds of shade:** use either "Shade" (NonToon's ramp) or "Tri Shade". Together they get too dark.
+- **Light direction:** `0` is NonToon's look with a brighter front, `1` is closer to lilToon with clearer light and shadow.
+- **Backlight:** the defaults match NonToon. If the backlight disappears, the world's directional light probably has no shadows. Turn on "Backlight on Shadowless Lights".
+- **Backlight width:** only works in worlds that provide a depth texture. Elsewhere, use the backlight range.
+- **Backlight strength:** the result is limited by the maximum brightness. Raise both to get edges brighter than 1.
+- **In-game animation:** the switches of modules and slots are compile-time keywords and cannot be animated. Leave the slot on and animate its **strength**.
+- **Fallback:** saving a material copies the main texture to VRChat's fallback shader. Use `Tools > Contrejour > Sync VRChat Fallback` for older materials.
 
-### 从 lilToon 搬阴影参数
+### Copying shade values from lilToon by hand
 
-| lilToon | 三层阴影 |
+| lilToon | Tri Shade |
 |---|---|
-| 1 / 2 / 3 影颜色、边界、模糊、法线强度 | 同名参数，数值直接照抄 |
-| 边界颜色 / 范围 | 边界颜色 / 边界颜色范围 |
-| 对比度（`_ShadowMainStrength`） | 对比度 |
-| 环境光强度（`_ShadowEnvStrength`） | 环境光提亮 |
+| Color, border, blur and normal strength of shadow 1 / 2 / 3 | Same settings, copy the values |
+| Border color / range | Border Color / Border Range |
+| Contrast (`_ShadowMainStrength`) | Contrast |
+| Environment strength (`_ShadowEnvStrength`) | Environment Lift |
 
-照抄后把"光照方向"调到 `1` 最接近原效果。
+Then set the light direction to `1` to get closest to the original.
 
-## 自定义
+## Customizing
 
-- **增减槽位：** 材质面板点 `Select Modules`，修改模块后面的数字。数量越多，材质面板越长；没开启的槽位不影响性能。
-- **新增模块：** 复制 `Shaders/Modules` 里的任意文件夹，改掉 `uniqueID`。写法见 [Shader Core 文档](https://github.com/lilxyzw/Shader-Core/tree/main/docs)。
-- **本体提供的额外数据**（阴影之后的阶段都能用）：`cd.rawL` 未偏移的光照方向，`cd.backlight` 背光亮边的占比，`cd.dimmed` 逆光被压暗的占比。先用 `#if defined(CONTREJOUR_BODY)` 判断。
+- **Number of slots:** click `Select Modules` in the material inspector and change the number after a module. More slots make the inspector longer, but slots that are off cost no performance.
+- **New modules:** copy any folder in `Shaders/Modules` and change its `uniqueID`. See the [Shader Core documentation](https://github.com/lilxyzw/Shader-Core/tree/main/docs).
+- **Extra data from the base shader**, available in every phase after the shade: `cd.rawL` is the light direction without offset, `cd.backlight` the share of light from the backlit edge, and `cd.dimmed` the share removed by backlighting. Check `#if defined(CONTREJOUR_BODY)` first.
 
-`Shaders/Plus` 是生成的，不要手改：修改 `cj_light.hlsl`、`cj_modules.hlsl` 或 `Tools~` 里的脚本，再执行 `python3 Tools~/build_plus.py <lilToon 仓库>/Assets/lilToon`。
+`Shaders/Plus` is generated, so do not edit it by hand. Change `cj_light.hlsl`, `cj_modules.hlsl` or the scripts in `Tools~`, then run `python3 Tools~/build_plus.py <lilToon repository>/Assets/lilToon`.
 
-写模块时要避开的坑：
+Pitfalls when writing modules:
 
-- `properties.hlsl` 里不能写注释；多槽位模块的 `properties.hlsl` 里不能有 Box 或 Foldout。
-- 属性名不能放在行尾，两个相同的属性名之间要隔至少两个字符（写 `_A * _A`，不要写 `_A*_A`），否则不会被替换。
-- `befores` / `afters` 填的是模块**显示名**，不是文档写的 uniqueID。
-- 会加到 `sd.postadd` 的效果要用 `#if !defined(UNITY_PASS_FORWARDADD)` 包起来，否则每盏实时光都会重复叠加。
+- `properties.hlsl` must not contain comments. In modules with several slots it must not contain Box or Foldout either.
+- A property name must not be the last thing on a line, and two uses of the same name need at least two characters between them (`_A * _A`, not `_A*_A`). Otherwise they are not replaced.
+- `befores` / `afters` take the module's **display name**, not the uniqueID the documentation mentions.
+- Wrap anything added to `sd.postadd` in `#if !defined(UNITY_PASS_FORWARDADD)`. Otherwise every realtime light adds it again.
 
-## 已知限制
+## Known limitations
 
-- 不支持 URP 和 Quest / 安卓模型。毛发、宝石、折射只在 `Contrejour Plus` 里有。
-- lilToon Lite 不转换，请先在 lilToon 面板里改成普通版本。第三方改版的 lilToon 只转换标准部分，多出来的效果会列在报告里。
-- 转换器以 lilToon 2.4.1 为准。你的 lilToon 更新时，新增或改动的效果可能不同。
-- 专门识别 lilToon 的工具（贴图优化、材质合并等）可能认不出 `Contrejour Plus`。
-- 投射阴影沿用 NonToon 的做法，直接压暗光照，不会进入三层阴影的颜色。
-- NonToon 的 `Lighten` 模块勾选"As Emission"后，会在每盏附加实时光下重复叠加。发光请改用自发光模块。
+- No URP and no Quest / Android support. Fur, gem and refraction only exist in `Contrejour Plus`.
+- lilToon Lite is not converted. Switch those materials to the regular version in lilToon first. For customized versions of lilToon only the standard part is converted, and the report lists the rest.
+- The converter is based on lilToon 2.4.1. Effects added or changed in newer versions may look different.
+- Tools that look for lilToon specifically (texture optimizers, material mergers and so on) may not recognize `Contrejour Plus`.
+- Cast shadows darken the light directly, as in NonToon. They do not use the Tri Shade colors.
+- NonToon's `Lighten` module with "As Emission" is added again for every additional realtime light. Use the emission module instead.
 
-## 许可
+## License
 
-本修改版沿用 NonToon 的 zlib 许可，见 [LICENSE](LICENSE)。`Shaders/Plus` 里的 lilToon 源码和移植自 lilToon 的部分为 MIT，见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+This modified version keeps NonToon's zlib license, see [LICENSE](LICENSE). The lilToon sources in `Shaders/Plus` and the code ported from lilToon are under the MIT license, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

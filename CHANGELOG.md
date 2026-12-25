@@ -1,5 +1,10 @@
 # Changelog
 
+## 未发布
+
+- README 增加英文（默认）和日文版
+- 只需添加一个仓库，NonToon 和 Shader Core 会一起提供
+
 ## 0.2.0
 
 - 新增：lilToon 一键转换器，支持整个 Avatar、材质切换动画、还原、转换报告和新旧对比
