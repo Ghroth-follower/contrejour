@@ -20,7 +20,7 @@ namespace Ghroth.Contrejour
         public class Options
         {
             public bool lilStyle;      // look like lilToon instead of using Contrejour lighting
-            public bool copyObject;    // convert a duplicate of the avatar
+            [NonSerialized] public bool keepOriginal = true; // convert a clone and hide the original, asked before every conversion
             public bool extraSlots = true;
             public bool overwrite;     // redo materials that were converted before
         }
@@ -93,11 +93,20 @@ namespace Ghroth.Contrejour
             Undo.SetCurrentGroupName("Contrejour: " + root.name);
             int group = Undo.GetCurrentGroup();
 
-            if (options.copyObject) root = result = Duplicate(root);
             var scan = new ContrejourAvatarScan(root);
             var map = Convert(scan.materials.ToList(), scan, options, report);
             if (map.Count > 0)
             {
+                // Only now, so that there is no clone when nothing could be converted
+                if (options.keepOriginal)
+                {
+                    result = Duplicate(root);
+                    scan = new ContrejourAvatarScan(result);
+                    var entry = report.Add(Level.Notice, result.name, root, T($"转换后的模型是场景里的 \"{result.name}\"，原版 \"{root.name}\" 没有改动，已隐藏保留。", $"The converted model is \"{result.name}\" in the scene. The original \"{root.name}\" is unchanged and hidden.", $"変換後のモデルはシーン内の \"{result.name}\" です。元の \"{root.name}\" は変更せず、非表示で残しています。"));
+                    entry.result = result;
+                    if (result.GetComponents<Component>().Any(c => c && c.GetType().Name == "PipelineManager"))
+                        entry.notes.Add(T("两个模型的 Blueprint ID 相同，上传会更新同一个 Avatar。想作为新的 Avatar 上传，请先在转换后模型的 Pipeline Manager 里点 Detach。", "Both have the same blueprint ID, so uploading updates the same avatar. To upload it as a new one, first use Detach in the Pipeline Manager of the converted model.", "両方の Blueprint ID は同じなので、アップロードすると同じアバターが更新されます。新しいアバターとしてアップロードする場合は、先に変換後のモデルの Pipeline Manager で Detach を押してください。"));
+                }
                 CloneAnimations(scan, map, report);
                 Replace(scan.components, map, report);
                 AssetDatabase.SaveAssets();
@@ -120,6 +129,7 @@ namespace Ghroth.Contrejour
             }
             Undo.RecordObjects(new Object[] {root, copy}, "Contrejour");
             copy.name = root.name + " (Contrejour)";
+            GameObjectUtility.EnsureUniqueNameForSibling(copy);
             root.SetActive(false);
             copy.SetActive(true);
             return copy;

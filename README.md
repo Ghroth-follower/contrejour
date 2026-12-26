@@ -19,7 +19,7 @@ This is an **unofficial modified version** and is not affiliated with lilxyzw. P
 | Glitter | Stackable slots, ported from lilToon: sparkles with the view angle, random size and color, shape texture |
 | Base shader | Backlight color, strength and width, backlight for shadowless directional lights, minimum and maximum brightness |
 | [lilToon converter](#one-click-liltoon-conversion) | Whole avatars or single materials, including fur, gem and refraction. Original files are not changed |
-| [Light menu](#light-menu) | In-game control of brightness limits, light angle, monochrome light, saturation, color temperature and emission, similar to Light Limit Changer |
+| [Light menu](#light-menu) | In-game control of brightness limits, light angle, backlight, monochrome light, saturation, color temperature and emission, similar to Light Limit Changer |
 
 NonToon's own modules (details, specular, rim light, ramp shade and so on) work as usual.
 
@@ -51,6 +51,7 @@ In the scene, **right-click the avatar > Contrejour > Convert lilToon on Avatar*
 
 - New materials are saved in a `Contrejour` folder next to the originals. Original materials, animations and controllers are never modified.
 - Animations that swap materials are copied and pointed to the new materials. Animations that change values need no work, because the property names are the same as in lilToon.
+- For models in the scene, the converter asks whether to **keep the original**. If you do, the converted model appears as a clone named `… (Contrejour)` and the original is only hidden. Otherwise the model itself is converted.
 - Undo scene changes with Ctrl+Z, or right-click the avatar > Contrejour > Restore Original Materials.
 - A report lists what is off by default and what could not be converted. Its Compare button shows old and new materials under the same lights.
 
@@ -76,9 +77,13 @@ Light Limit Changer does not support this shader, so Contrejour has its own menu
    `In-Game Menu Language` sets the language of the menu in VRChat. Automatic uses the language of your editor when you upload.
 3. The menu is generated when you upload or enter Play mode. Your files are not changed.
 
-It controls Contrejour, Contrejour Plus and unconverted lilToon materials together, so the whole avatar changes evenly. Materials keep their own values until you touch the menu. It uses 17 bits of synced parameters by default and 73 with everything on.
+It controls Contrejour, Contrejour Plus and unconverted lilToon materials together, so the whole avatar changes evenly. Materials keep their own values until you touch the menu. It uses 17 bits of synced parameters by default and 85 with everything on.
 
-- **Light Direction** and **Light Height** turn the light on your avatar away from the world's direction. 0 (the middle of the dial) changes nothing. The shadows the avatar casts on itself cannot be turned, so they fade out as the light is turned. Light that comes from straight above or below needs Light Height first. Not available for unconverted lilToon materials.
+- **Light Angle** is a submenu with its own switch. While the switch is off, the light comes from where the world's light is.
+  - `Relative to Player` off: the angles are fixed in the world. On: the light turns with you, 0° is in front of you, 90° on your right and ±180° behind you.
+  - In the component, "Relative to World Means" can be changed to turning the world's own light instead of a fixed direction.
+  - The shadows the avatar casts on itself cannot be turned, so they fade out as the light is turned. Not available for unconverted lilToon materials.
+- **Backlight** is a submenu with a switch, the strength, and **Backlight from Every Angle** (experimental): everyone sees the backlight on you from where they are. It is also a setting of the material. The front gets darker so that the edge stands out, see "Front Brightness with Backlight from Every Angle". Not available for materials with the `lilToon` lighting style.
 - **Do not use it together with Light Limit Changer.** Both would drive the same properties.
 - Animations affect every material slot of a renderer. If the slots have different brightness limits, the first slot's values are used for all of them.
 

@@ -15,6 +15,8 @@ Shader "Contrejour Plus/Tessellation Opaque"
         _CJBacklightRange ("Backlight Range", Float) = 0.75
         _CJBacklightWidth ("Backlight Width", Range(0, 4)) = 1
         [SCToggle]_CJBacklightShadowless ("Backlight on Shadowless Lights", Int) = 1
+        [SCToggle]_CJBacklightAlways ("Backlight from Every Angle (Experimental)", Int) = 0
+        _CJBacklightFront ("Front Brightness with Backlight from Every Angle", Range(0, 1)) = 0.5
         [SCMaskChannel]_CJBacklightMaskChannel ("Backlight Mask Channel", Integer) = 3
         [SCBoxEnd][SCBox]
         _CJBacklightRelief ("Backlight Edge Relief", Range(0, 1)) = 1
@@ -25,8 +27,11 @@ Shader "Contrejour Plus/Tessellation Opaque"
         [SCBoxEnd][NoScaleOffset][SCMask]_SharedMask ("Shared Mask", 2D) = "white" {}
         [NoScaleOffset][SCGradients]_SharedGradients ("Shared Gradients", 2DArray) = "white" {}
         [SCBox]
+        [SCEnum(Turn the World Light, 0, World Direction, 1, Player Direction, 2)]_CJLightSpace ("Light Angle Mode", Int) = 0
         _CJLightYaw ("Light Yaw", Range(-180, 180)) = 0
         _CJLightPitch ("Light Pitch", Range(-180, 180)) = 0
+        [HideInInspector]_CJPlayerForward ("", Vector) = (0,0,1,0)
+        [HideInInspector]_CJPlayerUp ("", Vector) = (0,1,0,0)
         _CJSaturation ("Saturation", Range(0, 2)) = 1
         _CJTemperature ("Light Temperature", Range(-1, 1)) = 0
         _CJEmissionScale ("Emission Scale", Range(0, 2)) = 1

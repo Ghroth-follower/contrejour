@@ -21,6 +21,18 @@ namespace Ghroth.Contrejour.Dimmer
         Emission,
         LightYaw,
         LightPitch,
+        LightSwitch, // has no values of its own, without it the angles go back to the material's values
+        LightFollow,
+        Backlight,
+        BacklightAlways,
+        BacklightStrength,
+    }
+
+    internal enum MenuGroup
+    {
+        Main,
+        Angle,
+        Backlight,
     }
 
     internal enum ShaderFamily
@@ -38,6 +50,8 @@ namespace Ghroth.Contrejour.Dimmer
         public LocalizedText label;
         public LocalizedText tooltip;
         public string parameter;
+        public MenuGroup group;
+        public bool toggle; // a button with the values 0 and 1 instead of a dial
         public float lower, upper; // limits of the range sliders in the inspector
         public Func<ContrejourDimmer, ContrejourDimmer.Control> get;
     }
@@ -66,6 +80,7 @@ namespace Ghroth.Contrejour.Dimmer
         public const string Prefix = "Contrejour/Dimmer/";
         public const string EnableParameter = Prefix + "Enable";
         public const string OneParameter = Prefix + "One";
+        public const string SpaceProperty = "_CJLightSpace", ForwardProperty = "_CJPlayerForward", UpProperty = "_CJPlayerUp";
         public const string LlcComponent = "io.github.azukimochi.LightLimitChangerSettings";
 
         public static readonly ControlInfo[] Controls =
@@ -91,23 +106,42 @@ namespace Ghroth.Contrejour.Dimmer
             new ControlInfo {kind = DimmerKind.Emission, field = "emission", parameter = "Emission", lower = 0, upper = 2, get = d => d.emission,
                 label = new LocalizedText("自发光", "Emission", "発光"),
                 tooltip = new LocalizedText("自发光倍率，1 = 原样", "Multiplier of the emission, 1 = unchanged", "発光の倍率、1 = 元のまま")},
-            new ControlInfo {kind = DimmerKind.LightYaw, field = "lightYaw", parameter = "LightYaw", lower = -180, upper = 180, get = d => d.lightYaw,
+            new ControlInfo {kind = DimmerKind.LightSwitch, field = "lightSwitch", parameter = "LightSwitch", group = MenuGroup.Angle, toggle = true, lower = 0, upper = 1, get = d => d.lightSwitch,
+                label = new LocalizedText("启用角度调节", "Adjust Light Angle", "ライトの角度を調整"),
+                tooltip = new LocalizedText("关闭时，光照方向和世界原本的一样", "While it is off, the light comes from where the world's light is", "オフの間は、ワールド本来の方向のままです")},
+            new ControlInfo {kind = DimmerKind.LightFollow, field = "lightFollow", parameter = "LightFollow", group = MenuGroup.Angle, toggle = true, lower = 0, upper = 1, get = d => d.lightFollow,
+                label = new LocalizedText("相对于玩家", "Relative to Player", "プレイヤー基準"),
+                tooltip = new LocalizedText("打开：光跟着你转身。关闭：光固定在世界里", "On: the light turns with you. Off: it stays in place in the world", "オン：ライトが自分と一緒に回ります。オフ：ワールドに固定されます")},
+            new ControlInfo {kind = DimmerKind.LightYaw, field = "lightYaw", parameter = "LightYaw", group = MenuGroup.Angle, lower = -180, upper = 180, get = d => d.lightYaw,
                 label = new LocalizedText("光照方向", "Light Direction", "ライトの向き"),
-                tooltip = new LocalizedText("让照在身上的光绕着你水平旋转（角度），0 = 世界原本的方向。光从正上方或正下方来时，要先调整光照高度", "Turns the light on you around you, in degrees. 0 = the world's direction. Light from straight above or below needs a different Light Height first", "自分に当たるライトを水平に回転します（角度）。0 = ワールド本来の向き。真上や真下からの光では、先にライトの高さを変えてください")},
-            new ControlInfo {kind = DimmerKind.LightPitch, field = "lightPitch", parameter = "LightPitch", lower = -180, upper = 180, get = d => d.lightPitch,
+                tooltip = new LocalizedText("光的水平方向（角度）。相对于玩家时：0 = 正前方，90 = 右边，±180 = 背后", "Horizontal direction of the light in degrees. Relative to the player: 0 = front, 90 = right, ±180 = behind", "ライトの水平方向（角度）。プレイヤー基準：0 = 正面、90 = 右、±180 = 背後")},
+            new ControlInfo {kind = DimmerKind.LightPitch, field = "lightPitch", parameter = "LightPitch", group = MenuGroup.Angle, lower = -180, upper = 180, get = d => d.lightPitch,
                 label = new LocalizedText("光照高度", "Light Height", "ライトの高さ"),
-                tooltip = new LocalizedText("抬高或压低照在身上的光（角度），0 = 世界原本的高度，最多到正上方或正下方", "Raises or lowers the light on you, in degrees, up to straight above or below. 0 = the world's height", "自分に当たるライトを上下に動かします（角度、真上または真下まで）。0 = ワールド本来の高さ")},
+                tooltip = new LocalizedText("光的高度（角度）：0 = 水平，90 = 正上方，-90 = 正下方", "Height of the light in degrees: 0 = level, 90 = straight above, -90 = straight below", "ライトの高さ（角度）：0 = 水平、90 = 真上、-90 = 真下")},
+            new ControlInfo {kind = DimmerKind.Backlight, field = "backlight", parameter = "Backlight", group = MenuGroup.Backlight, toggle = true, lower = 0, upper = 1, get = d => d.backlight,
+                label = new LocalizedText("背光", "Backlight", "逆光"),
+                tooltip = new LocalizedText("Contrejour 背光（逆光亮边）的开关", "Switches Contrejour's backlight on the edges on and off", "Contrejour の逆光（縁の光）のオン / オフ")},
+            new ControlInfo {kind = DimmerKind.BacklightAlways, field = "backlightAlways", parameter = "BacklightAlways", group = MenuGroup.Backlight, toggle = true, lower = 0, upper = 1, get = d => d.backlightAlways,
+                label = new LocalizedText("全角度背光（实验性）", "Backlight from Every Angle (Experimental)", "全方向の逆光（実験的）"),
+                tooltip = new LocalizedText("每个人从自己的角度看你，都会看到背光。正面会变暗，亮度在材质的“全角度背光时的正面亮度”里调整", "Everyone sees the backlight on you from where they are. The front gets darker, see \"Front Brightness with Backlight from Every Angle\" in the material", "誰がどの角度から見ても逆光になります。正面は暗くなり、明るさはマテリアルの「Front Brightness with Backlight from Every Angle」で調整できます")},
+            new ControlInfo {kind = DimmerKind.BacklightStrength, field = "backlightStrength", parameter = "BacklightStrength", group = MenuGroup.Backlight, lower = 0, upper = 5, get = d => d.backlightStrength,
+                label = new LocalizedText("背光强度", "Backlight Strength", "逆光の強さ"),
+                tooltip = new LocalizedText("材质背光强度的倍率，1 = 原样。最终亮度受最高亮度限制", "Multiplier of the material's backlight strength, 1 = unchanged. The result is limited by the maximum brightness", "マテリアルの逆光の強さの倍率、1 = 元のまま。最終的な明るさは上限で制限されます")},
         };
 
         public static IEnumerable<ControlInfo> Active(ContrejourDimmer dimmer) => Controls.Where(c =>
         {
             var control = c.get(dimmer);
-            return control != null && control.enabled && control.max - control.min > 0.0001f;
+            if (control == null || c.group == MenuGroup.Angle && !HasAngle(dimmer)) return false;
+            return c.kind == DimmerKind.LightSwitch || control.enabled && (c.toggle || control.max - control.min > 0.0001f);
         });
+
+        public static bool HasAngle(ContrejourDimmer dimmer) => new[] {dimmer.lightYaw, dimmer.lightPitch}.Any(c => c.enabled && c.max - c.min > 0.0001f);
 
         /// <summary>Position of the default value on the dial, on a step that survives VRChat's 8 bit float sync.</summary>
         public static float DefaultPosition(ContrejourDimmer.Control control)
         {
+            if (control.max - control.min <= 0.0001f) return 0f;
             return Mathf.Round(Mathf.Clamp01(Mathf.InverseLerp(control.min, control.max, control.value)) * 127f) / 127f;
         }
 
@@ -129,7 +163,7 @@ namespace Ghroth.Contrejour.Dimmer
         public static int Cost(ContrejourDimmer dimmer)
         {
             int bits = dimmer.masterToggle && dimmer.masterSynced ? 1 : 0;
-            return bits + Active(dimmer).Count(c => c.get(dimmer).synced) * 8;
+            return bits + Active(dimmer).Where(c => c.get(dimmer).synced).Sum(c => c.toggle ? 1 : 8);
         }
 
         public static ShaderFamily Family(Material material)
@@ -206,20 +240,46 @@ namespace Ghroth.Contrejour.Dimmer
                         plan.bakeEmission2 = LilEmission(info, control, "_UseEmission2nd", "_Emission2ndBlend", "_Emission2ndBlendMode");
                         break;
                     case DimmerKind.LightYaw:
-                        Turn(info, control, "_CJLightYaw");
+                        Set(info, control, "_CJLightYaw");
                         break;
                     case DimmerKind.LightPitch:
-                        Turn(info, control, "_CJLightPitch");
+                        Set(info, control, "_CJLightPitch");
+                        break;
+                    case DimmerKind.LightSwitch:
+                        // Needed even if the player cannot switch it in the game
+                        float world = dimmer.worldAngle == ContrejourDimmer.WorldAngle.FixedDirection ? 1f : 0f;
+                        Relative(Controls.First(c => c.kind == DimmerKind.LightFollow), dimmer.lightFollow, SpaceProperty, (_, x) => x > 0.5f ? 2f : world);
+                        NotForLilToon(new LocalizedText("光照角度", "Light angle", "ライトの角度"));
+                        break;
+                    case DimmerKind.Backlight:
+                    case DimmerKind.BacklightStrength:
+                        BacklightOf(info, control);
+                        NotForLilToon(info.label);
+                        break;
+                    case DimmerKind.BacklightAlways:
+                        Set(info, control, "_CJBacklightAlways");
+                        NotForLilToon(info.label);
                         break;
                 }
             }
+            if (Active(dimmer).Any(i => i.group == MenuGroup.Backlight) && targets.Any(m => m.HasProperty("_CJStyle") && m.GetFloat("_CJStyle") > 0.5f))
+                plan.problems.Add(T("背光：光照风格为 lilToon 的材质没有 Contrejour 背光", "Backlight: materials with the lighting style lilToon do not have Contrejour's backlight", "逆光：ライティングスタイルが lilToon のマテリアルには Contrejour の逆光がありません"));
             return plan;
 
-            void Turn(ControlInfo info, ContrejourDimmer.Control control, string property)
+            // The value itself replaces the one of the material
+            void Set(ControlInfo info, ContrejourDimmer.Control control, string property) => Relative(info, control, property, (_, x) => x);
+
+            void NotForLilToon(LocalizedText label)
             {
-                Relative(info, control, property, (m, x) => m + x);
                 if (targets.Any(m => Family(m) == ShaderFamily.LilToon))
-                    plan.problems.Add(T($"{info.label}：lilToon 材质不支持，转换成 Contrejour Plus 后即可调节", $"{info.label}: not available for lilToon materials, works after converting to Contrejour Plus", $"{info.label}：lilToon マテリアルは非対応です。Contrejour Plus に変換すると調整できます"));
+                    plan.problems.Add(T($"{label}：lilToon 材质不支持，转换成 Contrejour Plus 后即可调节", $"{label}: not available for lilToon materials, works after converting to Contrejour Plus", $"{label}：lilToon マテリアルは非対応です。Contrejour Plus に変換すると調整できます"));
+            }
+
+            void BacklightOf(ControlInfo info, ContrejourDimmer.Control control)
+            {
+                Func<float, float, float> combine = info.toggle ? (m, x) => x > 0.5f ? m : 0f : (m, x) => m * x;
+                Relative(info, control, "_BacklightStrength", combine);
+                Relative(info, control, "_CJBacklightStrength", combine);
             }
 
             // An animated property always applies to every slot of the renderer
@@ -371,6 +431,31 @@ namespace Ghroth.Contrejour.Dimmer
         {
             return root.GetComponentsInChildren<Renderer>(true).Where(r =>
                 (r is SkinnedMeshRenderer || r is MeshRenderer) && !IsEditorOnly(r.transform, root) && !IsExcluded(dimmer, r.transform));
+        }
+
+        /// <summary>
+        /// The front and the top of the avatar in the object space of a renderer, as animated properties.
+        /// Every mesh has its own axes: skinned meshes use those of their root bone, without its scale.
+        /// </summary>
+        public static IEnumerable<(string property, float value)> PlayerFrame(Renderer renderer, Transform root)
+        {
+            Vector3 Local(Vector3 direction)
+            {
+                if (renderer is SkinnedMeshRenderer skinned && skinned.rootBone) return Quaternion.Inverse(skinned.rootBone.rotation) * direction;
+                return renderer.transform.InverseTransformVector(direction).normalized;
+            }
+
+            foreach (var (name, vector) in new[] {(ForwardProperty, Local(root.forward)), (UpProperty, Local(root.up))})
+                for (int i = 0; i < 3; i++)
+                    yield return (name + "." + "xyz"[i], vector[i]);
+        }
+
+        /// <summary>Has to follow every plan that can turn the light relative to the player</summary>
+        public static void AddPlayerFrame(RendererPlan plan, Renderer renderer, Transform root)
+        {
+            if (plan.tracks.All(t => t.property != SpaceProperty)) return;
+            foreach (var (property, value) in PlayerFrame(renderer, root))
+                plan.tracks.Add(new Track {kind = DimmerKind.LightFollow, property = property, original = value, atDefault = value, map = _ => value});
         }
 
         public static Component FindLlc(Transform root)

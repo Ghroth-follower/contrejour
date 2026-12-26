@@ -71,7 +71,17 @@ namespace Ghroth.Contrejour.Dimmer
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField(T("调节项目", "Controls", "調整項目"), EditorStyles.boldLabel);
-            foreach (var info in DimmerModel.Controls) DrawControl(info);
+            foreach (var info in DimmerModel.Controls.Where(i => i.group == MenuGroup.Main)) DrawControl(info);
+
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField(T("光照角度（单独的子菜单）", "Light Angle (its own submenu)", "ライトの角度（専用サブメニュー）"), EditorStyles.boldLabel);
+            DrawControl(Info(DimmerKind.LightYaw));
+            DrawControl(Info(DimmerKind.LightPitch));
+            if (DimmerModel.HasAngle(dimmer)) DrawAngle();
+
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField(T("背光（单独的子菜单）", "Backlight (its own submenu)", "逆光（専用サブメニュー）"), EditorStyles.boldLabel);
+            foreach (var info in DimmerModel.Controls.Where(i => i.group == MenuGroup.Backlight)) DrawControl(info);
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField(T("范围", "Scope", "対象"), EditorStyles.boldLabel);
@@ -85,7 +95,7 @@ namespace Ghroth.Contrejour.Dimmer
 
             EditorGUILayout.Space();
             int cost = DimmerModel.Cost(dimmer);
-            EditorGUILayout.HelpBox(T($"占用同步参数：{cost} / 256 bit\n（每个同步的旋钮 8 bit，总开关 1 bit。取消“同步”不占用，但只有自己能看到变化）", $"Synced parameters: {cost} / 256 bits\n(8 bits per synced dial, 1 bit for the main switch. Without \"Synced\" a control costs nothing, but only you see the change)", $"同期パラメーター：{cost} / 256 bit\n（同期するダイヤルは 1 つ 8 bit、メインスイッチは 1 bit。「同期」をオフにすると消費しませんが、変化は自分にしか見えません）"), MessageType.Info);
+            EditorGUILayout.HelpBox(T($"占用同步参数：{cost} / 256 bit\n（每个同步的旋钮 8 bit，每个开关 1 bit。取消“同步”不占用，但只有自己能看到变化）", $"Synced parameters: {cost} / 256 bits\n(8 bits per synced dial, 1 bit per switch. Without \"Synced\" a control costs nothing, but only you see the change)", $"同期パラメーター：{cost} / 256 bit\n（同期するダイヤルは 1 つ 8 bit、スイッチは 1 つ 1 bit。「同期」をオフにすると消費しませんが、変化は自分にしか見えません）"), MessageType.Info);
             DrawSummary();
         }
 
@@ -121,6 +131,13 @@ namespace Ghroth.Contrejour.Dimmer
             if (!enabled.boolValue) return;
 
             EditorGUI.indentLevel++;
+            if (info.toggle)
+            {
+                OnByDefault(info);
+                Toggles(info.field + ".saved", info.field + ".synced");
+                EditorGUI.indentLevel--;
+                return;
+            }
             var min = property.FindPropertyRelative("min");
             var max = property.FindPropertyRelative("max");
             var value = property.FindPropertyRelative("value");
@@ -146,6 +163,46 @@ namespace Ghroth.Contrejour.Dimmer
                 if (v != value.floatValue) value.floatValue = v;
             }
             Toggles(info.field + ".saved", info.field + ".synced");
+            EditorGUI.indentLevel--;
+        }
+
+        private static ControlInfo Info(DimmerKind kind) => DimmerModel.Controls.First(i => i.kind == kind);
+
+        private void OnByDefault(ControlInfo info)
+        {
+            var value = serializedObject.FindProperty(info.field + ".value");
+            bool on = EditorGUILayout.Toggle(T("默认打开", "On by Default", "初期状態でオン"), value.floatValue > 0.5f);
+            if (on != value.floatValue > 0.5f) value.floatValue = on ? 1f : 0f;
+        }
+
+        /// <summary>The switch of the angles and what they are relative to</summary>
+        private void DrawAngle()
+        {
+            var info = Info(DimmerKind.LightSwitch);
+            EditorGUILayout.LabelField(new GUIContent(info.label, info.tooltip));
+            EditorGUI.indentLevel++;
+            OnByDefault(info);
+            Toggles(info.field + ".saved", info.field + ".synced");
+            EditorGUI.indentLevel--;
+
+            var worldAngle = serializedObject.FindProperty("worldAngle");
+            // Same order as WorldAngle
+            worldAngle.enumValueIndex = EditorGUILayout.Popup(new GUIContent(T("“相对于世界”的方式", "Relative to World Means", "「ワールド基準」の動作"),
+                    T("固定方向：0 度在每个世界里都是同一个方向，不管世界的光从哪里来。\n旋转世界的光：以世界原本的光为基准旋转，0 度 = 不变。",
+                        "Fixed direction: 0 degrees is the same direction in every world, wherever its light comes from.\nTurn the world's light: starts at the world's own light, 0 degrees = unchanged.",
+                        "固定方向：ワールドのライトに関係なく、0 度は常に同じ方向です。\nワールドのライトを回転：ワールド本来のライトを基準に回転し、0 度 = 変化なしです。")),
+                worldAngle.enumValueIndex, new[] {new GUIContent(T("固定方向", "Fixed direction", "固定方向")), new GUIContent(T("旋转世界的光", "Turn the world's light", "ワールドのライトを回転"))});
+
+            var follow = Info(DimmerKind.LightFollow);
+            var value = serializedObject.FindProperty(follow.field + ".value");
+            int start = EditorGUILayout.Popup(new GUIContent(T("角度基准", "Angles Are Relative to", "角度の基準"), follow.tooltip), value.floatValue > 0.5f ? 1 : 0,
+                new[] {new GUIContent(T("世界", "World", "ワールド")), new GUIContent(T("玩家", "Player", "プレイヤー"))});
+            if (start != (value.floatValue > 0.5f ? 1 : 0)) value.floatValue = start;
+            var enabled = serializedObject.FindProperty(follow.field + ".enabled");
+            enabled.boolValue = EditorGUILayout.Toggle(T("可在游戏里切换基准", "Can Be Switched in the Game", "ゲーム内で基準を切り替え可能"), enabled.boolValue);
+            if (!enabled.boolValue) return;
+            EditorGUI.indentLevel++;
+            Toggles(follow.field + ".saved", follow.field + ".synced");
             EditorGUI.indentLevel--;
         }
 

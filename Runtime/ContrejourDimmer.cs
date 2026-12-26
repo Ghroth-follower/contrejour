@@ -48,6 +48,9 @@ namespace Ghroth.Contrejour
         public string menuName = "";
         public Texture2D menuIcon;
 
+        // Do not reorder, saved by index
+        public enum WorldAngle { FixedDirection, TurnWorldLight }
+
         public bool masterToggle = true;
         public bool masterDefault = true;
         public bool masterSaved = true;
@@ -66,5 +69,15 @@ namespace Ghroth.Contrejour
         public Control emission = new Control(false, 0f, 2f, 1f);
         public Control lightYaw = new Control(false, -180f, 180f, 0f);
         public Control lightPitch = new Control(false, -90f, 90f, 0f);
+
+        // Part of the menu as soon as one of the two angles is
+        public Control lightSwitch = new Control(true, 0f, 1f, 0f);
+        /// <summary>0: angles in the world, 1: angles seen from the player. Enabled means that it can be switched in the game.</summary>
+        public Control lightFollow = new Control(true, 0f, 1f, 0f);
+        public WorldAngle worldAngle = WorldAngle.FixedDirection;
+
+        public Control backlight = new Control(false, 0f, 1f, 1f);
+        public Control backlightAlways = new Control(false, 0f, 1f, 0f);
+        public Control backlightStrength = new Control(false, 0f, 3f, 1f);
     }
 }

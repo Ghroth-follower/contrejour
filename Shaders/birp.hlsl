@@ -13,26 +13,52 @@ half3 CJSaturate(half3 color, float saturation)
     return max(lerp(dot(color, half3(0.2126,0.7152,0.0722)), color, saturation), 0);
 }
 
-// Turns the world's light by _CJLightYaw around the up axis and raises it by _CJLightPitch, up to straight above or below.
-// Both are 0 by default, which keeps every direction as it is.
-half3x3 CJLightRotation(float3 light)
+// Direction that the light is forced to come from, zero while it only follows the world's light.
+// _CJLightSpace: 0 = world's light, turned by the angles. 1 = angles in the world. 2 = angles seen from the player, 0 is the front.
+float3 CJForcedLight()
 {
-    if (_CJLightYaw == 0 && _CJLightPitch == 0) return half3x3(1,0,0, 0,1,0, 0,0,1);
+    if (_CJLightSpace < 0.5) return 0;
+    float2 yaw, pitch;
+    sincos(radians(_CJLightYaw), yaw.x, yaw.y);
+    sincos(clamp(radians(_CJLightPitch), -1.570796, 1.570796), pitch.x, pitch.y);
+    float3 direction = float3(yaw.x * pitch.y, pitch.x, yaw.y * pitch.y);
+    if (_CJLightSpace < 1.5) return direction;
+    // The front and the top of the player in object space, set by the light menu because every mesh has its own axes
+    float3 forward = normalize(mul((float3x3)unity_ObjectToWorld, _CJPlayerForward.xyz));
+    float3 up = normalize(mul((float3x3)unity_ObjectToWorld, _CJPlayerUp.xyz));
+    return normalize(cross(up, forward) * direction.x + up * direction.y + forward * direction.z);
+}
+
+// Rotation around the horizontal axis and then around the up axis. It moves the strongest light of the world
+// to the forced direction, or by _CJLightPitch and _CJLightYaw. With the default values every direction stays as it is.
+half3x3 CJLightRotation(float3 light, float3 forced)
+{
+    if (_CJLightSpace < 0.5 && _CJLightYaw == 0 && _CJLightPitch == 0) return half3x3(1,0,0, 0,1,0, 0,0,1);
     light += float3(0.001,0.002,0.001);
     float flatLength = length(light.xz);
     float2 h = flatLength > 0.01 * length(light) ? light.xz / flatLength : float2(0,1);
     float height = atan2(light.y, flatLength);
+    float target = clamp(height + radians(_CJLightPitch), -1.570796, 1.570796);
+    float2 turn;
+    sincos(radians(_CJLightYaw), turn.x, turn.y);
+    if (_CJLightSpace > 0.5)
+    {
+        float forcedFlat = length(forced.xz);
+        float2 f = forcedFlat > 0.0001 ? forced.xz / forcedFlat : h;
+        target = atan2(forced.y, forcedFlat);
+        turn = float2(f.x * h.y - f.y * h.x, dot(f, h));
+    }
     float s, c;
-    sincos(clamp(height + radians(_CJLightPitch), -1.570796, 1.570796) - height, s, c);
+    sincos(target - height, s, c);
     // Around the horizontal axis (-h.y, 0, h.x)
     half3x3 pitch = half3x3(
         c + h.y * h.y * (1 - c), -h.x * s, -h.x * h.y * (1 - c),
         h.x * s, c, h.y * s,
         -h.x * h.y * (1 - c), -h.y * s, c + h.x * h.x * (1 - c));
-    sincos(radians(_CJLightYaw), s, c);
-    return mul(half3x3(c,0,s, 0,1,0, -s,0,c), pitch);
+    return mul(half3x3(turn.y,0,turn.x, 0,1,0, -turn.x,0,turn.y), pitch);
 }
 static half3x3 cjLightRotation = half3x3(1,0,0, 0,1,0, 0,0,1);
+static half3 cjForcedLight = 0;
 
 void SCCalculateEnvironmentLight(inout SCLightData lightSum, inout half3 env, inout SCShadingData sd, inout SCCustomData cd, SCVertexData vertex, half4 SHAr, half4 SHAg, half4 SHAb, half4 SHBr, half4 SHBg, half4 SHBb, half4 SHC)
 {
@@ -57,6 +83,7 @@ void SCCalculateEnvironmentLight(inout SCLightData lightSum, inout half3 env, in
     #endif
     sd.L = lightSum.direction + SHAr.rgb * 0.333333 + SHAg.rgb * 0.333333 + SHAb.rgb * 0.333333;
     cd.rawL = normalize(sd.L + half3(0.001,0.002,0.001));
+    if (_CJLightSpace > 0.5) sd.L = cd.rawL = cjForcedLight; // also where the world has no light direction at all
     sd.L = dot(sd.L,sd.L) == 0 ? 0 : normalize(sd.L);
 
     half NdotL = dot(sd.N,sd.L);
@@ -184,7 +211,8 @@ half4 frag(v2f i, bool isFront : SV_IsFrontFace) : SV_Target
     SCLightData lightSum = (SCLightData)0;
     half3 env = 0;
     #if !defined(UNITY_PASS_FORWARDADD)
-    cjLightRotation = CJLightRotation(_WorldSpaceLightPos0.xyz * dot(_LightColor0.rgb, 0.333333) + (unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz) * 0.333333);
+    cjForcedLight = CJForcedLight();
+    cjLightRotation = CJLightRotation(_WorldSpaceLightPos0.xyz * dot(_LightColor0.rgb, 0.333333) + (unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz) * 0.333333, cjForcedLight);
     #endif
     SCCalculateAllLights(lightSum, env, sd, cd, vertex, i);
 
@@ -192,6 +220,22 @@ half4 frag(v2f i, bool isFront : SV_IsFrontFace) : SV_Target
 
     half3 lightTotal = env + lightSum.color;
     #if !defined(UNITY_PASS_FORWARDADD)
+    // The edge as if all light came from right behind, seen from the camera. The shader runs once for every viewer,
+    // so everyone sees it from where they are. The front is dimmed, the edge would not stand out otherwise.
+    half always = _CJBacklightAlways * saturate(_BacklightStrength);
+    if (always > 0)
+    {
+        half3 edge = 0;
+        #ifndef OUTLINE
+        half alwaysRim = saturate((_BacklightRange - dot(sd.N, vertex.Head) * 2) * _BacklightSharpness + 0.25) * cd.screenrim * sd.mask[_BacklightMaskChannel];
+        edge = (_LightColor0.rgb + env) * alwaysRim * alwaysRim * _BacklightStrength * _BacklightColor.rgb * always;
+        #endif
+        half dim = lerp(1, _CJBacklightFront, always);
+        lightTotal = lightTotal * dim + edge;
+        cd.backlight = cd.backlight * dim + dot(edge, 0.333333);
+        cd.dimmed *= dim;
+    }
+
     // Realtime shadows and light from behind, above or below can take the whole main light away.
     // Relative to that light, so that dark worlds stay dark, and without effect where other light is enough.
     lightTotal = max(lightTotal, _LightColor0.rgb * _CJShadowLightMin);

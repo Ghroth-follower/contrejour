@@ -86,8 +86,24 @@ namespace Ghroth.Contrejour
 
         private void OnEnable() => JsonUtility.FromJsonOverwrite(EditorPrefs.GetString(OptionsKey, "{}"), options);
 
+        /// <summary>Lets the user decide about the originals. Returns false to cancel.</summary>
+        private bool AskAboutOriginals()
+        {
+            var roots = targets.OfType<GameObject>().Where(t => t && new ContrejourAvatarScan(t).materials.Any(IsLilToon)).ToList();
+            if (roots.Count == 0) return true;
+            var names = string.Join("\n", roots.Take(8).Select(r => "・" + r.name)) + (roots.Count > 8 ? "\n…" : "");
+            int answer = EditorUtility.DisplayDialogComplex(T("要保留原版模型吗？", "Keep the original model?", "元のモデルを残しますか？"),
+                names + "\n\n" + T("保留原版：转换后的模型作为克隆出现在场景里，原版不改动，只是隐藏。\n\n不保留：直接在这个模型上转换。之后可以用 Ctrl+Z 或右键菜单里的“还原为转换前的材质”恢复。\n\n无论选哪个，原来的材质和动画文件都不会被修改。",
+                    "Keep: the converted model appears as a clone in the scene. The original is not changed, only hidden.\n\nDo not keep: this model itself is converted. Ctrl+Z or \"Restore Original Materials\" in the right-click menu brings it back.\n\nOriginal material and animation files are never modified.",
+                    "残す：変換後のモデルはクローンとしてシーンに追加されます。元のモデルは変更せず、非表示にするだけです。\n\n残さない：このモデル自体を変換します。Ctrl+Z または右クリックメニューの「Restore Original Materials」で元に戻せます。\n\nどちらの場合も、元のマテリアルとアニメーションのファイルは変更しません。"),
+                T("保留原版（推荐）", "Keep (recommended)", "残す（推奨）"), T("取消", "Cancel", "キャンセル"), T("不保留，直接转换", "Do not keep", "残さない"));
+            options.keepOriginal = answer == 0;
+            return answer != 1;
+        }
+
         private void Run()
         {
+            if (!AskAboutOriginals()) return;
             report = new Report();
             try
             {
@@ -102,6 +118,7 @@ namespace Ghroth.Contrejour
                     if (!(targets[i] is GameObject root)) continue;
                     report.entries.AddRange(ConvertObject(root, options, out var result).entries);
                     targets[i] = result;
+                    Selection.activeGameObject = result;
                 }
                 if (report.entries.Count == 0) report.Add(Level.Notice, "Contrejour", null, T("选中的内容里没有 lilToon 材质。", "The selection contains no lilToon material.", "選択したものに lilToon マテリアルはありません。"));
             }
@@ -121,7 +138,6 @@ namespace Ghroth.Contrejour
             EditorGUI.BeginChangeCheck();
             EditorGUILayout.Space();
             options.lilStyle = EditorGUILayout.Popup(T("转换后的风格", "Style after conversion", "変換後のスタイル"), options.lilStyle ? 1 : 0, new[] {T("Contrejour（推荐）", "Contrejour (recommended)", "Contrejour（推奨）"), T("lilToon（与原版一致）", "lilToon (same as the original)", "lilToon（元と同じ）")}) == 1;
-            options.copyObject = EditorGUILayout.ToggleLeft(T("复制一个 Avatar 再转换，原来的隐藏保留", "Convert a duplicate of the avatar and hide the original", "アバターを複製して変換し、元は非表示で残す"), options.copyObject);
             options.extraSlots = EditorGUILayout.ToggleLeft(T("开启额外插槽（MatCap×2、自发光×2、闪粉×1）", "Enable extra slots (2 matcaps, 2 emissions, 1 glitter)", "追加スロットを有効にする（MatCap×2、発光×2、ラメ×1）"), options.extraSlots);
             options.overwrite = EditorGUILayout.ToggleLeft(T("重新转换以前转过的材质（会丢掉在新材质上的调整）", "Convert materials again that were converted before (discards your changes)", "変換済みのマテリアルも再変換する（調整内容は失われます）"), options.overwrite);
             if (EditorGUI.EndChangeCheck()) EditorPrefs.SetString(OptionsKey, JsonUtility.ToJson(options));

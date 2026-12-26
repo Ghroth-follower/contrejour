@@ -16,6 +16,11 @@ uniform float _CJBacklightRelief;
 uniform float _CJBacklitSoften;
 uniform float _CJShadowLightMin;
 uniform float _CJShadowReceive;
+uniform float _CJLightSpace;
+uniform float4 _CJPlayerForward;
+uniform float4 _CJPlayerUp;
+uniform float _CJBacklightAlways;
+uniform float _CJBacklightFront;
 uniform float _CJLightYaw;
 uniform float _CJLightPitch;
 uniform Texture2D _SharedMask;
@@ -43,24 +48,49 @@ half3 CJSaturate(half3 color, float saturation)
     return max(lerp(dot(color, half3(0.2126,0.7152,0.0722)), color, saturation), 0);
 }
 
-// Turns the world's light by _CJLightYaw around the up axis and raises it by _CJLightPitch, up to straight above or below.
-// Both are 0 by default, which keeps every direction as it is.
-float3x3 CJLightRotation(float3 light)
+// Direction that the light is forced to come from, zero while it only follows the world's light.
+// _CJLightSpace: 0 = world's light, turned by the angles. 1 = angles in the world. 2 = angles seen from the player, 0 is the front.
+float3 CJForcedLight()
 {
-    if (_CJLightYaw == 0 && _CJLightPitch == 0) return float3x3(1,0,0, 0,1,0, 0,0,1);
+    if (_CJLightSpace < 0.5) return 0;
+    float2 yaw, pitch;
+    sincos(radians(_CJLightYaw), yaw.x, yaw.y);
+    sincos(clamp(radians(_CJLightPitch), -1.570796, 1.570796), pitch.x, pitch.y);
+    float3 direction = float3(yaw.x * pitch.y, pitch.x, yaw.y * pitch.y);
+    if (_CJLightSpace < 1.5) return direction;
+    // The front and the top of the player in object space, set by the light menu because every mesh has its own axes
+    float3 forward = normalize(mul((float3x3)LIL_MATRIX_M, _CJPlayerForward.xyz));
+    float3 up = normalize(mul((float3x3)LIL_MATRIX_M, _CJPlayerUp.xyz));
+    return normalize(cross(up, forward) * direction.x + up * direction.y + forward * direction.z);
+}
+
+// Rotation around the horizontal axis and then around the up axis. It moves the strongest light of the world
+// to the forced direction, or by _CJLightPitch and _CJLightYaw. With the default values every direction stays as it is.
+float3x3 CJLightRotation(float3 light, float3 forced)
+{
+    if (_CJLightSpace < 0.5 && _CJLightYaw == 0 && _CJLightPitch == 0) return float3x3(1,0,0, 0,1,0, 0,0,1);
     light += float3(0.001,0.002,0.001);
     float flatLength = length(light.xz);
     float2 h = flatLength > 0.01 * length(light) ? light.xz / flatLength : float2(0,1);
     float height = atan2(light.y, flatLength);
+    float target = clamp(height + radians(_CJLightPitch), -1.570796, 1.570796);
+    float2 turn;
+    sincos(radians(_CJLightYaw), turn.x, turn.y);
+    if (_CJLightSpace > 0.5)
+    {
+        float forcedFlat = length(forced.xz);
+        float2 f = forcedFlat > 0.0001 ? forced.xz / forcedFlat : h;
+        target = atan2(forced.y, forcedFlat);
+        turn = float2(f.x * h.y - f.y * h.x, dot(f, h));
+    }
     float s, c;
-    sincos(clamp(height + radians(_CJLightPitch), -1.570796, 1.570796) - height, s, c);
+    sincos(target - height, s, c);
     // Around the horizontal axis (-h.y, 0, h.x)
     float3x3 pitch = float3x3(
         c + h.y * h.y * (1 - c), -h.x * s, -h.x * h.y * (1 - c),
         h.x * s, c, h.y * s,
         -h.x * h.y * (1 - c), -h.y * s, c + h.x * h.x * (1 - c));
-    sincos(radians(_CJLightYaw), s, c);
-    return mul(float3x3(c,0,s, 0,1,0, -s,0,c), pitch);
+    return mul(float3x3(turn.y,0,turn.x, 0,1,0, -turn.x,0,turn.y), pitch);
 }
 static float3x3 cjLightRotation = float3x3(1,0,0, 0,1,0, 0,0,1);
 
@@ -68,10 +98,12 @@ static float3x3 cjLightRotation = float3x3(1,0,0, 0,1,0, 0,0,1);
 void CJRotateLight(inout lilFragData fd)
 {
     #if !defined(LIL_PASS_FORWARDADD)
-        if (_CJLightYaw != 0 || _CJLightPitch != 0)
+        if (_CJLightSpace > 0.5 || _CJLightYaw != 0 || _CJLightPitch != 0)
         {
-            cjLightRotation = CJLightRotation(LIL_MAINLIGHT_DIRECTION * dot(LIL_MAINLIGHT_COLOR, 0.333333) + (unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz) * 0.333333);
+            float3 forced = CJForcedLight();
+            cjLightRotation = CJLightRotation(LIL_MAINLIGHT_DIRECTION * dot(LIL_MAINLIGHT_COLOR, 0.333333) + (unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz) * 0.333333, forced);
             fd.L = mul(cjLightRotation, fd.L);
+            if (_CJLightSpace > 0.5) fd.L = forced; // also where the world has no light direction at all
             fd.vl = dot(fd.V, fd.L);
             fd.hl = dot(fd.headV, fd.L);
         }
@@ -239,6 +271,21 @@ void CJApplyLight(inout lilFragData fd)
 
         float3 total = env + color;
         #if !defined(LIL_PASS_FORWARDADD)
+            // Backlight from every angle, see birp.hlsl
+            float always = _CJBacklightAlways * saturate(_CJBacklightStrength);
+            if (always > 0)
+            {
+                float3 edge = 0;
+                #if !defined(LIL_OUTLINE)
+                    float alwaysRim = saturate((_CJBacklightRange - dot(fd.N, head) * 2) * _CJBacklightSharpness + 0.25) * contour;
+                    alwaysRim *= LIL_SAMPLE_2D(_SharedMask, sampler_MainTex, fd.uvMain)[_CJBacklightMaskChannel];
+                    edge = (LIL_MAINLIGHT_COLOR + env) * alwaysRim * alwaysRim * _CJBacklightStrength * _CJBacklightColor.rgb * always;
+                #endif
+                float dim = lerp(1, _CJBacklightFront, always);
+                total = total * dim + edge;
+                cjBacklight = cjBacklight * dim + dot(edge, 0.333333);
+                cjDimmed *= dim;
+            }
             total = max(total, LIL_MAINLIGHT_COLOR * _CJShadowLightMin); // see birp.hlsl
         #endif
         float lumTotal = max(dot(total, 0.333333), 0.0001);

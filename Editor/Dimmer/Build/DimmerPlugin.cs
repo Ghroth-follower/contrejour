@@ -24,9 +24,12 @@ namespace Ghroth.Contrejour.Dimmer
         public override string DisplayName => "Contrejour Light Menu";
 
         // Modular Avatar merges the generated controller, parameters and menu afterwards
-        protected override void Configure() => InPhase(BuildPhase.Transforming)
-            .BeforePlugin("nadena.dev.modular-avatar")
-            .Run(DimmerPass.Instance);
+        protected override void Configure()
+        {
+            InPhase(BuildPhase.Transforming).BeforePlugin("nadena.dev.modular-avatar").Run(DimmerPass.Instance);
+            InPhase(BuildPhase.Transforming).AfterPlugin("nadena.dev.modular-avatar")
+                .WithRequiredExtension(typeof(AnimatorServicesContext), sequence => sequence.Run(PlayerFramePass.Instance));
+        }
 
         [InitializeOnLoadMethod]
         private static void Init() => DimmerEditor.SelectMenu = dimmer =>
@@ -35,6 +38,34 @@ namespace Ghroth.Contrejour.Dimmer
                 installer = Undo.AddComponent<ModularAvatarMenuInstaller>(dimmer.gameObject);
             installer.OpenSelectMenu();
         };
+    }
+
+    /// <summary>Renderers whose light can be turned relative to the player</summary>
+    internal sealed class PlayerFrameTargets
+    {
+        public readonly List<Renderer> renderers = new List<Renderer>();
+    }
+
+    /// <summary>Modular Avatar gives outfits the bones of the avatar, which can have other axes. This updates the directions afterwards.</summary>
+    internal sealed class PlayerFramePass : Pass<PlayerFramePass>
+    {
+        public override string DisplayName => "Update light directions";
+
+        protected override void Execute(nadena.dev.ndmf.BuildContext context)
+        {
+            var services = context.Extension<AnimatorServicesContext>();
+            foreach (var renderer in context.GetState<PlayerFrameTargets>().renderers)
+            {
+                if (!renderer) continue;
+                var path = services.ObjectPathRemapper.GetVirtualPathForObject(renderer.gameObject);
+                if (path == null) continue;
+                var frame = DimmerModel.PlayerFrame(renderer, context.AvatarRootTransform)
+                    .Select(f => (binding: EditorCurveBinding.FloatCurve(path, renderer.GetType(), "material." + f.property), f.value)).ToArray();
+                foreach (var clip in services.AnimationIndex.GetClipsForObjectPath(path).ToArray())
+                foreach (var (binding, value) in frame)
+                    if (clip.GetFloatCurve(binding) != null) clip.SetFloatCurve(binding, AnimationCurve.Constant(0f, 1f / 60f, value));
+            }
+        }
     }
 
     internal sealed class DimmerPass : Pass<DimmerPass>
@@ -84,7 +115,8 @@ namespace Ghroth.Contrejour.Dimmer
         private static void Build(nadena.dev.ndmf.BuildContext context, ContrejourDimmer dimmer)
         {
             var plans = Collect(context, dimmer);
-            var controls = DimmerModel.Active(dimmer).Where(i => plans.Any(p => p.plan.tracks.Any(t => t.kind == i.kind))).ToArray();
+            var controls = DimmerModel.Active(dimmer).Where(i => plans.Any(p => p.plan.tracks.Any(t =>
+                i.group == MenuGroup.Angle ? t.kind == DimmerKind.LightFollow : t.kind == i.kind))).ToArray();
             if (controls.Length == 0)
             {
                 ErrorReport.ReportError(Messages, ErrorSeverity.NonFatal, "empty", dimmer);
@@ -182,6 +214,9 @@ namespace Ghroth.Contrejour.Dimmer
                     swapped.TryGetValue(renderer, out var extra);
                     var plan = DimmerModel.Plan(dimmer, renderer.sharedMaterials, extra ?? new List<Material>(), Animated);
                     if (!plan.hasTarget) continue;
+                    int count = plan.tracks.Count;
+                    DimmerModel.AddPlayerFrame(plan, renderer, root);
+                    if (plan.tracks.Count > count) context.GetState<PlayerFrameTargets>().renderers.Add(renderer);
                     notes.AddRange(plan.problems.Select(p => $"{path}: {p}"));
                     result.Add((path, renderer, plan));
                 }
@@ -276,14 +311,34 @@ namespace Ghroth.Contrejour.Dimmer
                 children = motions.Select(m => new ChildMotion {motion = m.motion, threshold = m.position, timeScale = 1f, directBlendParameter = DimmerModel.OneParameter}).ToArray(),
             });
 
-            var dials = new List<Motion>();
-            foreach (var info in controls)
+            ControlInfo Find(DimmerKind kind) => controls.FirstOrDefault(i => i.kind == kind);
+
+            Motion Dial(ControlInfo info)
             {
                 var control = info.get(dimmer);
-                dials.Add(Linear(info.parameter, DimmerModel.Prefix + info.parameter, DimmerModel.Positions(info, dimmer)
+                return Linear(info.parameter, DimmerModel.Prefix + info.parameter, DimmerModel.Positions(info, dimmer)
                     .Select(p => (p, (Motion)Clip($"{info.parameter} {p * 100:0}%", t => t.kind == info.kind ? DimmerModel.Evaluate(t, control, p) : (float?)null)))
-                    .ToArray()));
+                    .ToArray());
             }
+
+            Motion Switch(ControlInfo info, Motion off, Motion on) => Linear(info.parameter, DimmerModel.Prefix + info.parameter, new[] {(0f, off), (1f, on)});
+
+            // Direct trees add up, so every property may only be animated by one of them
+            var dials = controls.Where(i => i.group == MenuGroup.Main || i.kind == DimmerKind.BacklightAlways).Select(Dial).ToList();
+
+            var angle = Find(DimmerKind.LightSwitch);
+            if (angle != null)
+            {
+                var angleKinds = new[] {DimmerKind.LightYaw, DimmerKind.LightPitch, DimmerKind.LightFollow};
+                var on = angleKinds.Select(Find).Where(i => i != null).Select(Dial).ToList();
+                if (Find(DimmerKind.LightFollow) == null) on.Add(Clip("LightFollow fixed", t => t.kind == DimmerKind.LightFollow ? t.atDefault : (float?)null));
+                dials.Add(Switch(angle, Clip("Light angle off", t => angleKinds.Contains(t.kind) ? t.original : (float?)null), Direct("Light angle", on)));
+            }
+
+            ControlInfo backlight = Find(DimmerKind.Backlight), strength = Find(DimmerKind.BacklightStrength);
+            if (backlight != null && strength != null)
+                dials.Add(Switch(backlight, Clip("Backlight off", t => t.kind == DimmerKind.Backlight ? 0f : (float?)null), Dial(strength)));
+            else if (backlight != null || strength != null) dials.Add(Dial(backlight ?? strength));
 
             var active = Direct("Dimmer", dials);
             var root = !dimmer.masterToggle
@@ -319,7 +374,7 @@ namespace Ghroth.Contrejour.Dimmer
             foreach (var info in controls)
             {
                 var control = info.get(dimmer);
-                yield return Config(DimmerModel.Prefix + info.parameter, ParameterSyncType.Float, DimmerModel.DefaultPosition(control), control.saved, control.synced);
+                yield return Config(DimmerModel.Prefix + info.parameter, info.toggle ? ParameterSyncType.Bool : ParameterSyncType.Float, DimmerModel.DefaultPosition(control), control.saved, control.synced);
             }
 
             ParameterConfig Config(string name, ParameterSyncType type, float value, bool saved, bool synced) => new ParameterConfig
@@ -351,13 +406,37 @@ namespace Ghroth.Contrejour.Dimmer
             var items = new List<VRCExpressionsMenu.Control>();
             if (dimmer.masterToggle)
                 items.Add(new VRCExpressionsMenu.Control {name = ContrejourText.Pick(language, "启用调光", "Enable", "有効にする"), type = VRCExpressionsMenu.Control.ControlType.Toggle, parameter = Parameter(DimmerModel.EnableParameter), value = 1f});
-            items.AddRange(controls.Select(i => new VRCExpressionsMenu.Control
+            // Submenus first, so that they stay on the first page when Modular Avatar has to split the menu
+            AddGroup(MenuGroup.Angle, ContrejourText.Pick(language, "光照角度", "Light Angle", "ライトの角度"));
+            AddGroup(MenuGroup.Backlight, ContrejourText.Pick(language, "背光", "Backlight", "逆光"));
+            items.AddRange(controls.Where(i => i.group == MenuGroup.Main).Select(Item));
+
+            void AddGroup(MenuGroup group, string name)
             {
-                name = i.label.In(language),
-                type = VRCExpressionsMenu.Control.ControlType.RadialPuppet,
-                parameter = Parameter(""),
-                subParameters = new[] {Parameter(DimmerModel.Prefix + i.parameter)},
-            }));
+                var children = controls.Where(i => i.group == group).Select(Item).ToList();
+                if (children.Count == 0) return;
+                items.Add(new VRCExpressionsMenu.Control
+                {
+                    name = name, type = VRCExpressionsMenu.Control.ControlType.SubMenu,
+                    parameter = Parameter(""), subMenu = Create("Contrejour " + group, children),
+                });
+            }
+
+            VRCExpressionsMenu.Control Item(ControlInfo i) => i.toggle
+                ? new VRCExpressionsMenu.Control
+                {
+                    name = i.label.In(language),
+                    type = VRCExpressionsMenu.Control.ControlType.Toggle,
+                    parameter = Parameter(DimmerModel.Prefix + i.parameter),
+                    value = 1f,
+                }
+                : new VRCExpressionsMenu.Control
+                {
+                    name = i.label.In(language),
+                    type = VRCExpressionsMenu.Control.ControlType.RadialPuppet,
+                    parameter = Parameter(""),
+                    subParameters = new[] {Parameter(DimmerModel.Prefix + i.parameter)},
+                };
 
             // "调光" is what 0.2.0 saved when the name was left alone
             var title = string.IsNullOrWhiteSpace(dimmer.menuName) || dimmer.menuName == "调光"
@@ -390,7 +469,8 @@ namespace Ghroth.Contrejour.Dimmer
                     WantSynced = _dimmer.masterSynced, DefaultValue = _dimmer.masterDefault ? 1f : 0f,
                 };
             foreach (var info in DimmerModel.Active(_dimmer))
-                yield return new ProvidedParameter(DimmerModel.Prefix + info.parameter, ParameterNamespace.Animator, _dimmer, DimmerPlugin.Instance, AnimatorControllerParameterType.Float)
+                yield return new ProvidedParameter(DimmerModel.Prefix + info.parameter, ParameterNamespace.Animator, _dimmer, DimmerPlugin.Instance,
+                    info.toggle ? AnimatorControllerParameterType.Bool : AnimatorControllerParameterType.Float)
                 {
                     WantSynced = info.get(_dimmer).synced, DefaultValue = DimmerModel.DefaultPosition(info.get(_dimmer)),
                 };

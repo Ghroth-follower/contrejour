@@ -151,6 +151,8 @@ PLUS = '''        // Contrejour
         _CJBacklightRange ("Backlight Range", Float) = 0.75
         _CJBacklightWidth ("Backlight Width", Range(0, 4)) = 1
         [SCToggle]_CJBacklightShadowless ("Backlight on Shadowless Lights", Int) = 1
+        [SCToggle]_CJBacklightAlways ("Backlight from Every Angle (Experimental)", Int) = 0
+        _CJBacklightFront ("Front Brightness with Backlight from Every Angle", Range(0, 1)) = 0.5
         [SCMaskChannel]_CJBacklightMaskChannel ("Backlight Mask Channel", Integer) = 3
         [SCBoxEnd][SCBox]
         _CJBacklightRelief ("Backlight Edge Relief", Range(0, 1)) = 1
@@ -161,8 +163,11 @@ PLUS = '''        // Contrejour
         [SCBoxEnd][NoScaleOffset][SCMask]_SharedMask ("Shared Mask", 2D) = "white" {}
         [NoScaleOffset][SCGradients]_SharedGradients ("Shared Gradients", 2DArray) = "white" {}
         [SCBox]
+        [SCEnum(Turn the World Light, 0, World Direction, 1, Player Direction, 2)]_CJLightSpace ("Light Angle Mode", Int) = 0
         _CJLightYaw ("Light Yaw", Range(-180, 180)) = 0
         _CJLightPitch ("Light Pitch", Range(-180, 180)) = 0
+        [HideInInspector]_CJPlayerForward ("", Vector) = (0,0,1,0)
+        [HideInInspector]_CJPlayerUp ("", Vector) = (0,1,0,0)
         _CJSaturation ("Saturation", Range(0, 2)) = 1
         _CJTemperature ("Light Temperature", Range(-1, 1)) = 0
         _CJEmissionScale ("Emission Scale", Range(0, 2)) = 1
@@ -170,7 +175,7 @@ PLUS = '''        // Contrejour
 PLUS_LABELS = '''Contrejour Style|Contrejour 风格;Lighting Style|光照风格;Use lilToon Shade in Contrejour Style|Contrejour 风格下启用三层阴影
 Use lilToon Backlight in Contrejour Style|Contrejour 风格下启用 lilToon 背光;Backlight Color|背光颜色;Backlight Strength|背光强度;Backlight Sharpness|背光锐度
 Backlight Range|背光范围;Backlight Width|背光宽度;Backlight on Shadowless Lights|无阴影平行光也启用背光;Backlight Mask Channel|背光遮罩通道
-Backlight Edge Relief|亮边处减弱阴影;Backlit Front Relief|逆光时减弱正面阴影;Shadow Light Min|阴影最低亮度（相对平行光）;Received Shadow Strength|接收阴影强度;Shared Mask|共享遮罩;Shared Gradients|共享渐变;Light Yaw|光照水平旋转（角度）;Light Pitch|光照高度（角度）;Saturation|饱和度;Light Temperature|光照色温;Emission Scale|发光倍率'''
+Backlight Edge Relief|亮边处减弱阴影;Backlit Front Relief|逆光时减弱正面阴影;Shadow Light Min|阴影最低亮度（相对平行光）;Received Shadow Strength|接收阴影强度;Shared Mask|共享遮罩;Shared Gradients|共享渐变;Backlight from Every Angle (Experimental)|全角度背光（实验性）;Front Brightness with Backlight from Every Angle|全角度背光时的正面亮度;Light Angle Mode|光照角度基准;Turn the World Light|在世界光的基础上旋转;World Direction|相对于世界;Player Direction|相对于玩家;Light Yaw|光照水平旋转（角度）;Light Pitch|光照高度（角度）;Saturation|饱和度;Light Temperature|光照色温;Emission Scale|发光倍率'''
 for x in re.split('[;\n]', PLUS_LABELS): label(*x.split('|'))
 for x in DRAWER_LABELS: label(x)  # row names inside Editor/ContrejourDrawers.cs
 

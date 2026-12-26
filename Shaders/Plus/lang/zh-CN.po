@@ -56,6 +56,24 @@ msgstr "共享遮罩"
 msgid "Shared Gradients"
 msgstr "共享渐变"
 
+msgid "Backlight from Every Angle (Experimental)"
+msgstr "全角度背光（实验性）"
+
+msgid "Front Brightness with Backlight from Every Angle"
+msgstr "全角度背光时的正面亮度"
+
+msgid "Light Angle Mode"
+msgstr "光照角度基准"
+
+msgid "Turn the World Light"
+msgstr "在世界光的基础上旋转"
+
+msgid "World Direction"
+msgstr "相对于世界"
+
+msgid "Player Direction"
+msgstr "相对于玩家"
+
 msgid "Light Yaw"
 msgstr "光照水平旋转（角度）"
 
