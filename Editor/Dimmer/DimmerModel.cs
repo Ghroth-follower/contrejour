@@ -267,7 +267,9 @@ namespace Ghroth.Contrejour.Dimmer
                         break;
                     case DimmerKind.BacklightDepth:
                         plan.usesDepth = targets.Any(m => Family(m) == ShaderFamily.Contrejour || Family(m) == ShaderFamily.ContrejourPlus && m.GetFloat("_CJStyle") < 0.5f);
-                        if (targets.Any(m => m.HasProperty("_BacklightShadowless") && !IsOn(m, "_BacklightShadowless")))
+                        // An integer in Contrejour (GetFloat would log an error), a float in Contrejour Plus
+                        if (targets.Any(m => m.HasProperty("_BacklightShadowless") && m.GetInteger("_BacklightShadowless") == 0
+                            || m.HasProperty("_CJBacklightShadowless") && m.GetFloat("_CJStyle") < 0.5f && !IsOn(m, "_CJBacklightShadowless")))
                             plan.problems.Add(T($"{info.label}：材质没有打开“无阴影平行光也启用背光”，平行光没开阴影的世界里仍然没有背光", $"{info.label}: \"Backlight on Shadowless Lights\" is off in the material, so there is still no backlight in worlds whose directional light has no shadows", $"{info.label}：マテリアルの「Backlight on Shadowless Lights」がオフのため、平行光に影がないワールドでは逆光が出ません"));
                         break;
                 }

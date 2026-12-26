@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5
+
+- 修正：勾选深度光后 Console 反复报错 `doesn't have a float or range property '_BacklightShadowless'`，并且误提示没有打开"无阴影平行光也启用背光"
+
 ## 0.2.4
 
 - 新增：调光菜单的"深度光"（实验性，默认不勾选），让没有阴影的世界也有深度图，背光保持为最外圈的细线。会加一盏灯，性能评级最高只能是 Poor
