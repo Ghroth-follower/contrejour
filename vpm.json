@@ -6,6 +6,26 @@
   "packages": {
     "com.ghroth.contrejour": {
       "versions": {
+        "0.2.8": {
+          "name": "com.ghroth.contrejour",
+          "version": "0.2.8",
+          "displayName": "Contrejour",
+          "description": "Toon shader for VRChat PC based on NonToon, with a backlight, three-layer shade, a lilToon converter and an in-game light menu. Unofficial modified version, not affiliated with lilxyzw.",
+          "unity": "2022.3",
+          "license": "Zlib AND MIT",
+          "changelogUrl": "https://github.com/Ghroth-follower/contrejour/blob/main/CHANGELOG.md",
+          "author": {
+            "name": "Ghroth-follower",
+            "url": "https://github.com/Ghroth-follower/contrejour"
+          },
+          "vpmDependencies": {
+            "jp.lilxyzw.nontoon": "^0.3.0",
+            "jp.lilxyzw.shadercore": "^0.3.0"
+          },
+          "url": "https://github.com/Ghroth-follower/contrejour/releases/download/0.2.8/com.ghroth.contrejour-0.2.8.zip",
+          "repo": "https://raw.githubusercontent.com/Ghroth-follower/contrejour/vpm/vpm.json",
+          "zipSHA256": "dbd8705c560758dd2cc9667817b338fe6d1f461c7f45216455d77c83f1ff06fb"
+        },
         "0.2.7": {
           "name": "com.ghroth.contrejour",
           "version": "0.2.7",
