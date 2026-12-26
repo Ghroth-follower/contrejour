@@ -26,6 +26,7 @@ namespace Ghroth.Contrejour.Dimmer
         Backlight,
         BacklightAlways,
         BacklightStrength,
+        BacklightDepth, // switches the depth light, no material property
     }
 
     internal enum MenuGroup
@@ -73,6 +74,7 @@ namespace Ghroth.Contrejour.Dimmer
         public readonly List<string> problems = new List<string>();
         public bool bakeEmission1, bakeEmission2; // _EmissionBlend differs between the slots
         public bool hasTarget;
+        public bool usesDepth; // has a backlight that gets thinner with a depth texture
     }
 
     internal static class DimmerModel
@@ -124,6 +126,9 @@ namespace Ghroth.Contrejour.Dimmer
             new ControlInfo {kind = DimmerKind.BacklightAlways, field = "backlightAlways", parameter = "BacklightAlways", group = MenuGroup.Backlight, toggle = true, lower = 0, upper = 1, get = d => d.backlightAlways,
                 label = new LocalizedText("全角度背光（实验性）", "Backlight from Every Angle (Experimental)", "全方向の逆光（実験的）"),
                 tooltip = new LocalizedText("每个人从自己的角度看你，都会看到背光。正面会变暗，亮度在材质的“全角度背光时的正面亮度”里调整", "Everyone sees the backlight on you from where they are. The front gets darker, see \"Front Brightness with Backlight from Every Angle\" in the material", "誰がどの角度から見ても逆光になります。正面は暗くなり、明るさはマテリアルの「Front Brightness with Backlight from Every Angle」で調整できます")},
+            new ControlInfo {kind = DimmerKind.BacklightDepth, field = "backlightDepth", parameter = "BacklightDepth", group = MenuGroup.Backlight, toggle = true, lower = 0, upper = 1, get = d => d.backlightDepth,
+                label = new LocalizedText("深度光：只亮外轮廓（实验性）", "Depth Light: Outer Edge Only (Experimental)", "デプスライト：外側の輪郭だけ（実験的）"),
+                tooltip = new LocalizedText("在 Avatar 上加一盏几乎不发光的灯，让没有阴影的世界也有深度图，背光就只会沿着最外圈轮廓变成细线", "Adds a light to the avatar that hardly shines but gives worlds without shadows a depth texture, so that the backlight is only a thin line on the outer edge", "ほとんど光らないライトをアバターに追加し、影のないワールドでも深度テクスチャを作らせます。逆光が外側の輪郭だけの細い線になります")},
             new ControlInfo {kind = DimmerKind.BacklightStrength, field = "backlightStrength", parameter = "BacklightStrength", group = MenuGroup.Backlight, lower = 0, upper = 5, get = d => d.backlightStrength,
                 label = new LocalizedText("背光强度", "Backlight Strength", "逆光の強さ"),
                 tooltip = new LocalizedText("材质背光强度的倍率，1 = 原样。最终亮度受最高亮度限制", "Multiplier of the material's backlight strength, 1 = unchanged. The result is limited by the maximum brightness", "マテリアルの逆光の強さの倍率、1 = 元のまま。最終的な明るさは上限で制限されます")},
@@ -259,6 +264,11 @@ namespace Ghroth.Contrejour.Dimmer
                     case DimmerKind.BacklightAlways:
                         Set(info, control, "_CJBacklightAlways");
                         NotForLilToon(info.label);
+                        break;
+                    case DimmerKind.BacklightDepth:
+                        plan.usesDepth = targets.Any(m => Family(m) == ShaderFamily.Contrejour || Family(m) == ShaderFamily.ContrejourPlus && m.GetFloat("_CJStyle") < 0.5f);
+                        if (targets.Any(m => m.HasProperty("_BacklightShadowless") && !IsOn(m, "_BacklightShadowless")))
+                            plan.problems.Add(T($"{info.label}：材质没有打开“无阴影平行光也启用背光”，平行光没开阴影的世界里仍然没有背光", $"{info.label}: \"Backlight on Shadowless Lights\" is off in the material, so there is still no backlight in worlds whose directional light has no shadows", $"{info.label}：マテリアルの「Backlight on Shadowless Lights」がオフのため、平行光に影がないワールドでは逆光が出ません"));
                         break;
                 }
             }

@@ -89,6 +89,9 @@ msgstr "阴影最低亮度（相对平行光）"
 msgid "Received Shadow Strength"
 msgstr "接收阴影强度"
 
+msgid "Thin Backlight without Depth Texture"
+msgstr "没有深度图时也用细背光"
+
 msgid "Backlight from Every Angle (Experimental)"
 msgstr "全角度背光（实验性）"
 

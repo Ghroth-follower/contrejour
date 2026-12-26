@@ -78,6 +78,8 @@ namespace Ghroth.Contrejour
 
         public Control backlight = new Control(false, 0f, 1f, 1f);
         public Control backlightAlways = new Control(false, 0f, 1f, 0f);
+        /// <summary>Adds a light to the avatar that makes Unity create the depth texture. The value is whether it starts switched on.</summary>
+        public Control backlightDepth = new Control(false, 0f, 1f, 1f);
         public Control backlightStrength = new Control(false, 0f, 3f, 1f);
     }
 }

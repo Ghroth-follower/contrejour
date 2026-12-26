@@ -77,13 +77,17 @@ Light Limit Changer does not support this shader, so Contrejour has its own menu
    `In-Game Menu Language` sets the language of the menu in VRChat. Automatic uses the language of your editor when you upload.
 3. The menu is generated when you upload or enter Play mode. Your files are not changed.
 
-It controls Contrejour, Contrejour Plus and unconverted lilToon materials together, so the whole avatar changes evenly. Materials keep their own values until you touch the menu. It uses 17 bits of synced parameters by default and 85 with everything on.
+It controls Contrejour, Contrejour Plus and unconverted lilToon materials together, so the whole avatar changes evenly. Materials keep their own values until you touch the menu. It uses 17 bits of synced parameters by default and 86 with everything on.
 
 - **Light Angle** is a submenu with its own switch. While the switch is off, the light comes from where the world's light is.
   - `Relative to Player` off: the angles are fixed in the world. On: the light turns with you, 0° is in front of you, 90° on your right and ±180° behind you.
   - In the component, "Relative to World Means" can be changed to turning the world's own light instead of a fixed direction.
   - The shadows the avatar casts on itself cannot be turned, so they fade out as the light is turned. Not available for unconverted lilToon materials.
 - **Backlight** is a submenu with a switch, the strength, and **Backlight from Every Angle** (experimental): everyone sees the backlight on you from where they are. It is also a setting of the material. The front gets darker so that the edge stands out, see "Front Brightness with Backlight from Every Angle". Not available for materials with the `lilToon` lighting style.
+- **Depth Light** (experimental, in the backlight submenu): in worlds whose directional light casts shadows, the backlight is a thin line on the outer edge. Without shadows it gets wider and inner edges light up too. The difference is the depth texture, which Unity only creates for a directional light with shadows. This option adds a directional light to the avatar that hardly shines, so that those worlds have a depth texture as well.
+  - In worlds without any directional light the backlight has no source. Turn on Backlight from Every Angle too.
+  - The cost: the performance rank is Poor at best, and everyone who sees you renders depth and shadows once more. Switch it off in crowded places.
+  - It does nothing for people who hide avatar lights or turned shadows off.
 - **Do not use it together with Light Limit Changer.** Both would drive the same properties.
 - Animations affect every material slot of a renderer. If the slots have different brightness limits, the first slot's values are used for all of them.
 
@@ -93,7 +97,8 @@ It controls Contrejour, Contrejour Plus and unconverted lilToon materials togeth
 - **Light direction:** `0` is NonToon's look with a brighter front, `1` is closer to lilToon with clearer light and shadow.
 - **Black shadows:** in worlds without ambient light, light from behind, above or below can leave the avatar in the dark. "Shadow Light Min" keeps a share of that light (0.1 by default, 0 is NonToon's result). "Received Shadow Strength" weakens the shadows the avatar and the world cast on it.
 - **Backlight:** the defaults match NonToon. If the backlight disappears, the world's directional light probably has no shadows. Turn on "Backlight on Shadowless Lights".
-- **Backlight width:** only works in worlds that provide a depth texture. Elsewhere, use the backlight range.
+- **Backlight width:** works in worlds that provide a depth texture. Elsewhere, use the backlight range or turn on "Thin Backlight without Depth Texture".
+- **Thin Backlight without Depth Texture:** estimates the outline from the angle of the surface, which narrows the backlight to about the same thin edge. It needs no light and does not change the performance rank. Inner edges such as arms and folds still light up. For the outer edge only, use the light menu's Depth Light.
 - **Backlight strength:** the result is limited by the maximum brightness. Raise both to get edges brighter than 1.
 - **In-game animation:** the switches of modules and slots are compile-time keywords and cannot be animated. Leave the slot on and animate its **strength**.
 - **Fallback:** saving a material copies the main texture to VRChat's fallback shader. Use `Tools > Contrejour > Sync VRChat Fallback` for older materials.

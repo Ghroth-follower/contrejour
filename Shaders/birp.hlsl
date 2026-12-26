@@ -169,7 +169,11 @@ half4 frag(v2f i, bool isFront : SV_IsFrontFace) : SV_Target
     }
     else
     {
-        cd.screenrim = 1;
+        // Without a depth texture only the angle of the surface tells where the silhouette is.
+        // Same band as above (4 cm at width 1) on a limb with a radius of 10 cm. Edges inside the silhouette stay lit.
+        half facing = saturate(dot(vertex.N, vertex.V));
+        half contour = saturate(1 - (1 - sqrt(1 - facing * facing)) / max(0.4 * _BacklightWidth, 0.001));
+        cd.screenrim = lerp(1, contour, _CJBacklightThin);
     }
 
     // Main Texture

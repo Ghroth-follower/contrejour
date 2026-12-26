@@ -116,7 +116,7 @@ namespace Ghroth.Contrejour.Dimmer
         {
             var plans = Collect(context, dimmer);
             var controls = DimmerModel.Active(dimmer).Where(i => plans.Any(p => p.plan.tracks.Any(t =>
-                i.group == MenuGroup.Angle ? t.kind == DimmerKind.LightFollow : t.kind == i.kind))).ToArray();
+                i.group == MenuGroup.Angle ? t.kind == DimmerKind.LightFollow : t.kind == i.kind) || i.kind == DimmerKind.BacklightDepth && p.plan.usesDepth)).ToArray();
             if (controls.Length == 0)
             {
                 ErrorReport.ReportError(Messages, ErrorSeverity.NonFatal, "empty", dimmer);
@@ -132,7 +132,8 @@ namespace Ghroth.Contrejour.Dimmer
             holder.transform.SetParent(context.AvatarRootTransform, false);
 
             var merge = holder.AddComponent<ModularAvatarMergeAnimator>();
-            merge.animator = Controller(context, dimmer, controls, plans);
+            var light = controls.Any(i => i.kind == DimmerKind.BacklightDepth) ? DepthLight(dimmer, holder.transform) : null;
+            merge.animator = Controller(context, dimmer, controls, plans, light);
             merge.layerType = VRCAvatarDescriptor.AnimLayerType.FX;
             merge.pathMode = MergeAnimatorPathMode.Absolute;
             merge.matchAvatarWriteDefaults = false; // a single blend tree state has to keep write defaults on
@@ -143,6 +144,34 @@ namespace Ghroth.Contrejour.Dimmer
             var installer = Installer(dimmer);
             if (!installer) installer = holder.AddComponent<ModularAvatarMenuInstaller>();
             installer.menuToAppend = Menu(context, dimmer, controls);
+        }
+
+        /// <summary>
+        /// In forward rendering Unity only creates the camera's depth texture when a directional light casts shadows.
+        /// This one hardly shines and its shadows have no strength, so nothing but the depth texture changes.
+        /// </summary>
+        private static GameObject DepthLight(ContrejourDimmer dimmer, Transform parent)
+        {
+            var target = new GameObject("Contrejour Depth Light");
+            target.transform.SetParent(parent, false);
+            target.transform.localRotation = Quaternion.Euler(50f, 180f, 0f); // from above in front of the avatar
+
+            var light = target.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.color = Color.white;
+            light.intensity = 0.005f; // Unity leaves out lights that are completely dark
+            light.shadows = LightShadows.Hard;
+            light.shadowStrength = 0f;
+            light.shadowResolution = UnityEngine.Rendering.LightShadowResolution.Low;
+            light.renderMode = LightRenderMode.ForcePixel; // vertex lights have no shadows
+            light.bounceIntensity = 0f;
+            // Player, PlayerLocal and MirrorReflection, the layers VRChat puts avatars on. In the editor they are still on their own one.
+            int mask = 1 << 9 | 1 << 10 | 1 << 18;
+            if (EditorApplication.isPlayingOrWillChangePlaymode) mask |= 1 << dimmer.gameObject.layer | 1;
+            light.cullingMask = mask;
+
+            target.SetActive(dimmer.backlightDepth.value > 0.5f && (!dimmer.masterToggle || dimmer.masterDefault));
+            return target;
         }
 
         /// <summary>The installer added by the "choose menu" button. One that already installs something else is left alone.</summary>
@@ -271,7 +300,7 @@ namespace Ghroth.Contrejour.Dimmer
 
         // ---------------------------------------------------------------- animator
         private static AnimatorController Controller(nadena.dev.ndmf.BuildContext context, ContrejourDimmer dimmer, ControlInfo[] controls,
-            List<(string path, Renderer renderer, RendererPlan plan)> plans)
+            List<(string path, Renderer renderer, RendererPlan plan)> plans, GameObject depthLight)
         {
             T Save<T>(T asset) where T : Object
             {
@@ -279,17 +308,16 @@ namespace Ghroth.Contrejour.Dimmer
                 return asset;
             }
 
+            var curves = plans.SelectMany(p => p.plan.tracks.Select(t => (binding: EditorCurveBinding.FloatCurve(p.path, p.renderer.GetType(), "material." + t.property), track: t))).ToList();
+            if (depthLight)
+                curves.Add((EditorCurveBinding.FloatCurve(nadena.dev.ndmf.runtime.RuntimeUtil.AvatarRootPath(depthLight), typeof(GameObject), "m_IsActive"),
+                    new Track {kind = DimmerKind.BacklightDepth, original = 0f, atDefault = dimmer.backlightDepth.value, map = x => x}));
+
             AnimationClip Clip(string name, Func<Track, float?> value)
             {
                 var clip = new AnimationClip {name = name};
-                foreach (var (path, renderer, plan) in plans)
-                foreach (var track in plan.tracks)
-                {
-                    if (!(value(track) is float v)) continue;
-                    AnimationUtility.SetEditorCurve(clip,
-                        EditorCurveBinding.FloatCurve(path, renderer.GetType(), "material." + track.property),
-                        AnimationCurve.Constant(0f, 1f / 60f, v));
-                }
+                foreach (var (binding, track) in curves)
+                    if (value(track) is float v) AnimationUtility.SetEditorCurve(clip, binding, AnimationCurve.Constant(0f, 1f / 60f, v));
                 return Save(clip);
             }
 
@@ -324,7 +352,7 @@ namespace Ghroth.Contrejour.Dimmer
             Motion Switch(ControlInfo info, Motion off, Motion on) => Linear(info.parameter, DimmerModel.Prefix + info.parameter, new[] {(0f, off), (1f, on)});
 
             // Direct trees add up, so every property may only be animated by one of them
-            var dials = controls.Where(i => i.group == MenuGroup.Main || i.kind == DimmerKind.BacklightAlways).Select(Dial).ToList();
+            var dials = controls.Where(i => i.group == MenuGroup.Main || i.kind == DimmerKind.BacklightAlways || i.kind == DimmerKind.BacklightDepth).Select(Dial).ToList();
 
             var angle = Find(DimmerKind.LightSwitch);
             if (angle != null)

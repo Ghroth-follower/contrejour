@@ -15,6 +15,7 @@ Shader "Contrejour Plus/Transparent One Pass Outline"
         _CJBacklightRange ("Backlight Range", Float) = 0.75
         _CJBacklightWidth ("Backlight Width", Range(0, 4)) = 1
         [SCToggle]_CJBacklightShadowless ("Backlight on Shadowless Lights", Int) = 1
+        [SCToggle]_CJBacklightThin ("Thin Backlight without Depth Texture", Int) = 0
         [SCToggle]_CJBacklightAlways ("Backlight from Every Angle (Experimental)", Int) = 0
         _CJBacklightFront ("Front Brightness with Backlight from Every Angle", Range(0, 1)) = 0.5
         [SCMaskChannel]_CJBacklightMaskChannel ("Backlight Mask Channel", Integer) = 3

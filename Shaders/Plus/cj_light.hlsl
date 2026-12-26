@@ -19,6 +19,7 @@ uniform float _CJShadowReceive;
 uniform float _CJLightSpace;
 uniform float4 _CJPlayerForward;
 uniform float4 _CJPlayerUp;
+uniform float _CJBacklightThin;
 uniform float _CJBacklightAlways;
 uniform float _CJBacklightFront;
 uniform float _CJLightYaw;
@@ -190,7 +191,8 @@ float3 CJHeadDirection(float3 positionWS)
     return normalize(head + forward * max(dot(-head, forward) * 2 + 0.25, 0));
 }
 
-// Outer contour from the depth texture. 1 when the world provides no depth texture, same as NonToon.
+// Outer contour from the depth texture. 1 when the world provides no depth texture, same as NonToon,
+// or an estimate from the angle of the surface, see birp.hlsl one folder up.
 float CJScreenRim(lilFragData fd)
 {
     float rim = 1;
@@ -209,6 +211,12 @@ float CJScreenRim(lilFragData fd)
             rim += saturate((depth - fd.positionCS.w - 0.2) * 2) * 0.125;
         }
         rim = saturate(rim);
+    }
+    else if (_CJBacklightThin > 0)
+    {
+        float facing = saturate(dot(normalize(fd.origN), normalize(lilViewDirection(fd.positionWS))));
+        float contour = saturate(1 - (1 - sqrt(1 - facing * facing)) / max(0.4 * _CJBacklightWidth, 0.001));
+        rim = lerp(1, contour, _CJBacklightThin);
     }
     return rim;
 }

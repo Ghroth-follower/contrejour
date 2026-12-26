@@ -26,6 +26,7 @@ SC_color(_BacklightColor, (1,1,1,1), [], "Backlight Color", "")
 SC_float(_BacklightStrength, 1, [SCRange(0,5)], "Backlight Strength", "")
 SC_float(_BacklightWidth, 1, [SCRange(0,4)], "Backlight Width", "")
 SC_uint(_BacklightShadowless, 0, [SCToggle], "Backlight on Shadowless Lights", "")
+SC_float(_CJBacklightThin, 0, [SCToggle], "Thin Backlight without Depth Texture", "")
 SC_float(_CJBacklightAlways, 0, [SCToggle], "Backlight from Every Angle (Experimental)", "")
 SC_float(_CJBacklightFront, 0.5, [SCRange(0,1)], "Front Brightness with Backlight from Every Angle", "")
 SC_BoxEnd

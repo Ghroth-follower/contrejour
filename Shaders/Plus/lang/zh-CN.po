@@ -56,6 +56,9 @@ msgstr "共享遮罩"
 msgid "Shared Gradients"
 msgstr "共享渐变"
 
+msgid "Thin Backlight without Depth Texture"
+msgstr "没有深度图时也用细背光"
+
 msgid "Backlight from Every Angle (Experimental)"
 msgstr "全角度背光（实验性）"
 

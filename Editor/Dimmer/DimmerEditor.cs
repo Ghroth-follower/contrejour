@@ -136,6 +136,7 @@ namespace Ghroth.Contrejour.Dimmer
                 OnByDefault(info);
                 Toggles(info.field + ".saved", info.field + ".synced");
                 EditorGUI.indentLevel--;
+                if (info.kind == DimmerKind.BacklightDepth) DrawDepthLight();
                 return;
             }
             var min = property.FindPropertyRelative("min");
@@ -164,6 +165,17 @@ namespace Ghroth.Contrejour.Dimmer
             }
             Toggles(info.field + ".saved", info.field + ".synced");
             EditorGUI.indentLevel--;
+        }
+
+        private void DrawDepthLight()
+        {
+            int lights = _root ? _root.GetComponentsInChildren<Light>(true).Count(l => !DimmerModel.IsEditorOnly(l.transform, _root)) : 0;
+            var rank = lights == 0
+                ? T("Avatar 上多一盏灯，性能评级最高只能是 Poor", "The avatar gets a light, so its performance rank is Poor at best", "アバターにライトが 1 つ増えるため、パフォーマンスランクは最高でも Poor になります")
+                : T($"Avatar 上已经有 {lights} 盏灯，再加一盏后性能评级会是 Very Poor", $"The avatar already has lights ({lights}). With one more its performance rank is Very Poor", $"アバターには既にライトが {lights} 個あり、さらに増えるとパフォーマンスランクは Very Poor になります");
+            EditorGUILayout.HelpBox(rank + T("。\n打开时，看到你的每个人都要多渲染一次深度和阴影，人多时建议在菜单里关掉。对方屏蔽了 Avatar 灯光或关闭了阴影时没有效果。",
+                ".\nWhile it is on, everyone who sees you renders depth and shadows once more, so switch it off in crowded places. It does nothing for people who hide avatar lights or turned shadows off.",
+                "。\nオンの間は、あなたを見る全員の描画に深度と影の処理が追加されます。人が多い場所ではメニューでオフにしてください。アバターのライトを非表示にしている人や、影をオフにしている人には効果がありません。"), lights == 0 ? MessageType.Info : MessageType.Warning);
         }
 
         private static ControlInfo Info(DimmerKind kind) => DimmerModel.Controls.First(i => i.kind == kind);
