@@ -19,6 +19,8 @@ namespace Ghroth.Contrejour.Dimmer
         Saturation,
         Temperature,
         Emission,
+        LightYaw,
+        LightPitch,
     }
 
     internal enum ShaderFamily
@@ -89,6 +91,12 @@ namespace Ghroth.Contrejour.Dimmer
             new ControlInfo {kind = DimmerKind.Emission, field = "emission", parameter = "Emission", lower = 0, upper = 2, get = d => d.emission,
                 label = new LocalizedText("自发光", "Emission", "発光"),
                 tooltip = new LocalizedText("自发光倍率，1 = 原样", "Multiplier of the emission, 1 = unchanged", "発光の倍率、1 = 元のまま")},
+            new ControlInfo {kind = DimmerKind.LightYaw, field = "lightYaw", parameter = "LightYaw", lower = -180, upper = 180, get = d => d.lightYaw,
+                label = new LocalizedText("光照方向", "Light Direction", "ライトの向き"),
+                tooltip = new LocalizedText("让照在身上的光绕着你水平旋转（角度），0 = 世界原本的方向。光从正上方或正下方来时，要先调整光照高度", "Turns the light on you around you, in degrees. 0 = the world's direction. Light from straight above or below needs a different Light Height first", "自分に当たるライトを水平に回転します（角度）。0 = ワールド本来の向き。真上や真下からの光では、先にライトの高さを変えてください")},
+            new ControlInfo {kind = DimmerKind.LightPitch, field = "lightPitch", parameter = "LightPitch", lower = -180, upper = 180, get = d => d.lightPitch,
+                label = new LocalizedText("光照高度", "Light Height", "ライトの高さ"),
+                tooltip = new LocalizedText("抬高或压低照在身上的光（角度），0 = 世界原本的高度，最多到正上方或正下方", "Raises or lowers the light on you, in degrees, up to straight above or below. 0 = the world's height", "自分に当たるライトを上下に動かします（角度、真上または真下まで）。0 = ワールド本来の高さ")},
         };
 
         public static IEnumerable<ControlInfo> Active(ContrejourDimmer dimmer) => Controls.Where(c =>
@@ -197,9 +205,22 @@ namespace Ghroth.Contrejour.Dimmer
                         plan.bakeEmission1 = LilEmission(info, control, "_UseEmission", "_EmissionBlend", "_EmissionBlendMode");
                         plan.bakeEmission2 = LilEmission(info, control, "_UseEmission2nd", "_Emission2ndBlend", "_Emission2ndBlendMode");
                         break;
+                    case DimmerKind.LightYaw:
+                        Turn(info, control, "_CJLightYaw");
+                        break;
+                    case DimmerKind.LightPitch:
+                        Turn(info, control, "_CJLightPitch");
+                        break;
                 }
             }
             return plan;
+
+            void Turn(ControlInfo info, ContrejourDimmer.Control control, string property)
+            {
+                Relative(info, control, property, (m, x) => m + x);
+                if (targets.Any(m => Family(m) == ShaderFamily.LilToon))
+                    plan.problems.Add(T($"{info.label}：lilToon 材质不支持，转换成 Contrejour Plus 后即可调节", $"{info.label}: not available for lilToon materials, works after converting to Contrejour Plus", $"{info.label}：lilToon マテリアルは非対応です。Contrejour Plus に変換すると調整できます"));
+            }
 
             // An animated property always applies to every slot of the renderer
             bool First(ControlInfo info, string property, out float value)

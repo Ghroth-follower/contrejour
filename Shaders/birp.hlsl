@@ -13,8 +13,33 @@ half3 CJSaturate(half3 color, float saturation)
     return max(lerp(dot(color, half3(0.2126,0.7152,0.0722)), color, saturation), 0);
 }
 
+// Turns the world's light by _CJLightYaw around the up axis and raises it by _CJLightPitch, up to straight above or below.
+// Both are 0 by default, which keeps every direction as it is.
+half3x3 CJLightRotation(float3 light)
+{
+    if (_CJLightYaw == 0 && _CJLightPitch == 0) return half3x3(1,0,0, 0,1,0, 0,0,1);
+    light += float3(0.001,0.002,0.001);
+    float flatLength = length(light.xz);
+    float2 h = flatLength > 0.01 * length(light) ? light.xz / flatLength : float2(0,1);
+    float height = atan2(light.y, flatLength);
+    float s, c;
+    sincos(clamp(height + radians(_CJLightPitch), -1.570796, 1.570796) - height, s, c);
+    // Around the horizontal axis (-h.y, 0, h.x)
+    half3x3 pitch = half3x3(
+        c + h.y * h.y * (1 - c), -h.x * s, -h.x * h.y * (1 - c),
+        h.x * s, c, h.y * s,
+        -h.x * h.y * (1 - c), -h.y * s, c + h.x * h.x * (1 - c));
+    sincos(radians(_CJLightYaw), s, c);
+    return mul(half3x3(c,0,s, 0,1,0, -s,0,c), pitch);
+}
+static half3x3 cjLightRotation = half3x3(1,0,0, 0,1,0, 0,0,1);
+
 void SCCalculateEnvironmentLight(inout SCLightData lightSum, inout half3 env, inout SCShadingData sd, inout SCCustomData cd, SCVertexData vertex, half4 SHAr, half4 SHAg, half4 SHAb, half4 SHBr, half4 SHBg, half4 SHBb, half4 SHC)
 {
+    SHAr.xyz = mul(cjLightRotation, SHAr.xyz);
+    SHAg.xyz = mul(cjLightRotation, SHAg.xyz);
+    SHAb.xyz = mul(cjLightRotation, SHAb.xyz);
+
     half4 vB = vertex.Head.xyzz * vertex.Head.yzzx;
     // L0 L2 average
     half3 res = float3(SHAr.w,SHAg.w,SHAb.w);
@@ -47,6 +72,14 @@ void SCCalculateEnvironmentLight(inout SCLightData lightSum, inout half3 env, in
 
 void SCCalculateLight(inout SCLightData lightSum, inout SCShadingData sd, inout SCCustomData cd, SCVertexData vertex, SCLightData light)
 {
+    #if !defined(UNITY_PASS_FORWARDADD)
+    // The main light is always directional, its attenuation is nothing but shadows.
+    // They still come from the original direction, so they fade out when the light is turned away from it (60 degrees).
+    half3 turned = mul(cjLightRotation, light.direction);
+    light.color = lerp(_LightColor0.rgb, light.color, _CJShadowReceive * saturate(1 - distance(turned, light.direction)));
+    light.direction = turned;
+    #endif
+
     __SC_PHASE_light__
 
     lightSum.direction += light.direction * dot(light.color, 0.333333);
@@ -150,11 +183,19 @@ half4 frag(v2f i, bool isFront : SV_IsFrontFace) : SV_Target
 
     SCLightData lightSum = (SCLightData)0;
     half3 env = 0;
+    #if !defined(UNITY_PASS_FORWARDADD)
+    cjLightRotation = CJLightRotation(_WorldSpaceLightPos0.xyz * dot(_LightColor0.rgb, 0.333333) + (unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz) * 0.333333);
+    #endif
     SCCalculateAllLights(lightSum, env, sd, cd, vertex, i);
 
     sd.L = normalize(sd.L + vertex.Head * 1.5 + float3(0,1,0));
 
     half3 lightTotal = env + lightSum.color;
+    #if !defined(UNITY_PASS_FORWARDADD)
+    // Realtime shadows and light from behind, above or below can take the whole main light away.
+    // Relative to that light, so that dark worlds stay dark, and without effect where other light is enough.
+    lightTotal = max(lightTotal, _LightColor0.rgb * _CJShadowLightMin);
+    #endif
     half lumTotal = max(dot(lightTotal, 0.333333), 0.0001);
     cd.backlight = saturate(cd.backlight / lumTotal);
     cd.dimmed = saturate(cd.dimmed / (lumTotal + cd.dimmed));

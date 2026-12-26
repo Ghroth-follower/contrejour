@@ -44,11 +44,23 @@ msgstr "亮边处减弱阴影"
 msgid "Backlit Front Relief"
 msgstr "逆光时减弱正面阴影"
 
+msgid "Shadow Light Min"
+msgstr "阴影最低亮度（相对平行光）"
+
+msgid "Received Shadow Strength"
+msgstr "接收阴影强度"
+
 msgid "Shared Mask"
 msgstr "共享遮罩"
 
 msgid "Shared Gradients"
 msgstr "共享渐变"
+
+msgid "Light Yaw"
+msgstr "光照水平旋转（角度）"
+
+msgid "Light Pitch"
+msgstr "光照高度（角度）"
 
 msgid "Saturation"
 msgstr "饱和度"

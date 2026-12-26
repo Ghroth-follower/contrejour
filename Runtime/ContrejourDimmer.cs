@@ -64,5 +64,7 @@ namespace Ghroth.Contrejour
         public Control saturation = new Control(false, 0f, 2f, 1f);
         public Control temperature = new Control(false, -1f, 1f, 0f);
         public Control emission = new Control(false, 0f, 2f, 1f);
+        public Control lightYaw = new Control(false, -180f, 180f, 0f);
+        public Control lightPitch = new Control(false, -90f, 90f, 0f);
     }
 }

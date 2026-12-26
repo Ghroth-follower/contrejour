@@ -109,13 +109,14 @@ void CJModules(inout lilFragData fd)
     {
         SCLightData light = (SCLightData)0;
         #if defined(LIL_PASS_FORWARDADD)
-            light.direction = lilGetLightDirection(fd.positionWS);
             light.type = 2;
         #else
-            light.direction = LIL_MAINLIGHT_DIRECTION;
             light.type = 1;
         #endif
-        light.color = LIL_MAINLIGHT_COLOR * CJAttenuation(fd);
+        float3 passDirection, passColor;
+        CJPassLight(fd, passDirection, passColor);
+        light.direction = passDirection;
+        light.color = passColor;
 
         __SC_PHASE_light__
     }

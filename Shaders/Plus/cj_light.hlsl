@@ -14,6 +14,10 @@ uniform float _CJBacklightShadowless;
 uniform uint _CJBacklightMaskChannel;
 uniform float _CJBacklightRelief;
 uniform float _CJBacklitSoften;
+uniform float _CJShadowLightMin;
+uniform float _CJShadowReceive;
+uniform float _CJLightYaw;
+uniform float _CJLightPitch;
 uniform Texture2D _SharedMask;
 
 // Dimmer, neutral by default. lilToon's own _LightMinLimit, _LightMaxLimit, _MonochromeLighting and _AsUnlit do the rest.
@@ -37,6 +41,41 @@ half3 CJSaturate(half3 color, float saturation)
 {
     if (saturation == 1) return color;
     return max(lerp(dot(color, half3(0.2126,0.7152,0.0722)), color, saturation), 0);
+}
+
+// Turns the world's light by _CJLightYaw around the up axis and raises it by _CJLightPitch, up to straight above or below.
+// Both are 0 by default, which keeps every direction as it is.
+float3x3 CJLightRotation(float3 light)
+{
+    if (_CJLightYaw == 0 && _CJLightPitch == 0) return float3x3(1,0,0, 0,1,0, 0,0,1);
+    light += float3(0.001,0.002,0.001);
+    float flatLength = length(light.xz);
+    float2 h = flatLength > 0.01 * length(light) ? light.xz / flatLength : float2(0,1);
+    float height = atan2(light.y, flatLength);
+    float s, c;
+    sincos(clamp(height + radians(_CJLightPitch), -1.570796, 1.570796) - height, s, c);
+    // Around the horizontal axis (-h.y, 0, h.x)
+    float3x3 pitch = float3x3(
+        c + h.y * h.y * (1 - c), -h.x * s, -h.x * h.y * (1 - c),
+        h.x * s, c, h.y * s,
+        -h.x * h.y * (1 - c), -h.y * s, c + h.x * h.x * (1 - c));
+    sincos(radians(_CJLightYaw), s, c);
+    return mul(float3x3(c,0,s, 0,1,0, -s,0,c), pitch);
+}
+static float3x3 cjLightRotation = float3x3(1,0,0, 0,1,0, 0,0,1);
+
+// Runs before anything reads the light direction. fd.origL stays as it is, lilToon fades its received shadow with the distance to it.
+void CJRotateLight(inout lilFragData fd)
+{
+    #if !defined(LIL_PASS_FORWARDADD)
+        if (_CJLightYaw != 0 || _CJLightPitch != 0)
+        {
+            cjLightRotation = CJLightRotation(LIL_MAINLIGHT_DIRECTION * dot(LIL_MAINLIGHT_COLOR, 0.333333) + (unity_SHAr.xyz + unity_SHAg.xyz + unity_SHAb.xyz) * 0.333333);
+            fd.L = mul(cjLightRotation, fd.L);
+            fd.vl = dot(fd.V, fd.L);
+            fd.hl = dot(fd.headV, fd.L);
+        }
+    #endif
 }
 
 // lilToon keeps its values, Contrejour style only decides whether they are used.
@@ -79,6 +118,19 @@ float CJAttenuation(lilFragData fd)
     #else
         return 1;
     #endif
+}
+
+// Direction and color of the light of this pass
+void CJPassLight(lilFragData fd, out float3 direction, out float3 color)
+{
+    float attenuation = CJAttenuation(fd);
+    #if defined(LIL_PASS_FORWARDADD)
+        direction = lilGetLightDirection(fd.positionWS);
+    #else
+        direction = mul(cjLightRotation, LIL_MAINLIGHT_DIRECTION);
+        attenuation = lerp(1, attenuation, _CJShadowReceive * saturate(1 - distance(direction, LIL_MAINLIGHT_DIRECTION))); // see birp.hlsl
+    #endif
+    color = LIL_MAINLIGHT_COLOR * attenuation;
 }
 
 float3 CJVertexLighting(float3 positionWS)
@@ -141,12 +193,8 @@ void CJApplyLight(inout lilFragData fd)
         #endif
 
         // Main light
-        #if defined(LIL_PASS_FORWARDADD)
-            float3 direction = lilGetLightDirection(fd.positionWS);
-        #else
-            float3 direction = LIL_MAINLIGHT_DIRECTION;
-        #endif
-        float3 color = LIL_MAINLIGHT_COLOR * CJAttenuation(fd);
+        float3 direction, color;
+        CJPassLight(fd, direction, color);
         float3 directionSum = direction * dot(color, 0.333333);
 
         bool cast = true;
@@ -172,14 +220,15 @@ void CJApplyLight(inout lilFragData fd)
         #if !defined(LIL_PASS_FORWARDADD)
             InitializeSH(fd.positionWS); // also reads VRC Light Volumes
             float3 res = float3(olSHAr.w, olSHAg.w, olSHAb.w) + float3(olSHBr.z, olSHBg.z, olSHBb.z) * 0.333333;
-            float3 l1 = float3(dot(olSHAr.rgb, head), dot(olSHAg.rgb, head), dot(olSHAb.rgb, head));
+            float3 shR = mul(cjLightRotation, olSHAr.xyz), shG = mul(cjLightRotation, olSHAg.xyz), shB = mul(cjLightRotation, olSHAb.xyz);
+            float3 l1 = float3(dot(shR, head), dot(shG, head), dot(shB, head));
             float3 envF = res + max(l1 * 0.666666, 0);
             float3 envB = res - l1 * 0.666666;
             #if defined(UNITY_COLORSPACE_GAMMA)
                 envF = LinearToGammaSpace(envF);
                 envB = LinearToGammaSpace(envB);
             #endif
-            directionSum += olSHAr.rgb * 0.333333 + olSHAg.rgb * 0.333333 + olSHAb.rgb * 0.333333;
+            directionSum += (shR + shG + shB) * 0.333333;
             float3 envL = dot(directionSum, directionSum) == 0 ? 0 : normalize(directionSum);
             float NdotL = dot(fd.N, envL);
             float fakerim = saturate((NdotL - dot(head, envL) - 0.5) * 2) * saturate(NdotL * 3);
@@ -189,6 +238,9 @@ void CJApplyLight(inout lilFragData fd)
         #endif
 
         float3 total = env + color;
+        #if !defined(LIL_PASS_FORWARDADD)
+            total = max(total, LIL_MAINLIGHT_COLOR * _CJShadowLightMin); // see birp.hlsl
+        #endif
         float lumTotal = max(dot(total, 0.333333), 0.0001);
         cjBacklight = saturate(cjBacklight / lumTotal);
         cjDimmed = saturate(cjDimmed / (lumTotal + cjDimmed));
@@ -233,7 +285,8 @@ void CJAfterShading(inout lilFragData fd)
     }
 }
 
-#define BEFORE_OUTLINE_COLOR CJApplyLight(fd);
+#define BEFORE_MAIN CJRotateLight(fd);
+#define BEFORE_OUTLINE_COLOR CJRotateLight(fd); CJApplyLight(fd);
 #define BEFORE_SHADOW CJApplyLight(fd);
 #define OVERRIDE_SHADOW lilGetShading(fd LIL_SAMP_IN(sampler_MainTex)); CJAfterShading(fd);
 #if defined(LIL_GEM)

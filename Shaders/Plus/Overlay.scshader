@@ -19,9 +19,14 @@ Shader "Contrejour Plus/Overlay"
         [SCBoxEnd][SCBox]
         _CJBacklightRelief ("Backlight Edge Relief", Range(0, 1)) = 1
         _CJBacklitSoften ("Backlit Front Relief", Range(0, 1)) = 0.5
+        [SCBoxEnd][SCBox]
+        _CJShadowLightMin ("Shadow Light Min", Range(0, 1)) = 0.1
+        _CJShadowReceive ("Received Shadow Strength", Range(0, 1)) = 1
         [SCBoxEnd][NoScaleOffset][SCMask]_SharedMask ("Shared Mask", 2D) = "white" {}
         [NoScaleOffset][SCGradients]_SharedGradients ("Shared Gradients", 2DArray) = "white" {}
         [SCBox]
+        _CJLightYaw ("Light Yaw", Range(-180, 180)) = 0
+        _CJLightPitch ("Light Pitch", Range(-180, 180)) = 0
         _CJSaturation ("Saturation", Range(0, 2)) = 1
         _CJTemperature ("Light Temperature", Range(-1, 1)) = 0
         _CJEmissionScale ("Emission Scale", Range(0, 2)) = 1

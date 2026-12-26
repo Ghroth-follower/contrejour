@@ -19,7 +19,7 @@ This is an **unofficial modified version** and is not affiliated with lilxyzw. P
 | Glitter | Stackable slots, ported from lilToon: sparkles with the view angle, random size and color, shape texture |
 | Base shader | Backlight color, strength and width, backlight for shadowless directional lights, minimum and maximum brightness |
 | [lilToon converter](#one-click-liltoon-conversion) | Whole avatars or single materials, including fur, gem and refraction. Original files are not changed |
-| [Light menu](#light-menu) | In-game control of brightness limits, monochrome light, saturation, color temperature and emission, similar to Light Limit Changer |
+| [Light menu](#light-menu) | In-game control of brightness limits, light angle, monochrome light, saturation, color temperature and emission, similar to Light Limit Changer |
 
 NonToon's own modules (details, specular, rim light, ramp shade and so on) work as usual.
 
@@ -76,8 +76,9 @@ Light Limit Changer does not support this shader, so Contrejour has its own menu
    `In-Game Menu Language` sets the language of the menu in VRChat. Automatic uses the language of your editor when you upload.
 3. The menu is generated when you upload or enter Play mode. Your files are not changed.
 
-It controls Contrejour, Contrejour Plus and unconverted lilToon materials together, so the whole avatar changes evenly. Materials keep their own values until you touch the menu. It uses 17 bits of synced parameters by default and 57 with everything on.
+It controls Contrejour, Contrejour Plus and unconverted lilToon materials together, so the whole avatar changes evenly. Materials keep their own values until you touch the menu. It uses 17 bits of synced parameters by default and 73 with everything on.
 
+- **Light Direction** and **Light Height** turn the light on your avatar away from the world's direction. 0 (the middle of the dial) changes nothing. The shadows the avatar casts on itself cannot be turned, so they fade out as the light is turned. Light that comes from straight above or below needs Light Height first. Not available for unconverted lilToon materials.
 - **Do not use it together with Light Limit Changer.** Both would drive the same properties.
 - Animations affect every material slot of a renderer. If the slots have different brightness limits, the first slot's values are used for all of them.
 
@@ -85,6 +86,7 @@ It controls Contrejour, Contrejour Plus and unconverted lilToon materials togeth
 
 - **Two kinds of shade:** use either "Shade" (NonToon's ramp) or "Tri Shade". Together they get too dark.
 - **Light direction:** `0` is NonToon's look with a brighter front, `1` is closer to lilToon with clearer light and shadow.
+- **Black shadows:** in worlds without ambient light, light from behind, above or below can leave the avatar in the dark. "Shadow Light Min" keeps a share of that light (0.1 by default, 0 is NonToon's result). "Received Shadow Strength" weakens the shadows the avatar and the world cast on it.
 - **Backlight:** the defaults match NonToon. If the backlight disappears, the world's directional light probably has no shadows. Turn on "Backlight on Shadowless Lights".
 - **Backlight width:** only works in worlds that provide a depth texture. Elsewhere, use the backlight range.
 - **Backlight strength:** the result is limited by the maximum brightness. Raise both to get edges brighter than 1.

@@ -31,6 +31,10 @@ SC_BoxEnd
 SC_Box
 SC_float(_LightMin, 0, [SCRange(0,1)], "Light Min", "")
 SC_float(_LightMax, 1, [SCRange(0,5)], "Light Max", "")
+SC_float(_CJShadowLightMin, 0.1, [SCRange(0,1)], "Shadow Light Min", "")
+SC_float(_CJShadowReceive, 1, [SCRange(0,1)], "Received Shadow Strength", "")
+SC_float(_CJLightYaw, 0, [SCRange(-180,180)], "Light Yaw", "")
+SC_float(_CJLightPitch, 0, [SCRange(-180,180)], "Light Pitch", "")
 SC_float(_CJMonochrome, 0, [SCRange(0,1)], "Monochrome Light", "")
 SC_float(_CJUnlit, 0, [SCRange(0,1)], "Unlit", "")
 SC_float(_CJTemperature, 0, [SCRange(-1,1)], "Light Temperature", "")
