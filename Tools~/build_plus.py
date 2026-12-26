@@ -263,6 +263,9 @@ def build(name):
 {property_block(name)}
 
         __SC_SHADERLAB_properties__
+
+        // The modules end with an attribute, which needs a property to belong to
+        [HideInInspector]_CJModulesEnd ("", Int) = 0
     }}
 
     HLSLINCLUDE

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7
+
+- 修正：开启额外插槽时，所有 `Contrejour Plus` 着色器都有语法错误（`unexpected '}'`），导致 lilToon 转换器一个材质都不能转换。这个问题从 0.2.0 起就存在
+
 ## 0.2.6
 
 - 修正：lilToon 转换器找不到 `Contrejour Plus` 着色器，提示"缺失或编译失败"，一个材质都没有转换
