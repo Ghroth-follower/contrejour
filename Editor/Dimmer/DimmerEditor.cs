@@ -17,7 +17,7 @@ namespace Ghroth.Contrejour.Dimmer
 
         private bool _dirty = true;
         private Language _language;
-        private bool _showProblems;
+        private bool _showProblems, _showAdvanced, _showDetails;
         private Transform _root;
         private Component _llc;
         private int _duplicates;
@@ -43,7 +43,6 @@ namespace Ghroth.Contrejour.Dimmer
         {
             var dimmer = (ContrejourDimmer)target;
             EditorGUIUtility.labelWidth = Mathf.Max(EditorGUIUtility.labelWidth, 200f); // the inspector resets it for the next component
-            DrawLanguage();
             if (_language != Current) _dirty = true; // the notes are stored as text
             if (_dirty && Event.current.type == EventType.Layout) Analyze(dimmer);
 
@@ -55,48 +54,62 @@ namespace Ghroth.Contrejour.Dimmer
             serializedObject.Update();
             EditorGUI.BeginChangeCheck();
 
-            EditorGUILayout.LabelField(T("菜单", "Menu", "メニュー"), EditorStyles.boldLabel);
-            LanguagePopup(serializedObject.FindProperty("menuLanguage"));
-            Field("menuName", T("菜单名称", "Menu Name", "メニュー名"), T("留空时使用菜单语言对应的默认名称", "Leave empty for the default name in the menu's language", "空の場合は、メニューの言語に合わせた既定の名前になります"));
-            Field("menuIcon", T("菜单图标", "Menu Icon", "メニューアイコン"), T("可以留空", "Optional", "空でもかまいません"));
-            Field("masterToggle", T("加入总开关", "Add Main Switch", "メインスイッチを追加"), T("关闭总开关时，所有材质回到自己原本的数值", "While it is off, all materials use their own values", "オフの間は、すべてのマテリアルが元の値に戻ります"));
-            if (serializedObject.FindProperty("masterToggle").boolValue)
+            EditorGUILayout.LabelField(T("游戏内可以调节", "Controls in the Game", "ゲーム内で調整できる項目"), EditorStyles.boldLabel);
+            DrawControl(Info(DimmerKind.MinLight));
+            DrawControl(Info(DimmerKind.MaxLight));
+            DrawControl(Info(DimmerKind.Saturation));
+            DrawControl(Info(DimmerKind.Emission));
+            DrawAngle(dimmer);
+            DrawControl(Info(DimmerKind.Backlight));
+            DrawControl(Info(DimmerKind.BacklightStrength));
+
+            EditorGUILayout.Space();
+            int hidden = Extra.Count(k => Info(k).get(dimmer).enabled);
+            _showAdvanced = EditorGUILayout.Foldout(_showAdvanced, T("高级", "Advanced", "詳細設定") + (hidden > 0 && !_showAdvanced ? T($"（已启用 {hidden} 项）", $" ({hidden} on)", $"（{hidden} 項目が有効）") : ""), true);
+            if (_showAdvanced)
             {
                 EditorGUI.indentLevel++;
-                Field("masterDefault", T("默认打开", "On by Default", "初期状態でオン"), "");
-                Toggles("masterSaved", "masterSynced");
+                DrawAdvanced(dimmer);
                 EditorGUI.indentLevel--;
             }
-            if (SelectMenu != null && _root && GUILayout.Button(T("选择安装到哪个菜单（默认为最外层）", "Choose where the menu is installed (default: top level)", "メニューの追加先を選択（既定は最上位）"))) SelectMenu(dimmer);
-
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField(T("调节项目", "Controls", "調整項目"), EditorStyles.boldLabel);
-            foreach (var info in DimmerModel.Controls.Where(i => i.group == MenuGroup.Main)) DrawControl(info);
-
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField(T("光照角度（单独的子菜单）", "Light Angle (its own submenu)", "ライトの角度（専用サブメニュー）"), EditorStyles.boldLabel);
-            DrawControl(Info(DimmerKind.LightYaw));
-            DrawControl(Info(DimmerKind.LightPitch));
-            if (DimmerModel.HasAngle(dimmer)) DrawAngle();
-
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField(T("背光（单独的子菜单）", "Backlight (its own submenu)", "逆光（専用サブメニュー）"), EditorStyles.boldLabel);
-            foreach (var info in DimmerModel.Controls.Where(i => i.group == MenuGroup.Backlight)) DrawControl(info);
-
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField(T("范围", "Scope", "対象"), EditorStyles.boldLabel);
-            Field("keepMaterialValues", T("默认位置保持材质原值", "Keep Material Values at Default", "初期位置ではマテリアルの値を保つ"), T("开启：不碰菜单时，每个材质都和你在 Unity 里调好的一样；转动旋钮才会改变。\n关闭：所有材质统一使用上面填写的默认值。\n只影响最低/最高亮度、去色、无光照；其余项目始终以材质自身为基准。", "On: until you touch the menu, every material looks the way you set it up in Unity.\nOff: all materials use the default values above.\nOnly for min/max brightness, monochrome light and unlit. The other controls are always relative to the material.", "オン：メニューを操作するまで、各マテリアルは Unity で設定したままの見た目です。\nオフ：すべてのマテリアルに上の初期値を使います。\n明るさの下限/上限、ライトのモノクロ化、ライト無視だけに影響します。その他の項目は常にマテリアル自身の値が基準です。"));
-            Field("includeLilToon", T("同时控制 lilToon 材质", "Control lilToon Materials Too", "lilToon マテリアルも制御する"), T("让还没有转换的 lilToon 材质一起变暗/变亮。\nlilToon 没有专门的饱和度和色温属性，只能改贴图颜色设置，所以同一个 Renderer 的各材质槽设置不同时会跳过这两项（见下方“需要留意的地方”）。", "Also changes lilToon materials that are not converted yet.\nlilToon has no properties of its own for saturation and temperature, so its color settings are animated instead. Both are skipped on renderers whose material slots have different color settings (see \"Notes\" below).", "まだ変換していない lilToon マテリアルも一緒に調整します。\nlilToon には彩度と色温度の専用プロパティがなく、色設定を変更するため、同じ Renderer のマテリアルスロットで設定が異なる場合はこの 2 項目をスキップします（下の「注意点」を参照）。"));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("excludes"), new GUIContent(T("排除物体", "Excluded Objects", "除外するオブジェクト"), T("这些物体和它们的子物体不受调光影响", "These objects and their children are not changed by the menu", "これらのオブジェクトとその子はメニューの影響を受けません")), true);
 
             bool changed = EditorGUI.EndChangeCheck();
             serializedObject.ApplyModifiedProperties();
             if (changed) _dirty = true;
 
             EditorGUILayout.Space();
-            int cost = DimmerModel.Cost(dimmer);
-            EditorGUILayout.HelpBox(T($"占用同步参数：{cost} / 256 bit\n（每个同步的旋钮 8 bit，每个开关 1 bit。取消“同步”不占用，但只有自己能看到变化）", $"Synced parameters: {cost} / 256 bits\n(8 bits per synced dial, 1 bit per switch. Without \"Synced\" a control costs nothing, but only you see the change)", $"同期パラメーター：{cost} / 256 bit\n（同期するダイヤルは 1 つ 8 bit、スイッチは 1 つ 1 bit。「同期」をオフにすると消費しませんが、変化は自分にしか見えません）"), MessageType.Info);
-            DrawSummary();
+            DrawSummary(DimmerModel.Cost(dimmer));
+        }
+
+        private static readonly DimmerKind[] Extra = {DimmerKind.Monochrome, DimmerKind.Unlit, DimmerKind.Temperature, DimmerKind.BacklightAlways, DimmerKind.BacklightDepth};
+
+        private void DrawAdvanced(ContrejourDimmer dimmer)
+        {
+            foreach (var kind in Extra) DrawControl(Info(kind));
+            if (DimmerModel.HasAngle(dimmer)) DrawAngleOptions();
+
+            EditorGUILayout.Space();
+            _showDetails = EditorGUILayout.ToggleLeft(T("显示每一项的范围、保存和同步", "Show range, saved and synced of every control", "各項目の範囲・保存・同期を表示"), _showDetails);
+
+            EditorGUILayout.Space();
+            Field("menuName", T("菜单名称", "Menu Name", "メニュー名"), T("留空时使用默认名称", "Leave empty for the default name", "空の場合は既定の名前になります"));
+            Field("menuIcon", T("菜单图标", "Menu Icon", "メニューアイコン"), "");
+            LanguagePopup(serializedObject.FindProperty("menuLanguage"));
+            Field("masterToggle", T("总开关", "Main Switch", "メインスイッチ"), T("关闭时，所有材质回到原本的样子", "While it is off, all materials look like they do in Unity", "オフの間は、すべてのマテリアルが元の見た目に戻ります"));
+            if (serializedObject.FindProperty("masterToggle").boolValue)
+            {
+                EditorGUI.indentLevel++;
+                Field("masterDefault", T("默认打开", "On by Default", "初期状態でオン"), "");
+                if (_showDetails) Toggles("masterSaved", "masterSynced");
+                EditorGUI.indentLevel--;
+            }
+            if (SelectMenu != null && _root && GUILayout.Button(T("选择安装到哪个菜单", "Choose where the menu is installed", "メニューの追加先を選択"))) SelectMenu(dimmer);
+
+            EditorGUILayout.Space();
+            Field("keepMaterialValues", T("不碰菜单时保持材质原样", "Keep Materials Until Changed", "操作するまで元の見た目を保つ"), T("关闭后，所有材质一开始就统一使用上面的默认值", "When off, all materials start with the default values above", "オフにすると、最初からすべてのマテリアルに上の初期値を使います"));
+            Field("includeLilToon", T("同时控制 lilToon 材质", "Control lilToon Materials Too", "lilToon マテリアルも制御する"), T("没有转换的 lilToon 材质也一起变化", "Also changes lilToon materials that are not converted", "変換していない lilToon マテリアルも一緒に調整します"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("excludes"), new GUIContent(T("排除物体", "Excluded Objects", "除外するオブジェクト"), T("这些物体和它们的子物体不受影响", "These objects and their children are not changed", "これらのオブジェクトとその子は影響を受けません")), true);
+            DrawLanguage();
         }
 
         private static void DrawRequirements()
@@ -119,7 +132,7 @@ namespace Ghroth.Contrejour.Dimmer
         private void DrawLlc()
         {
             if (!_llc) return;
-            EditorGUILayout.HelpBox(T("这个 Avatar 上还有 Light Limit Changer。两个工具会争抢同一批材质属性（LLC 也会把 Contrejour Plus 识别成 lilToon）。\n建议只保留本组件；如果一定要同时使用，请关闭下面的“同时控制 lilToon 材质”，并在 LLC 里排除使用 Contrejour 的物体。", "This avatar also has Light Limit Changer. Both tools animate the same material properties (LLC also takes Contrejour Plus for lilToon).\nIt is best to keep only this component. To use both, turn off \"Control lilToon Materials Too\" below and exclude the objects with Contrejour in LLC.", "このアバターには Light Limit Changer もあります。両者は同じマテリアルプロパティを制御します（LLC は Contrejour Plus も lilToon と認識します）。\nこのコンポーネントだけを残すことをおすすめします。併用する場合は、下の「lilToon マテリアルも制御する」をオフにし、LLC 側で Contrejour を使うオブジェクトを除外してください。"), MessageType.Warning);
+            EditorGUILayout.HelpBox(T("这个 Avatar 上还有 Light Limit Changer。两个工具会互相冲突，请只保留一个。", "This avatar also has Light Limit Changer. The two conflict with each other, please keep only one.", "このアバターには Light Limit Changer もあります。両者は競合するため、どちらか 1 つだけを残してください。"), MessageType.Warning);
             if (GUILayout.Button(T("选中 Light Limit Changer 所在物体", "Select the object with Light Limit Changer", "Light Limit Changer のあるオブジェクトを選択"))) Selection.activeGameObject = _llc.gameObject;
         }
 
@@ -134,7 +147,7 @@ namespace Ghroth.Contrejour.Dimmer
             if (info.toggle)
             {
                 OnByDefault(info);
-                Toggles(info.field + ".saved", info.field + ".synced");
+                if (_showDetails) Toggles(info.field + ".saved", info.field + ".synced");
                 EditorGUI.indentLevel--;
                 if (info.kind == DimmerKind.BacklightDepth) DrawDepthLight();
                 return;
@@ -144,26 +157,29 @@ namespace Ghroth.Contrejour.Dimmer
             var value = property.FindPropertyRelative("value");
 
             float low = min.floatValue, high = max.floatValue;
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.PrefixLabel(new GUIContent(T("旋钮范围", "Dial Range", "ダイヤルの範囲"), T("旋钮 0% 和 100% 对应的数值", "The values at 0% and 100% of the dial", "ダイヤルの 0% と 100% に対応する値")));
-            int indent = EditorGUI.indentLevel;
-            EditorGUI.indentLevel = 0;
-            low = EditorGUILayout.DelayedFloatField(low, GUILayout.Width(50));
-            EditorGUILayout.MinMaxSlider(ref low, ref high, info.lower, info.upper);
-            high = EditorGUILayout.DelayedFloatField(high, GUILayout.Width(50));
-            EditorGUI.indentLevel = indent;
-            EditorGUILayout.EndHorizontal();
-            low = Mathf.Clamp(low, info.lower, info.upper);
-            high = Mathf.Clamp(high, low, info.upper);
-            if (low != min.floatValue) min.floatValue = low;
-            if (high != max.floatValue) max.floatValue = high;
+            if (_showDetails)
+            {
+                EditorGUILayout.BeginHorizontal();
+                EditorGUILayout.PrefixLabel(new GUIContent(T("旋钮范围", "Dial Range", "ダイヤルの範囲"), T("旋钮 0% 和 100% 对应的数值", "The values at 0% and 100% of the dial", "ダイヤルの 0% と 100% に対応する値")));
+                int indent = EditorGUI.indentLevel;
+                EditorGUI.indentLevel = 0;
+                low = EditorGUILayout.DelayedFloatField(low, GUILayout.Width(50));
+                EditorGUILayout.MinMaxSlider(ref low, ref high, info.lower, info.upper);
+                high = EditorGUILayout.DelayedFloatField(high, GUILayout.Width(50));
+                EditorGUI.indentLevel = indent;
+                EditorGUILayout.EndHorizontal();
+                low = Mathf.Clamp(low, info.lower, info.upper);
+                high = Mathf.Clamp(high, low, info.upper);
+                if (low != min.floatValue) min.floatValue = low;
+                if (high != max.floatValue) max.floatValue = high;
+            }
             if (high - low <= 0.0001f) EditorGUILayout.HelpBox(T("范围为零，这一项不会生成。", "The range is zero, this control is left out.", "範囲がゼロのため、この項目は生成されません。"), MessageType.Warning);
             else
             {
-                float v = EditorGUILayout.Slider(new GUIContent(T("默认值", "Default", "初期値"), T("新进房间、没有动过菜单时旋钮停在的位置", "Where the dial is until you touch the menu", "メニューを操作していないときのダイヤルの位置")), value.floatValue, low, high);
+                float v = EditorGUILayout.Slider(new GUIContent(T("默认值", "Default", "初期値"), T("没有动过菜单时的位置", "Where the dial is until you touch the menu", "メニューを操作していないときの位置")), value.floatValue, low, high);
                 if (v != value.floatValue) value.floatValue = v;
             }
-            Toggles(info.field + ".saved", info.field + ".synced");
+            if (_showDetails) Toggles(info.field + ".saved", info.field + ".synced");
             EditorGUI.indentLevel--;
         }
 
@@ -171,11 +187,11 @@ namespace Ghroth.Contrejour.Dimmer
         {
             int lights = _root ? _root.GetComponentsInChildren<Light>(true).Count(l => !DimmerModel.IsEditorOnly(l.transform, _root)) : 0;
             var rank = lights == 0
-                ? T("Avatar 上多一盏灯，性能评级最高只能是 Poor", "The avatar gets a light, so its performance rank is Poor at best", "アバターにライトが 1 つ増えるため、パフォーマンスランクは最高でも Poor になります")
+                ? T("会加一盏灯，性能评级最高只能是 Poor", "Adds a light, so the performance rank is Poor at best", "ライトが 1 つ増えるため、パフォーマンスランクは最高でも Poor になります")
                 : T($"Avatar 上已经有 {lights} 盏灯，再加一盏后性能评级会是 Very Poor", $"The avatar already has lights ({lights}). With one more its performance rank is Very Poor", $"アバターには既にライトが {lights} 個あり、さらに増えるとパフォーマンスランクは Very Poor になります");
-            EditorGUILayout.HelpBox(rank + T("。\n打开时，看到你的每个人都要多渲染一次深度和阴影，人多时建议在菜单里关掉。对方屏蔽了 Avatar 灯光或关闭了阴影时没有效果。",
-                ".\nWhile it is on, everyone who sees you renders depth and shadows once more, so switch it off in crowded places. It does nothing for people who hide avatar lights or turned shadows off.",
-                "。\nオンの間は、あなたを見る全員の描画に深度と影の処理が追加されます。人が多い場所ではメニューでオフにしてください。アバターのライトを非表示にしている人や、影をオフにしている人には効果がありません。"), lights == 0 ? MessageType.Info : MessageType.Warning);
+            EditorGUILayout.HelpBox(rank + T("。\n看到你的人都要多渲染一次深度和阴影，人多时请在菜单里关掉。",
+                ".\nEveryone who sees you renders depth and shadows once more. Switch it off in crowded places.",
+                "。\nあなたを見る全員の描画に深度と影の処理が追加されます。人が多い場所ではオフにしてください。"), lights == 0 ? MessageType.Info : MessageType.Warning);
         }
 
         private static ControlInfo Info(DimmerKind kind) => DimmerModel.Controls.First(i => i.kind == kind);
@@ -187,32 +203,49 @@ namespace Ghroth.Contrejour.Dimmer
             if (on != value.floatValue > 0.5f) value.floatValue = on ? 1f : 0f;
         }
 
-        /// <summary>The switch of the angles and what they are relative to</summary>
-        private void DrawAngle()
+        /// <summary>One entry for both angles. The details show them one by one.</summary>
+        private void DrawAngle(ContrejourDimmer dimmer)
         {
+            if (_showDetails)
+            {
+                DrawControl(Info(DimmerKind.LightYaw));
+                DrawControl(Info(DimmerKind.LightPitch));
+                return;
+            }
+            var yaw = serializedObject.FindProperty("lightYaw.enabled");
+            var pitch = serializedObject.FindProperty("lightPitch.enabled");
+            bool on = yaw.boolValue || pitch.boolValue;
+            if (EditorGUILayout.ToggleLeft(new GUIContent(T("光照角度", "Light Angle", "ライトの角度"), T("光从哪个方向照过来，有单独的子菜单和开关", "Where the light comes from. Has its own submenu with a switch", "光が来る方向。専用のサブメニューとスイッチがあります")), on) != on)
+                yaw.boolValue = pitch.boolValue = !on;
+        }
+
+        /// <summary>The switch of the angles and what they are relative to</summary>
+        private void DrawAngleOptions()
+        {
+            EditorGUILayout.Space();
             var info = Info(DimmerKind.LightSwitch);
             EditorGUILayout.LabelField(new GUIContent(info.label, info.tooltip));
             EditorGUI.indentLevel++;
             OnByDefault(info);
-            Toggles(info.field + ".saved", info.field + ".synced");
+            if (_showDetails) Toggles(info.field + ".saved", info.field + ".synced");
             EditorGUI.indentLevel--;
-
-            var worldAngle = serializedObject.FindProperty("worldAngle");
-            // Same order as WorldAngle
-            worldAngle.enumValueIndex = EditorGUILayout.Popup(new GUIContent(T("“相对于世界”的方式", "Relative to World Means", "「ワールド基準」の動作"),
-                    T("固定方向：0 度在每个世界里都是同一个方向，不管世界的光从哪里来。\n旋转世界的光：以世界原本的光为基准旋转，0 度 = 不变。",
-                        "Fixed direction: 0 degrees is the same direction in every world, wherever its light comes from.\nTurn the world's light: starts at the world's own light, 0 degrees = unchanged.",
-                        "固定方向：ワールドのライトに関係なく、0 度は常に同じ方向です。\nワールドのライトを回転：ワールド本来のライトを基準に回転し、0 度 = 変化なしです。")),
-                worldAngle.enumValueIndex, new[] {new GUIContent(T("固定方向", "Fixed direction", "固定方向")), new GUIContent(T("旋转世界的光", "Turn the world's light", "ワールドのライトを回転"))});
 
             var follow = Info(DimmerKind.LightFollow);
             var value = serializedObject.FindProperty(follow.field + ".value");
-            int start = EditorGUILayout.Popup(new GUIContent(T("角度基准", "Angles Are Relative to", "角度の基準"), follow.tooltip), value.floatValue > 0.5f ? 1 : 0,
+            int start = EditorGUILayout.Popup(new GUIContent(T("光照跟随", "Light Follows", "ライトの基準"), follow.tooltip), value.floatValue > 0.5f ? 1 : 0,
                 new[] {new GUIContent(T("世界", "World", "ワールド")), new GUIContent(T("玩家", "Player", "プレイヤー"))});
             if (start != (value.floatValue > 0.5f ? 1 : 0)) value.floatValue = start;
             var enabled = serializedObject.FindProperty(follow.field + ".enabled");
-            enabled.boolValue = EditorGUILayout.Toggle(T("可在游戏里切换基准", "Can Be Switched in the Game", "ゲーム内で基準を切り替え可能"), enabled.boolValue);
-            if (!enabled.boolValue) return;
+            enabled.boolValue = EditorGUILayout.Toggle(T("可在游戏里切换", "Can Be Switched in the Game", "ゲーム内で切り替え可能"), enabled.boolValue);
+
+            var worldAngle = serializedObject.FindProperty("worldAngle");
+            // Same order as WorldAngle
+            worldAngle.enumValueIndex = EditorGUILayout.Popup(new GUIContent(T("跟随世界时", "When Following the World", "ワールド基準のとき"),
+                    T("固定方向：在每个世界里都是同一个方向。\n旋转世界的光：以世界原本的光为起点旋转。",
+                        "Fixed direction: the same direction in every world.\nTurn the world's light: starts at the world's own light.",
+                        "固定方向：どのワールドでも同じ方向です。\nワールドのライトを回転：ワールド本来のライトから回転します。")),
+                worldAngle.enumValueIndex, new[] {new GUIContent(T("固定方向", "Fixed direction", "固定方向")), new GUIContent(T("旋转世界的光", "Turn the world's light", "ワールドのライトを回転"))});
+            if (!enabled.boolValue || !_showDetails) return;
             EditorGUI.indentLevel++;
             Toggles(follow.field + ".saved", follow.field + ".synced");
             EditorGUI.indentLevel--;
@@ -221,7 +254,7 @@ namespace Ghroth.Contrejour.Dimmer
         private static void LanguagePopup(SerializedProperty property)
         {
             var label = new GUIContent(T("游戏内菜单语言", "In-Game Menu Language", "ゲーム内メニューの言語"),
-                T("“自动”= 与上面的界面语言相同，在上传时确定", "Automatic: the interface language above, fixed when you upload", "「自動」は上の表示言語と同じで、アップロード時に決まります"));
+                T("“自动”= 与编辑器的语言相同", "Automatic: the language of your editor", "「自動」はエディターの言語と同じです"));
             // Same order as MenuLanguage
             var options = new[] {new GUIContent(T("自动", "Automatic", "自動")), new GUIContent("English"), new GUIContent("简体中文"), new GUIContent("日本語")};
             property.enumValueIndex = EditorGUILayout.Popup(label, property.enumValueIndex, options);
@@ -238,15 +271,14 @@ namespace Ghroth.Contrejour.Dimmer
             EditorGUILayout.PropertyField(serializedObject.FindProperty(name), new GUIContent(label, tooltip));
         }
 
-        private void DrawSummary()
+        private void DrawSummary(int cost)
         {
             if (!_root) return;
-            int Count(ShaderFamily f) => _counts.TryGetValue(f, out var c) ? c : 0;
             int total = _counts.Values.Sum();
             EditorGUILayout.HelpBox(total == 0
                     ? T("没有找到可以控制的材质（Contrejour、Contrejour Plus 或 lilToon）。", "No material to control was found (Contrejour, Contrejour Plus or lilToon).", "制御できるマテリアルが見つかりません（Contrejour、Contrejour Plus、lilToon）。")
-                    : T($"找到的材质：Contrejour {Count(ShaderFamily.Contrejour)} 个，Contrejour Plus {Count(ShaderFamily.ContrejourPlus)} 个，lilToon {Count(ShaderFamily.LilToon)} 个。\n由动画切换出来的材质会在上传/进入 Play 模式时一并处理。", $"Materials found: {Count(ShaderFamily.Contrejour)} Contrejour, {Count(ShaderFamily.ContrejourPlus)} Contrejour Plus, {Count(ShaderFamily.LilToon)} lilToon.\nMaterials swapped in by animations are added when you upload or enter Play mode.", $"見つかったマテリアル：Contrejour {Count(ShaderFamily.Contrejour)} 個、Contrejour Plus {Count(ShaderFamily.ContrejourPlus)} 個、lilToon {Count(ShaderFamily.LilToon)} 個。\nアニメーションで切り替わるマテリアルは、アップロード時または Play モード開始時に処理されます。"),
-                total == 0 ? MessageType.Warning : MessageType.None);
+                    : T($"控制 {total} 个材质，占用同步参数 {cost} / 256 bit", $"Controls {total} material(s), uses {cost} of 256 bits of synced parameters", $"{total} 個のマテリアルを制御、同期パラメーター {cost} / 256 bit を使用"),
+                total == 0 ? MessageType.Warning : MessageType.Info);
             if (_problems.Count == 0) return;
             _showProblems = EditorGUILayout.Foldout(_showProblems, T($"需要留意的地方（{_problems.Count}）", $"Notes ({_problems.Count})", $"注意点（{_problems.Count}）"), true);
             if (!_showProblems) return;

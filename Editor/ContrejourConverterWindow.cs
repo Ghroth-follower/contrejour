@@ -18,6 +18,7 @@ namespace Ghroth.Contrejour
         [SerializeField] private List<Object> targets = new();
         [SerializeField] private Report report = new();
         [SerializeField] private Vector2 scroll;
+        [SerializeField] private bool advanced;
         [SerializeField] private bool[] opened = {false, true, true, false};
 
         [MenuItem(ContrejourMenu.Tools + ContrejourMenu.Converter, false, 20)]
@@ -78,7 +79,7 @@ namespace Ghroth.Contrejour
         {
             var window = GetWindow<ContrejourConverterWindow>();
             window.titleContent = new GUIContent(T("lilToon 转换器", "lilToon Converter", "lilToon 変換ツール"));
-            window.minSize = new Vector2(420, 360);
+            window.minSize = new Vector2(400, 320);
             var list = targets.ToList();
             if (list.Count > 0) window.targets = list;
             return window;
@@ -93,10 +94,10 @@ namespace Ghroth.Contrejour
             if (roots.Count == 0) return true;
             var names = string.Join("\n", roots.Take(8).Select(r => "・" + r.name)) + (roots.Count > 8 ? "\n…" : "");
             int answer = EditorUtility.DisplayDialogComplex(T("要保留原版模型吗？", "Keep the original model?", "元のモデルを残しますか？"),
-                names + "\n\n" + T("保留原版：转换后的模型作为克隆出现在场景里，原版不改动，只是隐藏。\n\n不保留：直接在这个模型上转换。之后可以用 Ctrl+Z 或右键菜单里的“还原为转换前的材质”恢复。\n\n无论选哪个，原来的材质和动画文件都不会被修改。",
-                    "Keep: the converted model appears as a clone in the scene. The original is not changed, only hidden.\n\nDo not keep: this model itself is converted. Ctrl+Z or \"Restore Original Materials\" in the right-click menu brings it back.\n\nOriginal material and animation files are never modified.",
-                    "残す：変換後のモデルはクローンとしてシーンに追加されます。元のモデルは変更せず、非表示にするだけです。\n\n残さない：このモデル自体を変換します。Ctrl+Z または右クリックメニューの「Restore Original Materials」で元に戻せます。\n\nどちらの場合も、元のマテリアルとアニメーションのファイルは変更しません。"),
-                T("保留原版（推荐）", "Keep (recommended)", "残す（推奨）"), T("取消", "Cancel", "キャンセル"), T("不保留，直接转换", "Do not keep", "残さない"));
+                names + "\n\n" + T("保留：转换后的模型是场景里的一个克隆，原版只会被隐藏。\n不保留：直接转换这个模型，可以用 Ctrl+Z 撤销。\n\n原来的材质和动画文件不会被修改。",
+                    "Keep: the converted model is a clone in the scene, the original is only hidden.\nDo not keep: this model itself is converted. Ctrl+Z undoes it.\n\nThe original material and animation files are not modified.",
+                    "残す：変換後のモデルはクローンとしてシーンに追加され、元のモデルは非表示になるだけです。\n残さない：このモデル自体を変換します。Ctrl+Z で元に戻せます。\n\n元のマテリアルとアニメーションのファイルは変更しません。"),
+                T("保留原版（推荐）", "Keep (recommended)", "残す（推奨）"), T("取消", "Cancel", "キャンセル"), T("不保留", "Do not keep", "残さない"));
             options.keepOriginal = answer == 0;
             return answer != 1;
         }
@@ -125,21 +126,26 @@ namespace Ghroth.Contrejour
             catch (Exception e)
             {
                 Debug.LogException(e);
-                report.Add(Level.Warning, T("转换中断", "Interrupted", "変換が中断されました"), null, T("出错了，详细信息在 Console。原文件没有被修改，场景可以用 Ctrl+Z 撤销。\n", "Stopped by an error, see the Console. The original files are untouched, changes to the scene can be undone with Ctrl+Z.\n", "エラーが発生しました。詳細は Console を確認してください。元のファイルは変更されておらず、シーンの変更は Ctrl+Z で戻せます。\n") + e.Message);
+                report.Add(Level.Warning, T("转换中断", "Interrupted", "変換が中断されました"), null, T("出错了，详见 Console。原文件没有被修改，场景可以用 Ctrl+Z 撤销。\n", "Stopped by an error, see the Console. The original files are untouched, changes to the scene can be undone with Ctrl+Z.\n", "エラーが発生しました。詳細は Console を確認してください。元のファイルは変更されておらず、シーンの変更は Ctrl+Z で戻せます。\n") + e.Message);
             }
             Repaint();
         }
 
         private void OnGUI()
         {
-            DrawLanguage();
-            EditorGUILayout.Space();
             DrawTargets();
             EditorGUI.BeginChangeCheck();
             EditorGUILayout.Space();
-            options.lilStyle = EditorGUILayout.Popup(T("转换后的风格", "Style after conversion", "変換後のスタイル"), options.lilStyle ? 1 : 0, new[] {T("Contrejour（推荐）", "Contrejour (recommended)", "Contrejour（推奨）"), T("lilToon（与原版一致）", "lilToon (same as the original)", "lilToon（元と同じ）")}) == 1;
-            options.extraSlots = EditorGUILayout.ToggleLeft(T("开启额外插槽（MatCap×2、自发光×2、闪粉×1）", "Enable extra slots (2 matcaps, 2 emissions, 1 glitter)", "追加スロットを有効にする（MatCap×2、発光×2、ラメ×1）"), options.extraSlots);
-            options.overwrite = EditorGUILayout.ToggleLeft(T("重新转换以前转过的材质（会丢掉在新材质上的调整）", "Convert materials again that were converted before (discards your changes)", "変換済みのマテリアルも再変換する（調整内容は失われます）"), options.overwrite);
+            options.lilStyle = EditorGUILayout.Popup(T("风格", "Style", "スタイル"), options.lilStyle ? 1 : 0, new[] {T("Contrejour（推荐）", "Contrejour (recommended)", "Contrejour（推奨）"), T("lilToon（与原版一致）", "lilToon (same as the original)", "lilToon（元と同じ）")}) == 1;
+            advanced = EditorGUILayout.Foldout(advanced, T("高级", "Advanced", "詳細設定"), true);
+            if (advanced)
+            {
+                EditorGUI.indentLevel++;
+                options.extraSlots = EditorGUILayout.ToggleLeft(T("添加额外插槽（MatCap×2、自发光×2、闪粉×1）", "Add extra slots (2 matcaps, 2 emissions, 1 glitter)", "追加スロットを使う（MatCap×2、発光×2、ラメ×1）"), options.extraSlots);
+                options.overwrite = EditorGUILayout.ToggleLeft(T("重新转换已转换过的材质（会丢掉你的调整）", "Convert converted materials again (discards your changes)", "変換済みのマテリアルも再変換する（調整は失われます）"), options.overwrite);
+                DrawLanguage();
+                EditorGUI.indentLevel--;
+            }
             if (EditorGUI.EndChangeCheck()) EditorPrefs.SetString(OptionsKey, JsonUtility.ToJson(options));
 
             EditorGUILayout.Space();
@@ -154,7 +160,7 @@ namespace Ghroth.Contrejour
 
         private void DrawTargets()
         {
-            EditorGUILayout.LabelField(T("转换对象（场景里的 Avatar、材质或文件夹，可以拖进来）", "Avatars in the scene, materials or folders. Drop them here.", "変換対象（シーン内のアバター、マテリアル、フォルダー。ドラッグで追加できます）"), EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(T("把场景里的 Avatar、材质或文件夹拖到这里", "Drop avatars from the scene, materials or folders here", "シーン内のアバター、マテリアル、フォルダーをここにドラッグ"), EditorStyles.boldLabel);
             for (int i = 0; i < targets.Count; i++)
             {
                 EditorGUILayout.BeginHorizontal();
@@ -217,7 +223,7 @@ namespace Ghroth.Contrejour
         private static string Title(Level level) => level switch
         {
             Level.Converted => T("已转换", "Converted", "変換済み"),
-            Level.Notice => T("已转换，有默认关闭的功能或提示", "Converted, with notes or features that are off by default", "変換済み（既定でオフの機能または注意点あり）"),
+            Level.Notice => T("已转换，有提示", "Converted, with notes", "変換済み（注意点あり）"),
             Level.Warning => T("需要留意", "Needs attention", "要確認"),
             _ => T("没有转换", "Not converted", "変換していません"),
         };

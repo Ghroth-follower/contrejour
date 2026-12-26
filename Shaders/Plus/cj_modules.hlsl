@@ -12,7 +12,6 @@ __SC_BIRP_properties__
 
 struct SCCustomData
 {
-    half screenrim;
     half3 rawL;
     half backlight;
     half dimmed;
@@ -82,7 +81,6 @@ void CJModules(inout lilFragData fd)
     vertex.uvDepth = fd.uvScn;
 
     SCCustomData cd = (SCCustomData)0;
-    cd.screenrim = 1;
     cd.rawL = fd.L;
     cd.backlight = cjBacklight;
     cd.dimmed = cjDimmed;

@@ -140,62 +140,79 @@ def convert(attrs, name, disp, typ, default):
     return ''.join(f'[{x}]' for x in out) + f'{name} ("{title}", {typ}) = {default}'
 
 PLUS = '''        // Contrejour
-        [SCModule()][SCFoldout(Contrejour Style)]
+        [SCModule()][SCFoldout(Contrejour)]
         [SCEnum(Contrejour, 0, lilToon, 1)][CJFeature]_CJStyle ("Lighting Style", Int) = 0
-        [SCToggle][CJFeature]_CJShade ("Use lilToon Shade in Contrejour Style", Int) = 0
-        [SCToggle][CJFeature]_CJLilBacklight ("Use lilToon Backlight in Contrejour Style", Int) = 0
+        [SCToggle][CJFeature]_CJShade ("Use lilToon Shade", Int) = 0
+        [SCToggle][CJFeature]_CJLilBacklight ("Use lilToon Backlight", Int) = 0
         [SCBox]
         _CJBacklightColor ("Backlight Color", Color) = (1,1,1,1)
         _CJBacklightStrength ("Backlight Strength", Range(0, 5)) = 1
-        _CJBacklightSharpness ("Backlight Sharpness", Float) = 1.5
-        _CJBacklightRange ("Backlight Range", Float) = 0.75
         _CJBacklightWidth ("Backlight Width", Range(0, 4)) = 1
-        [SCToggle]_CJBacklightShadowless ("Backlight on Shadowless Lights", Int) = 1
-        [SCToggle]_CJBacklightThin ("Thin Backlight without Depth Texture", Int) = 0
-        [SCToggle]_CJBacklightAlways ("Backlight from Every Angle (Experimental)", Int) = 0
-        _CJBacklightFront ("Front Brightness with Backlight from Every Angle", Range(0, 1)) = 0.5
+        _CJBacklightRange ("Backlight Range", Float) = 0.75
+        [SCBoxEnd]_CJShadowLightMin ("Min Brightness in Shadow", Range(0, 1)) = 0.1
+        [SCFoldout(Advanced)][SCBox]
+        _CJBacklightSharpness ("Backlight Sharpness", Float) = 1.5
         [SCMaskChannel]_CJBacklightMaskChannel ("Backlight Mask Channel", Integer) = 3
+        [SCToggle]_CJBacklightShadowless ("Backlight on Shadowless Lights", Int) = 1
+        [SCToggle]_CJBacklightThin ("Always Thin Backlight", Int) = 0
+        [SCToggle]_CJBacklightAlways ("Backlight from Every Angle (Experimental)", Int) = 0
+        _CJBacklightFront ("Every Angle Front Brightness", Range(0, 1)) = 0.5
+        _CJBacklightRelief ("Fade Shade at Backlit Edges", Range(0, 1)) = 1
+        _CJBacklitSoften ("Fade Shade against the Light", Range(0, 1)) = 0.5
         [SCBoxEnd][SCBox]
-        _CJBacklightRelief ("Backlight Edge Relief", Range(0, 1)) = 1
-        _CJBacklitSoften ("Backlit Front Relief", Range(0, 1)) = 0.5
-        [SCBoxEnd][SCBox]
-        _CJShadowLightMin ("Shadow Light Min", Range(0, 1)) = 0.1
-        _CJShadowReceive ("Received Shadow Strength", Range(0, 1)) = 1
-        [SCBoxEnd][NoScaleOffset][SCMask]_SharedMask ("Shared Mask", 2D) = "white" {}
-        [NoScaleOffset][SCGradients]_SharedGradients ("Shared Gradients", 2DArray) = "white" {}
-        [SCBox]
-        [SCEnum(Turn the World Light, 0, World Direction, 1, Player Direction, 2)]_CJLightSpace ("Light Angle Mode", Int) = 0
-        _CJLightYaw ("Light Yaw", Range(-180, 180)) = 0
-        _CJLightPitch ("Light Pitch", Range(-180, 180)) = 0
+        [SCEnum(Follow World Light, 0, Fixed in World, 1, Follow Player, 2)]_CJLightSpace ("Light Angle", Int) = 0
+        _CJLightYaw ("Light Direction", Range(-180, 180)) = 0
+        _CJLightPitch ("Light Height", Range(-180, 180)) = 0
         [HideInInspector]_CJPlayerForward ("", Vector) = (0,0,1,0)
         [HideInInspector]_CJPlayerUp ("", Vector) = (0,1,0,0)
+        _CJShadowReceive ("Received Shadows", Range(0, 1)) = 1
+        [SCBoxEnd][SCBox]
         _CJSaturation ("Saturation", Range(0, 2)) = 1
-        _CJTemperature ("Light Temperature", Range(-1, 1)) = 0
-        _CJEmissionScale ("Emission Scale", Range(0, 2)) = 1
-        [SCBoxEnd][SCFoldoutEnd]'''
-PLUS_LABELS = '''Contrejour Style|Contrejour 风格;Lighting Style|光照风格;Use lilToon Shade in Contrejour Style|Contrejour 风格下启用三层阴影
-Use lilToon Backlight in Contrejour Style|Contrejour 风格下启用 lilToon 背光;Backlight Color|背光颜色;Backlight Strength|背光强度;Backlight Sharpness|背光锐度
-Backlight Range|背光范围;Backlight Width|背光宽度;Backlight on Shadowless Lights|无阴影平行光也启用背光;Backlight Mask Channel|背光遮罩通道
-Backlight Edge Relief|亮边处减弱阴影;Backlit Front Relief|逆光时减弱正面阴影;Shadow Light Min|阴影最低亮度（相对平行光）;Received Shadow Strength|接收阴影强度;Shared Mask|共享遮罩;Shared Gradients|共享渐变;Thin Backlight without Depth Texture|没有深度图时也用细背光;Backlight from Every Angle (Experimental)|全角度背光（实验性）;Front Brightness with Backlight from Every Angle|全角度背光时的正面亮度;Light Angle Mode|光照角度基准;Turn the World Light|在世界光的基础上旋转;World Direction|相对于世界;Player Direction|相对于玩家;Light Yaw|光照水平旋转（角度）;Light Pitch|光照高度（角度）;Saturation|饱和度;Light Temperature|光照色温;Emission Scale|发光倍率'''
+        _CJTemperature ("Color Temperature", Range(-1, 1)) = 0
+        _CJEmissionScale ("Emission Strength", Range(0, 2)) = 1
+        [SCBoxEnd][NoScaleOffset][SCMask]_SharedMask ("Shared Mask", 2D) = "white" {}
+        [NoScaleOffset][SCGradients]_SharedGradients ("Shared Gradients", 2DArray) = "white" {}
+        [SCFoldoutEnd][SCFoldoutEnd]'''
+PLUS_LABELS = '''Contrejour|Contrejour;Lighting Style|光照风格;Use lilToon Shade|使用 lilToon 三层阴影;Use lilToon Backlight|使用 lilToon 背光
+Backlight Color|背光颜色;Backlight Strength|背光强度;Backlight Width|背光宽度;Backlight Range|背光范围;Min Brightness in Shadow|阴影中的最低亮度;Advanced|高级
+Backlight Sharpness|背光锐度;Backlight Mask Channel|背光遮罩通道;Backlight on Shadowless Lights|无阴影的光也产生背光;Always Thin Backlight|始终使用细背光
+Backlight from Every Angle (Experimental)|全角度背光（实验性）;Every Angle Front Brightness|全角度背光的正面亮度
+Fade Shade at Backlit Edges|背光边缘减弱阴影;Fade Shade against the Light|逆光时减弱阴影
+Light Angle|光照角度;Follow World Light|跟随世界光;Fixed in World|固定在世界里;Follow Player|跟随玩家;Light Direction|光照方向;Light Height|光照高度;Received Shadows|接收阴影强度
+Saturation|饱和度;Color Temperature|色温;Emission Strength|自发光强度;Shared Mask|共享遮罩;Shared Gradients|共享渐变'''
 for x in re.split('[;\n]', PLUS_LABELS): label(*x.split('|'))
 for x in DRAWER_LABELS: label(x)  # row names inside Editor/ContrejourDrawers.cs
 
 def property_block(name):
-    out, end = [] if name == 'lts_fakeshadow' else [PLUS], ''
+    """Groups of SECTIONS are collected in one foldout each at the end. In every group, only the properties in KEY are shown directly."""
+    fake = name == 'lts_fakeshadow'
+    out, end = [] if fake else [PLUS], ''
+    sections = {None: []}
+    for s in SECTIONS: sections[s] = []
     for g, ps in properties(name):
-        title, body = label(GROUPS[g][0], GROUPS[g][1]), []
-        lines = [(p[1], convert(('[HideInInspector]' if HIDE(name, g, p[1]) else '') + p[0], *p[1:])) for p in ps]
-        if not lines: continue
-        visible = [l for l in lines if not l[1].startswith('[HideInInspector]')]
-        if not visible:
-            out += ['        ' + l for _, l in lines]; continue
-        first = visible[0][0]
-        for n, l in lines:
-            if n == first:
-                l = ('' if out else '[SCModule()]') + f'{end}[SCFoldout({title})]' + ('[SCInHeader]' if n in HEADER else '') + l
-                end = '[SCFoldoutEnd]'
-            body.append('        ' + l)
-        out += ['', f'        // {g}'] + body
+        sections[next((s for s, gs in SECTIONS.items() if g in gs and not fake), None)].append((g, ps))
+    for section, groups in sections.items():
+        opened = False
+        for g, ps in groups:
+            lines = [(p[1], convert(('[HideInInspector]' if HIDE(name, g, p[1]) else '') + p[0], *p[1:])) for p in ps]
+            shown = [l for l in lines if not l[1].startswith('[HideInInspector]')]
+            if not shown:
+                out += ['        ' + l for _, l in lines]; continue
+            rest = [l for l in shown if g in KEY and l[0] not in KEY[g] and not fake]
+            if len(rest) < 3: rest = []
+            start = end
+            if section and not opened:
+                start += f'[SCFoldout({label(section, SECTION_ZH[section])})]'; opened = True
+            start += f'[SCFoldout({label(GROUPS[g][0], GROUPS[g][1])})]'
+            body = [l for l in lines if l not in rest]
+            first = next(n for n, l in body if not l.startswith('[HideInInspector]'))
+            text = ['        ' + (('' if out else '[SCModule()]') + start + ('[SCInHeader]' if n in HEADER else '') if n == first else '') + l for n, l in body]
+            end = '[SCFoldoutEnd]'
+            if rest:
+                text += ['        ' + ('[SCFoldout(Advanced)]' if i == 0 else '') + l for i, (_, l) in enumerate(rest)]
+                end += '[SCFoldoutEnd]'
+            out += ['', f'        // {g}'] + text
+        if opened: end += '[SCFoldoutEnd]'
     out.append(f'        {end}[HideInInspector]_CJEnd ("", Int) = 0')
     return '\n'.join(out)
 
@@ -299,6 +316,11 @@ def translations():
     t = 'msgid ""\nmsgstr ""\n"MIME-Version: 1.0\\n"\n"Content-Type: text/plain; charset=UTF-8\\n"\n"Content-Transfer-Encoding: 8bit\\n"\n"Language: zh-CN\\n"\n'
     for k, v in USED.items(): t += f'\nmsgid "{esc(k)}"\nmsgstr "{esc(v)}"\n'
     write(OUT + '/lang/zh-CN.po', t)
+    # foldout titles cannot have brackets
+    t = t[:t.index('\nmsgid', 5)].replace('zh-CN', 'en-US')
+    for k in USED:
+        if k.endswith(' High Load'): t += f'\nmsgid "{k}"\nmsgstr "{k[:-10]} (High Load)"\n'
+    write(OUT + '/lang/en-US.po', t)
 
 IMPORTERS = {'.scshader': 'ScriptedImporter', '.hlsl': 'ShaderIncludeImporter', '.cginc': 'ShaderIncludeImporter', '.po': 'LocalizationImporter',
     '.cs': 'MonoImporter', '.asmdef': 'AssemblyDefinitionImporter', '.txt': 'TextScriptImporter', '.md': 'TextScriptImporter'}

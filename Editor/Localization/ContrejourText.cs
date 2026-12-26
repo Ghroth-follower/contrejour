@@ -115,21 +115,14 @@ namespace Ghroth.Contrejour
     {
         public const string Assets = "Assets/Contrejour/", Object = "GameObject/Contrejour/", Tools = "Tools/Contrejour/";
 
-        public const string ConvertMaterials = "Convert lilToon Materials（一键转换材质）";
-        public const string ConvertAvatar = "Convert lilToon on Avatar（一键转换整个 Avatar）";
-        public const string Restore = "Restore Original Materials（还原为转换前的材质）";
-        public const string RefreshAnimated = "Update Animated Features（更新动画用到的功能）";
-        public const string StyleContrejour = "Lighting Style: Contrejour（光照风格：Contrejour）";
-        public const string StyleLilToon = "Lighting Style: lilToon（光照风格：lilToon）";
-        public const string ShadeOn = "lilToon Shade: On（三层阴影：开）";
-        public const string ShadeOff = "lilToon Shade: Off（三层阴影：关）";
-        public const string BacklightOn = "lilToon Backlight: On（lilToon 背光：开）";
-        public const string BacklightOff = "lilToon Backlight: Off（lilToon 背光：关）";
+        public const string ConvertMaterials = "Convert lilToon Materials（转换 lilToon 材质）";
+        public const string ConvertAvatar = "Convert lilToon Avatar（转换 lilToon 模型）";
+        public const string Restore = "Restore lilToon Materials（还原 lilToon 材质）";
         public const string LightMenu = "Add Light Menu（添加调光菜单）";
+        public const string RefreshAnimated = "Refresh after New Animations（新增动画后刷新）";
         public const string Converter = "lilToon Converter（lilToon 转换器）";
-        public const string Compare = "Compare Materials（新旧材质对比）";
-        public const string Resync = "Resync Plus Materials（重新同步材质开关）";
-        public const string Modules = "Enable Recommended Modules（启用推荐模块）";
-        public const string Fallback = "Sync VRChat Fallback（同步备用着色器）";
+        public const string Compare = "Advanced（高级）/Compare Materials（新旧材质对比）";
+        public const string Modules = "Advanced（高级）/Enable Recommended Modules（启用推荐模块）";
+        public const string Repair = "Advanced（高级）/Repair Materials（修复材质）";
     }
 }

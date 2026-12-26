@@ -40,7 +40,7 @@ namespace Ghroth.Contrejour
         [SerializeField] private float yaw;
         [SerializeField] private Vector2 scroll;
 
-        [MenuItem(ContrejourMenu.Tools + ContrejourMenu.Compare, false, 21)]
+        [MenuItem(ContrejourMenu.Tools + ContrejourMenu.Compare, false, 40)]
         private static void Open() => Show(ContrejourPlus.SelectedMaterials().Where(ContrejourPlus.IsPlus)
             .Select(m => (ContrejourConverter.SourceOf(m) as Material, m)).Where(p => p.Item1));
 

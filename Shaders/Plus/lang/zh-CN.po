@@ -5,17 +5,14 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language: zh-CN\n"
 
-msgid "Contrejour Style"
-msgstr "Contrejour 风格"
-
 msgid "Lighting Style"
 msgstr "光照风格"
 
-msgid "Use lilToon Shade in Contrejour Style"
-msgstr "Contrejour 风格下启用三层阴影"
+msgid "Use lilToon Shade"
+msgstr "使用 lilToon 三层阴影"
 
-msgid "Use lilToon Backlight in Contrejour Style"
-msgstr "Contrejour 风格下启用 lilToon 背光"
+msgid "Use lilToon Backlight"
+msgstr "使用 lilToon 背光"
 
 msgid "Backlight Color"
 msgstr "背光颜色"
@@ -23,74 +20,77 @@ msgstr "背光颜色"
 msgid "Backlight Strength"
 msgstr "背光强度"
 
-msgid "Backlight Sharpness"
-msgstr "背光锐度"
+msgid "Backlight Width"
+msgstr "背光宽度"
 
 msgid "Backlight Range"
 msgstr "背光范围"
 
-msgid "Backlight Width"
-msgstr "背光宽度"
+msgid "Min Brightness in Shadow"
+msgstr "阴影中的最低亮度"
 
-msgid "Backlight on Shadowless Lights"
-msgstr "无阴影平行光也启用背光"
+msgid "Advanced"
+msgstr "高级"
+
+msgid "Backlight Sharpness"
+msgstr "背光锐度"
 
 msgid "Backlight Mask Channel"
 msgstr "背光遮罩通道"
 
-msgid "Backlight Edge Relief"
-msgstr "亮边处减弱阴影"
+msgid "Backlight on Shadowless Lights"
+msgstr "无阴影的光也产生背光"
 
-msgid "Backlit Front Relief"
-msgstr "逆光时减弱正面阴影"
+msgid "Always Thin Backlight"
+msgstr "始终使用细背光"
 
-msgid "Shadow Light Min"
-msgstr "阴影最低亮度（相对平行光）"
+msgid "Backlight from Every Angle (Experimental)"
+msgstr "全角度背光（实验性）"
 
-msgid "Received Shadow Strength"
+msgid "Every Angle Front Brightness"
+msgstr "全角度背光的正面亮度"
+
+msgid "Fade Shade at Backlit Edges"
+msgstr "背光边缘减弱阴影"
+
+msgid "Fade Shade against the Light"
+msgstr "逆光时减弱阴影"
+
+msgid "Light Angle"
+msgstr "光照角度"
+
+msgid "Follow World Light"
+msgstr "跟随世界光"
+
+msgid "Fixed in World"
+msgstr "固定在世界里"
+
+msgid "Follow Player"
+msgstr "跟随玩家"
+
+msgid "Light Direction"
+msgstr "光照方向"
+
+msgid "Light Height"
+msgstr "光照高度"
+
+msgid "Received Shadows"
 msgstr "接收阴影强度"
+
+msgid "Saturation"
+msgstr "饱和度"
+
+msgid "Color Temperature"
+msgstr "色温"
+
+msgid "Emission Strength"
+msgstr "自发光强度"
 
 msgid "Shared Mask"
 msgstr "共享遮罩"
 
 msgid "Shared Gradients"
 msgstr "共享渐变"
-
-msgid "Thin Backlight without Depth Texture"
-msgstr "没有深度图时也用细背光"
-
-msgid "Backlight from Every Angle (Experimental)"
-msgstr "全角度背光（实验性）"
-
-msgid "Front Brightness with Backlight from Every Angle"
-msgstr "全角度背光时的正面亮度"
-
-msgid "Light Angle Mode"
-msgstr "光照角度基准"
-
-msgid "Turn the World Light"
-msgstr "在世界光的基础上旋转"
-
-msgid "World Direction"
-msgstr "相对于世界"
-
-msgid "Player Direction"
-msgstr "相对于玩家"
-
-msgid "Light Yaw"
-msgstr "光照水平旋转（角度）"
-
-msgid "Light Pitch"
-msgstr "光照高度（角度）"
-
-msgid "Saturation"
-msgstr "饱和度"
-
-msgid "Light Temperature"
-msgstr "光照色温"
-
-msgid "Emission Scale"
-msgstr "发光倍率"
 
 msgid "Scroll"
 msgstr "滚动"
@@ -290,14 +290,11 @@ msgstr "方向"
 msgid "Length"
 msgstr "长度"
 
-msgid "Base and Lighting"
-msgstr "基础与光照"
-
 msgid "Invisible"
 msgstr "不可见"
 
-msgid "As Unlit"
-msgstr "Unlit 化（不受光照）"
+msgid "Unlit"
+msgstr "无光照"
 
 msgid "Subpass Cutoff"
 msgstr "子通道裁剪阈值"
@@ -317,14 +314,14 @@ msgstr "背面颜色"
 msgid "Vertex Light Strength"
 msgstr "顶点光照强度"
 
-msgid "Lower Brightness Limit"
-msgstr "亮度下限"
+msgid "Min Brightness"
+msgstr "最低亮度"
 
-msgid "Upper Brightness Limit"
-msgstr "亮度上限"
+msgid "Max Brightness"
+msgstr "最高亮度"
 
-msgid "Monochrome Lighting"
-msgstr "单色照明"
+msgid "Monochrome Light"
+msgstr "光照去色"
 
 msgid "Light Direction Override"
 msgstr "光照方向覆盖"
@@ -338,8 +335,8 @@ msgstr "Light Volumes 光照边界宽度"
 msgid "Light Volumes Rim Blur"
 msgstr "Light Volumes 光照边界模糊"
 
-msgid "Main Color"
-msgstr "主色"
+msgid "Base and Lighting"
+msgstr "基础与光照"
 
 msgid "Texture"
 msgstr "贴图"
@@ -359,8 +356,8 @@ msgstr "渐变映射"
 msgid "Tone Correction Mask"
 msgstr "色调校正遮罩"
 
-msgid "Main Color 2nd"
-msgstr "第二主色"
+msgid "Main Color"
+msgstr "主色"
 
 msgid "2nd Color"
 msgstr "第二主色 颜色"
@@ -464,86 +461,14 @@ msgstr "溶解位置"
 msgid "Distance Fade"
 msgstr "距离淡化"
 
-msgid "Main Color 3rd"
-msgstr "第三主色"
-
-msgid "3rd Color"
-msgstr "第三主色 颜色"
-
-msgid "3rd Texture"
-msgstr "第三主色 贴图"
-
-msgid "Alpha Mask"
-msgstr "透明度遮罩"
-
-msgid "Normal Map"
-msgstr "法线贴图"
+msgid "Main Color 2nd"
+msgstr "第二主色"
 
 msgid "Normal Scale"
 msgstr "法线强度"
 
-msgid "Normal Map 2nd"
-msgstr "第二法线贴图"
-
-msgid "Normal Scale Mask"
-msgstr "法线强度遮罩"
-
-msgid "Anisotropy"
-msgstr "各向异性反射"
-
-msgid "Tangent Map"
-msgstr "切线贴图"
-
-msgid "Anisotropy Scale"
-msgstr "各向异性强度"
-
-msgid "Anisotropy Scale Mask"
-msgstr "各向异性强度遮罩"
-
-msgid "1st Tangent Width"
-msgstr "第一高光 切线方向宽度"
-
-msgid "1st Bitangent Width"
-msgstr "第一高光 副切线方向宽度"
-
-msgid "1st Specular Offset"
-msgstr "第一高光 偏移"
-
-msgid "1st Noise Strength"
-msgstr "第一高光 噪点强度"
-
-msgid "1st Strength"
-msgstr "第一高光 强度"
-
-msgid "2nd Tangent Width"
-msgstr "第二高光 切线方向宽度"
-
-msgid "2nd Bitangent Width"
-msgstr "第二高光 副切线方向宽度"
-
-msgid "2nd Specular Offset"
-msgstr "第二高光 偏移"
-
-msgid "2nd Noise Strength"
-msgstr "第二高光 噪点强度"
-
-msgid "2nd Strength"
-msgstr "第二高光 强度"
-
-msgid "Noise Texture"
-msgstr "噪点贴图"
-
-msgid "Apply to Reflection"
-msgstr "应用到反射"
-
-msgid "Apply to MatCap"
-msgstr "应用到 MatCap"
-
-msgid "Apply to MatCap 2nd"
-msgstr "应用到第二 MatCap"
-
-msgid "lilToon Backlight"
-msgstr "lilToon 背光"
+msgid "Normal Map"
+msgstr "法线贴图"
 
 msgid "Main Color Power"
 msgstr "主色强度"
@@ -563,8 +488,8 @@ msgstr "接收阴影"
 msgid "Backface Mask"
 msgstr "背面遮罩"
 
-msgid "lilToon Shade"
-msgstr "lilToon 三层阴影"
+msgid "lilToon Backlight"
+msgstr "lilToon 背光"
 
 msgid "Strength Mask"
 msgstr "强度遮罩"
@@ -680,14 +605,8 @@ msgstr "平面化遮罩 边界"
 msgid "Flat Mask Blur"
 msgstr "平面化遮罩 模糊"
 
-msgid "Rim Shade"
-msgstr "边缘阴影"
-
-msgid "Fresnel Power"
-msgstr "菲涅尔强度"
-
-msgid "Reflection"
-msgstr "反射"
+msgid "lilToon Shade"
+msgstr "lilToon 三层阴影"
 
 msgid "Smoothness"
 msgstr "平滑度"
@@ -749,6 +668,9 @@ msgstr "始终使用备用 Cubemap"
 msgid "Enable Lighting for Fallback"
 msgstr "备用 Cubemap 启用照明"
 
+msgid "Reflection"
+msgstr "反射"
+
 msgid "Blend UV1"
 msgstr "混合 UV1"
 
@@ -776,11 +698,8 @@ msgstr "启用自定义法线贴图"
 msgid "Custom Normal Map"
 msgstr "自定义法线贴图"
 
-msgid "lilToon MatCap 2nd"
-msgstr "lilToon 第二 MatCap"
-
-msgid "Rim Light"
-msgstr "边缘光"
+msgid "Fresnel Power"
+msgstr "菲涅尔强度"
 
 msgid "Direct Light Width"
 msgstr "直射光宽度"
@@ -797,8 +716,8 @@ msgstr "间接光 边界"
 msgid "Indirect Light Blur"
 msgstr "间接光 模糊"
 
-msgid "lilToon Glitter"
-msgstr "lilToon 闪粉"
+msgid "Rim Light"
+msgstr "边缘光"
 
 msgid "Glitter UV"
 msgstr "闪粉 UV"
@@ -833,8 +752,8 @@ msgstr "对比度 (后处理)"
 msgid "Sensitivity"
 msgstr "视角灵敏度"
 
-msgid "lilToon Emission"
-msgstr "lilToon 自发光"
+msgid "lilToon Glitter"
+msgstr "lilToon 闪粉"
 
 msgid "Rim"
 msgstr "边缘"
@@ -863,20 +782,101 @@ msgstr "视差深度"
 msgid "Fluorescence"
 msgstr "荧光"
 
+msgid "lilToon Emission"
+msgstr "lilToon 自发光"
+
+msgid "3rd Color"
+msgstr "第三主色 颜色"
+
+msgid "3rd Texture"
+msgstr "第三主色 贴图"
+
+msgid "More Effects"
+msgstr "更多效果"
+
+msgid "Main Color 3rd"
+msgstr "第三主色"
+
+msgid "Normal Scale Mask"
+msgstr "法线强度遮罩"
+
+msgid "Normal Map 2nd"
+msgstr "第二法线贴图"
+
+msgid "Tangent Map"
+msgstr "切线贴图"
+
+msgid "Anisotropy Scale"
+msgstr "各向异性强度"
+
+msgid "Anisotropy Scale Mask"
+msgstr "各向异性强度遮罩"
+
+msgid "1st Tangent Width"
+msgstr "第一高光 切线方向宽度"
+
+msgid "1st Bitangent Width"
+msgstr "第一高光 副切线方向宽度"
+
+msgid "1st Specular Offset"
+msgstr "第一高光 偏移"
+
+msgid "1st Noise Strength"
+msgstr "第一高光 噪点强度"
+
+msgid "1st Strength"
+msgstr "第一高光 强度"
+
+msgid "2nd Tangent Width"
+msgstr "第二高光 切线方向宽度"
+
+msgid "2nd Bitangent Width"
+msgstr "第二高光 副切线方向宽度"
+
+msgid "2nd Specular Offset"
+msgstr "第二高光 偏移"
+
+msgid "2nd Noise Strength"
+msgstr "第二高光 噪点强度"
+
+msgid "2nd Strength"
+msgstr "第二高光 强度"
+
+msgid "Noise Texture"
+msgstr "噪点贴图"
+
+msgid "Apply to Reflection"
+msgstr "应用到反射"
+
+msgid "Apply to MatCap"
+msgstr "应用到 MatCap"
+
+msgid "Apply to MatCap 2nd"
+msgstr "应用到第二 MatCap"
+
+msgid "Anisotropy"
+msgstr "各向异性反射"
+
+msgid "Rim Shade"
+msgstr "边缘阴影"
+
+msgid "lilToon MatCap 2nd"
+msgstr "lilToon 第二 MatCap"
+
 msgid "lilToon Emission 2nd"
 msgstr "lilToon 第二自发光"
 
-msgid "Parallax"
-msgstr "视差"
-
-msgid "Parallax Occlusion (Heavy)"
-msgstr "视差遮蔽 POM（高负载）"
+msgid "Parallax Occlusion Mapping"
+msgstr "视差遮蔽 (POM)"
 
 msgid "Parallax Map"
 msgstr "视差贴图"
 
 msgid "Parallax Scale"
 msgstr "视差强度"
+
+msgid "Parallax High Load"
+msgstr "视差（高负载）"
 
 msgid "Mode"
 msgstr "模式"
@@ -949,9 +949,6 @@ msgstr "本地 Map"
 
 msgid "Local Map Timing"
 msgstr "本地 Map 节拍"
-
-msgid "ID Mask"
-msgstr "ID 遮罩（按顶点 ID 隐藏）"
 
 msgid "VertexID"
 msgstr "顶点 ID"
@@ -1037,8 +1034,11 @@ msgstr "第 7 部分切换前的状态"
 msgid "Part 8 Previous State"
 msgstr "第 8 部分切换前的状态"
 
-msgid "UV Tile Discard"
-msgstr "UV 分块隐藏 (UDIM)"
+msgid "Rendering Settings"
+msgstr "渲染设置"
+
+msgid "ID Mask"
+msgstr "ID 遮罩（按顶点 ID 隐藏）"
 
 msgid "Discard UV"
 msgstr "使用的 UV"
@@ -1097,29 +1097,20 @@ msgstr "隐藏 U1 V0"
 msgid "Hide Tile U0 V0"
 msgstr "隐藏 U0 V0"
 
-msgid "Outline"
-msgstr "轮廓"
-
-msgid "Tessellation"
-msgstr "曲面细分"
-
-msgid "Near Clipping"
-msgstr "近距离裁剪"
+msgid "UV Tile Discard"
+msgstr "UV 分块隐藏 (UDIM)"
 
 msgid "Distance Clipping Canceller"
 msgstr "近距离裁剪消除"
 
-msgid "Unused"
-msgstr "未使用"
-
-msgid "VRChat Fallback"
-msgstr "VRChat 备用着色器"
+msgid "Near Clipping"
+msgstr "近距离裁剪"
 
 msgid "Shadow Ramp for Toon Standard Fallback"
 msgstr "备用 Toon Standard 的阴影渐变"
 
-msgid "Rendering and Stencil"
-msgstr "渲染与模板测试"
+msgid "VRChat Fallback"
+msgstr "VRChat 备用着色器"
 
 msgid "Forward SrcBlend RGB"
 msgstr "基础光照 SrcBlend RGB"
@@ -1199,8 +1190,8 @@ msgstr "颜色写入通道"
 msgid "Shadow Caster Bias"
 msgstr "投影偏移 (Shadow Caster Bias)"
 
-msgid "Outline Rendering"
-msgstr "轮廓的渲染设置"
+msgid "Rendering and Stencil"
+msgstr "渲染与模板测试"
 
 msgid "Lit Color (Alpha: Strength)"
 msgstr "受光面颜色（A = 强度）"
@@ -1253,6 +1244,12 @@ msgstr "深度偏移"
 msgid "Disable in VR"
 msgstr "在 VR 中禁用"
 
+msgid "Outline"
+msgstr "轮廓"
+
+msgid "Outline Rendering"
+msgstr "轮廓的渲染设置"
+
 msgid "Cutoff"
 msgstr "透明裁剪阈值 (Cutoff)"
 
@@ -1264,6 +1261,9 @@ msgstr "抖动贴图"
 
 msgid "Dither Max Value"
 msgstr "抖动最大值"
+
+msgid "Alpha Mask"
+msgstr "Alpha 遮罩"
 
 msgid "Mask Texture"
 msgstr "遮罩贴图"
@@ -1277,9 +1277,6 @@ msgstr "遮罩调整"
 msgid "Alpha Boost for Point and Spot Lights"
 msgstr "点光源/聚光灯下的透明度提升"
 
-msgid "PrePass"
-msgstr "预通道 (PrePass)"
-
 msgid "PrePass Color"
 msgstr "预通道颜色"
 
@@ -1292,8 +1289,8 @@ msgstr "单色"
 msgid "PrePass Cutoff"
 msgstr "预通道裁剪阈值"
 
-msgid "Fur"
-msgstr "毛发"
+msgid "PrePass"
+msgstr "预通道 (PrePass)"
 
 msgid "Fur Noise"
 msgstr "毛发噪点"
@@ -1337,11 +1334,11 @@ msgstr "触摸影响强度"
 msgid "Rim Fades in Bright Light"
 msgstr "边缘 亮处减弱"
 
+msgid "Fur High Load"
+msgstr "毛发（高负载）"
+
 msgid "Fur Rendering"
 msgstr "毛发的渲染设置"
-
-msgid "Refraction"
-msgstr "折射"
 
 msgid "Refraction Strength"
 msgstr "折射强度"
@@ -1349,8 +1346,8 @@ msgstr "折射强度"
 msgid "Refraction Fresnel Power"
 msgstr "折射菲涅尔强度"
 
-msgid "Gem"
-msgstr "宝石"
+msgid "Refraction High Load"
+msgstr "折射（高负载）"
 
 msgid "Chromatic Aberration"
 msgstr "色差"
@@ -1366,6 +1363,9 @@ msgstr "粒子循环数"
 
 msgid "Particle Color"
 msgstr "粒子颜色"
+
+msgid "Gem"
+msgstr "宝石"
 
 msgid "Get color from Main"
 msgstr "从主色获取颜色"
@@ -1384,3 +1384,6 @@ msgstr "收缩幅度"
 
 msgid "Max Factor"
 msgstr "最大细分数"
+
+msgid "Tessellation High Load"
+msgstr "曲面细分（高负载）"

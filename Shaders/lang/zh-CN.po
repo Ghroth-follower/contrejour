@@ -20,50 +20,23 @@ msgstr "半透明"
 msgid "Base Texture"
 msgstr "主贴图"
 
+msgid "Cutoff"
+msgstr "镂空阈值"
+
+msgid "Normal Map"
+msgstr "法线贴图"
+
 msgid "Shared Mask"
 msgstr "共享遮罩"
 
 msgid "Shared Gradients"
 msgstr "共享渐变"
 
-msgid "Normal Map"
-msgstr "法线贴图"
-
-msgid "Roughness in Normal Map"
-msgstr "法线贴图包含粗糙度"
-
-msgid "Roughness"
-msgstr "粗糙度"
-
-msgid "Cutoff"
-msgstr "镂空阈值"
-
-msgid "Shadow Bias"
-msgstr "投影偏移"
-
-msgid "Dither"
-msgstr "抖动贴图"
-
 msgid "Outline Color"
 msgstr "描边颜色"
 
 msgid "Outline Width"
 msgstr "描边宽度"
-
-msgid "Outline Z Offset"
-msgstr "描边深度偏移"
-
-msgid "From Vertex Color"
-msgstr "从顶点色读取"
-
-msgid "Backlight Sharpness"
-msgstr "背光锐度"
-
-msgid "Backlight Range"
-msgstr "背光范围"
-
-msgid "Backlight Mask Channel"
-msgstr "背光遮罩通道"
 
 msgid "Backlight Color"
 msgstr "背光颜色"
@@ -72,61 +45,91 @@ msgid "Backlight Strength"
 msgstr "背光强度"
 
 msgid "Backlight Width"
-msgstr "背光宽度（需要深度图）"
+msgstr "背光宽度"
 
-msgid "Backlight on Shadowless Lights"
-msgstr "无阴影平行光也启用背光"
+msgid "Backlight Range"
+msgstr "背光范围"
 
-msgid "Light Min"
+msgid "Min Brightness"
 msgstr "最低亮度"
 
-msgid "Light Max"
+msgid "Max Brightness"
 msgstr "最高亮度"
 
-msgid "Shadow Light Min"
-msgstr "阴影最低亮度（相对平行光）"
+msgid "Min Brightness in Shadow"
+msgstr "阴影中的最低亮度"
 
-msgid "Received Shadow Strength"
-msgstr "接收阴影强度"
+msgid "Advanced"
+msgstr "高级"
 
-msgid "Thin Backlight without Depth Texture"
-msgstr "没有深度图时也用细背光"
+msgid "Backlight Sharpness"
+msgstr "背光锐度"
+
+msgid "Backlight Mask Channel"
+msgstr "背光遮罩通道"
+
+msgid "Backlight on Shadowless Lights"
+msgstr "无阴影的光也产生背光"
+
+msgid "Always Thin Backlight"
+msgstr "始终使用细背光"
 
 msgid "Backlight from Every Angle (Experimental)"
 msgstr "全角度背光（实验性）"
 
-msgid "Front Brightness with Backlight from Every Angle"
-msgstr "全角度背光时的正面亮度"
+msgid "Every Angle Front Brightness"
+msgstr "全角度背光的正面亮度"
 
-msgid "Light Angle Mode"
-msgstr "光照角度基准"
+msgid "Light Angle"
+msgstr "光照角度"
 
-msgid "Turn the World Light"
-msgstr "在世界光的基础上旋转"
+msgid "Follow World Light"
+msgstr "跟随世界光"
 
-msgid "World Direction"
-msgstr "相对于世界"
+msgid "Fixed in World"
+msgstr "固定在世界里"
 
-msgid "Player Direction"
-msgstr "相对于玩家"
+msgid "Follow Player"
+msgstr "跟随玩家"
 
-msgid "Light Yaw"
-msgstr "光照水平旋转（角度）"
+msgid "Light Direction"
+msgstr "光照方向"
 
-msgid "Light Pitch"
-msgstr "光照高度（角度）"
+msgid "Light Height"
+msgstr "光照高度"
+
+msgid "Received Shadows"
+msgstr "接收阴影强度"
+
+msgid "Shadow Bias"
+msgstr "投影偏移"
+
+msgid "Saturation"
+msgstr "饱和度"
+
+msgid "Color Temperature"
+msgstr "色温"
 
 msgid "Monochrome Light"
 msgstr "光照去色"
 
 msgid "Unlit"
-msgstr "无光照（自身颜色）"
+msgstr "无光照"
 
-msgid "Light Temperature"
-msgstr "光照色温"
+msgid "Emission Strength"
+msgstr "自发光强度"
 
-msgid "Final Saturation"
-msgstr "最终饱和度"
+msgid "Roughness"
+msgstr "粗糙度"
 
-msgid "Emission Scale"
-msgstr "自发光倍率"
+msgid "Roughness in Normal Map"
+msgstr "法线贴图包含粗糙度"
+
+msgid "Outline Z Offset"
+msgstr "描边深度偏移"
+
+msgid "Outline from Vertex Color"
+msgstr "描边使用顶点色"
+
+msgid "Dither"
+msgstr "抖动贴图"

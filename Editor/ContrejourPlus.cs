@@ -115,7 +115,7 @@ namespace Ghroth.Contrejour
             }
         }
 
-        // ---------------------------------------------------------------- batch switches
+        // ---------------------------------------------------------------- menus
         /// <summary>Materials in the selection: materials, folders, and everything used by selected objects in the scene</summary>
         public static List<Material> SelectedMaterials()
         {
@@ -132,53 +132,16 @@ namespace Ghroth.Contrejour
             return result.ToList();
         }
 
-        public static void Set(IEnumerable<Material> materials, string property, float value)
-        {
-            var targets = materials.Where(m => IsPlus(m) && m.HasProperty(property)).ToArray();
-            if (targets.Length == 0)
-            {
-                EditorUtility.DisplayDialog("Contrejour", ContrejourText.T("选中的内容里没有 Contrejour Plus 材质。", "No Contrejour Plus material is selected.", "選択したものに Contrejour Plus マテリアルはありません。"), "OK");
-                return;
-            }
-            Undo.RecordObjects(targets, "Contrejour");
-            foreach (var material in targets)
-            {
-                material.SetFloat(property, value);
-                Sync(material);
-                EditorUtility.SetDirty(material);
-            }
-            Debug.Log($"[Contrejour] {property} = {value}: {targets.Length}");
-        }
-
-        private const string A = ContrejourMenu.Assets, G = ContrejourMenu.Object;
-
         // "GameObject/" menus run once per selected object, one run already covers the whole selection
         public static bool Repeated(MenuCommand command) => command.context && Selection.gameObjects.Length > 1 && command.context != Selection.gameObjects[0];
-        private static void Set(MenuCommand command, string property, float value)
-        {
-            if (!Repeated(command)) Set(SelectedMaterials(), property, value);
-        }
 
-        [MenuItem(A + ContrejourMenu.StyleContrejour, false, 1200)] private static void A1(MenuCommand c) => Set(c, "_CJStyle", 0);
-        [MenuItem(A + ContrejourMenu.StyleLilToon, false, 1201)] private static void A2(MenuCommand c) => Set(c, "_CJStyle", 1);
-        [MenuItem(A + ContrejourMenu.ShadeOn, false, 1220)] private static void A3(MenuCommand c) => Set(c, "_CJShade", 1);
-        [MenuItem(A + ContrejourMenu.ShadeOff, false, 1221)] private static void A4(MenuCommand c) => Set(c, "_CJShade", 0);
-        [MenuItem(A + ContrejourMenu.BacklightOn, false, 1240)] private static void A5(MenuCommand c) => Set(c, "_CJLilBacklight", 1);
-        [MenuItem(A + ContrejourMenu.BacklightOff, false, 1241)] private static void A6(MenuCommand c) => Set(c, "_CJLilBacklight", 0);
-        [MenuItem(G + ContrejourMenu.StyleContrejour, false, 21)] private static void G1(MenuCommand c) => Set(c, "_CJStyle", 0);
-        [MenuItem(G + ContrejourMenu.StyleLilToon, false, 21)] private static void G2(MenuCommand c) => Set(c, "_CJStyle", 1);
-        [MenuItem(G + ContrejourMenu.ShadeOn, false, 21)] private static void G3(MenuCommand c) => Set(c, "_CJShade", 1);
-        [MenuItem(G + ContrejourMenu.ShadeOff, false, 21)] private static void G4(MenuCommand c) => Set(c, "_CJShade", 0);
-        [MenuItem(G + ContrejourMenu.BacklightOn, false, 21)] private static void G5(MenuCommand c) => Set(c, "_CJLilBacklight", 1);
-        [MenuItem(G + ContrejourMenu.BacklightOff, false, 21)] private static void G6(MenuCommand c) => Set(c, "_CJLilBacklight", 0);
-
-        [MenuItem(G + ContrejourMenu.RefreshAnimated, false, 21)]
+        [MenuItem(ContrejourMenu.Object + ContrejourMenu.RefreshAnimated, false, 23)]
         private static void RefreshAnimated(MenuCommand command)
         {
             if (Repeated(command)) return;
             int count = 0;
             foreach (var root in Selection.gameObjects) count += RefreshAnimated(root);
-            Debug.Log(ContrejourText.T($"[Contrejour] 已更新 {count} 个材质。之后新做的动画请再执行一次。", $"[Contrejour] Updated {count} material(s). Run this again after making new animations.", $"[Contrejour] {count} 個のマテリアルを更新しました。新しいアニメーションを作ったら、もう一度実行してください。"));
+            Debug.Log(ContrejourText.T($"[Contrejour] 已更新 {count} 个材质。", $"[Contrejour] Updated {count} material(s).", $"[Contrejour] {count} 個のマテリアルを更新しました。"));
         }
 
         /// <summary>Compiles features that animations of this avatar switch on. Needed for animations made after the conversion.</summary>
@@ -198,12 +161,18 @@ namespace Ghroth.Contrejour
             return count;
         }
 
-        [MenuItem(ContrejourMenu.Tools + ContrejourMenu.Resync, false, 40)]
-        private static void SyncProject()
+        /// <summary>Brings the compile switches and the VRChat fallback of all materials up to date</summary>
+        [MenuItem(ContrejourMenu.Tools + ContrejourMenu.Repair, false, 42)]
+        private static void Repair()
         {
             int count = 0;
             foreach (var guid in AssetDatabase.FindAssets("t:Material"))
-                if (Sync(AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid)))) count++;
+            {
+                var material = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
+                if (!Sync(material) && !ContrejourFallback.Sync(material)) continue;
+                EditorUtility.SetDirty(material);
+                count++;
+            }
             AssetDatabase.SaveAssets();
             Debug.Log(ContrejourText.T($"[Contrejour] 已更新 {count} 个材质。", $"[Contrejour] Updated {count} material(s).", $"[Contrejour] {count} 個のマテリアルを更新しました。"));
         }

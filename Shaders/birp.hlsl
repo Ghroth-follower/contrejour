@@ -60,6 +60,39 @@ half3x3 CJLightRotation(float3 light, float3 forced)
 static half3x3 cjLightRotation = half3x3(1,0,0, 0,1,0, 0,0,1);
 static half3 cjForcedLight = 0;
 
+// Screen space contour. Only computed where a light can show it, and only once per pixel.
+// One sample per pixel of its width is enough, so avatars in the distance need less than the 8 samples of NonToon.
+static half cjScreenRim = -1;
+half CJScreenRim(SCVertexData vertex)
+{
+    if (cjScreenRim >= 0) return cjScreenRim;
+    half rim = 0;
+    if (SCIsFrameDepthGenerated())
+    {
+        float random = frac(sin(dot(vertex.uvDepth.xy,float2(12.9898,78.233))) * 36203.4357);
+        float2 normalVS = normalize(mul((float3x3)SC_W2V(), vertex.N)).xy * abs(SC_V2P()._m00_m11/vertex.positionRaw.w) * 0.02 * _BacklightWidth;
+        float maxcount = clamp(ceil(length(normalVS * _ScreenParams.xy)), 1, 8);
+        [loop]
+        for (int count = 0; count < maxcount; count++)
+        {
+            float2 uv = vertex.uvDepth + normalVS * (count + random) / maxcount;
+            float depth = SCGetFrameDepth(uv);
+            rim += saturate((depth - vertex.positionRaw.w - 0.2) * 2) / maxcount;
+        }
+        rim = saturate(rim);
+    }
+    else
+    {
+        // Without a depth texture only the angle of the surface tells where the silhouette is.
+        // Same band as above (4 cm at width 1) on a limb with a radius of 10 cm. Edges inside the silhouette stay lit.
+        half facing = saturate(dot(vertex.N, vertex.V));
+        half contour = saturate(1 - (1 - sqrt(1 - facing * facing)) / max(0.4 * _BacklightWidth, 0.001));
+        rim = lerp(1, contour, _CJBacklightThin);
+    }
+    cjScreenRim = rim;
+    return rim;
+}
+
 void SCCalculateEnvironmentLight(inout SCLightData lightSum, inout half3 env, inout SCShadingData sd, inout SCCustomData cd, SCVertexData vertex, half4 SHAr, half4 SHAg, half4 SHAb, half4 SHBr, half4 SHBg, half4 SHBb, half4 SHC)
 {
     SHAr.xyz = mul(cjLightRotation, SHAr.xyz);
@@ -89,7 +122,8 @@ void SCCalculateEnvironmentLight(inout SCLightData lightSum, inout half3 env, in
     half NdotL = dot(sd.N,sd.L);
     half VdotL = dot(vertex.Head,sd.L);
     half fakerim = saturate((NdotL - VdotL - 0.5) * 2) * saturate(NdotL*3);
-    half3 edgeEnv = saturate(envB - envF) * fakerim * fakerim * cd.screenrim * _BacklightStrength * _BacklightColor.rgb;
+    if (fakerim > 0) fakerim *= fakerim * CJScreenRim(vertex);
+    half3 edgeEnv = saturate(envB - envF) * fakerim * _BacklightStrength * _BacklightColor.rgb;
     env += envF + edgeEnv;
     cd.backlight += dot(edgeEnv, 0.333333) * 1.2;
 
@@ -118,9 +152,11 @@ void SCCalculateLight(inout SCLightData lightSum, inout SCShadingData sd, inout 
         half NdotL = dot(sd.N,light.direction);
         half NdotH = dot(sd.N,vertex.Head);
         half mix = (_BacklightRange-NdotH+NdotL)*_BacklightSharpness+0.5;
-        half rim = saturate((mix - (factor*0.75+0.25))) * cd.screenrim * sd.mask[_BacklightMaskChannel];
         #ifdef OUTLINE
-        rim = 0;
+        half rim = 0;
+        #else
+        half rim = saturate((mix - (factor*0.75+0.25))) * sd.mask[_BacklightMaskChannel];
+        if (rim > 0) rim *= CJScreenRim(vertex);
         #endif
 
         // keep = NonToon's original result. Only the part restored on the edge is tinted and scaled,
@@ -136,7 +172,7 @@ void SCCalculateLight(inout SCLightData lightSum, inout SCShadingData sd, inout 
     lightSum.color += light.color;
 }
 
-#define VRCLV_MODULE_POINTLIGHT_NORMAL normalize(lerp(vertex.Head, sd.N_detail, cd.screenrim))
+#define VRCLV_MODULE_POINTLIGHT_NORMAL normalize(lerp(vertex.Head, sd.N_detail, CJScreenRim(vertex)))
 #define VRCLV_MODULE_POINTLIGHT_SHADING 1
 #include "Packages/jp.lilxyzw.shadercore/ShaderLibrary/birp_lighting.hlsl"
 
@@ -152,29 +188,6 @@ half4 frag(v2f i, bool isFront : SV_IsFrontFace) : SV_Target
 
     // Custom Data
     SCCustomData cd = (SCCustomData)0;
-
-    // Screen Space Rimlighting
-    cd.screenrim = 0;
-    if (SCIsFrameDepthGenerated())
-    {
-        float random = frac(sin(dot(vertex.uvDepth.xy,float2(12.9898,78.233))) * 36203.4357);
-        float2 normalVS = normalize(mul((float3x3)SC_W2V(), vertex.N)).xy * abs(SC_V2P()._m00_m11/vertex.positionRaw.w) * 0.02 * _BacklightWidth;
-        float maxcount = 8;
-        for (int count = 0; count < maxcount; count++)
-        {
-            float2 uv = vertex.uvDepth + normalVS * (count + random) / maxcount;
-            float depth = SCGetFrameDepth(uv);
-            cd.screenrim = saturate(cd.screenrim + saturate((depth - vertex.positionRaw.w - 0.2) * 2) / maxcount);
-        }
-    }
-    else
-    {
-        // Without a depth texture only the angle of the surface tells where the silhouette is.
-        // Same band as above (4 cm at width 1) on a limb with a radius of 10 cm. Edges inside the silhouette stay lit.
-        half facing = saturate(dot(vertex.N, vertex.V));
-        half contour = saturate(1 - (1 - sqrt(1 - facing * facing)) / max(0.4 * _BacklightWidth, 0.001));
-        cd.screenrim = lerp(1, contour, _CJBacklightThin);
-    }
 
     // Main Texture
     SCShadingData sd;
@@ -231,7 +244,8 @@ half4 frag(v2f i, bool isFront : SV_IsFrontFace) : SV_Target
     {
         half3 edge = 0;
         #ifndef OUTLINE
-        half alwaysRim = saturate((_BacklightRange - dot(sd.N, vertex.Head) * 2) * _BacklightSharpness + 0.25) * cd.screenrim * sd.mask[_BacklightMaskChannel];
+        half alwaysRim = saturate((_BacklightRange - dot(sd.N, vertex.Head) * 2) * _BacklightSharpness + 0.25) * sd.mask[_BacklightMaskChannel];
+        if (alwaysRim > 0) alwaysRim *= CJScreenRim(vertex);
         edge = (_LightColor0.rgb + env) * alwaysRim * alwaysRim * _BacklightStrength * _BacklightColor.rgb * always;
         #endif
         half dim = lerp(1, _CJBacklightFront, always);

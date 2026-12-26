@@ -80,7 +80,7 @@ namespace Ghroth.Contrejour
             var report = new Report();
             var map = Convert(materials.Distinct().ToList(), null, options, report);
             if (map.Count > 0)
-                report.Add(Level.Notice, T("只转换了材质文件", "Only materials were converted", "マテリアルのみ変換しました"), null, T($"场景里的物体没有改动。如果有动画会打开这些材质的功能，换上新材质后请右键 Avatar > Contrejour > {ContrejourMenu.RefreshAnimated}。", $"Objects in the scene were not changed. If animations turn features of these materials on, assign the new materials, then right-click the avatar > Contrejour > {ContrejourMenu.RefreshAnimated}.", $"シーン内のオブジェクトは変更していません。アニメーションでこれらのマテリアルの機能をオンにする場合は、新しいマテリアルを割り当ててから、アバターを右クリック > Contrejour > {ContrejourMenu.RefreshAnimated} を実行してください。"));
+                report.Add(Level.Notice, T("只转换了材质文件", "Only materials were converted", "マテリアルのみ変換しました"), null, T($"场景里的物体没有改动。有动画控制这些材质时，换上新材质后请右键 Avatar > Contrejour > {ContrejourMenu.RefreshAnimated}。", $"Objects in the scene were not changed. If animations turn features of these materials on, assign the new materials, then right-click the avatar > Contrejour > {ContrejourMenu.RefreshAnimated}.", $"シーン内のオブジェクトは変更していません。アニメーションでこれらのマテリアルの機能をオンにする場合は、新しいマテリアルを割り当ててから、アバターを右クリック > Contrejour > {ContrejourMenu.RefreshAnimated} を実行してください。"));
             return report;
         }
 
@@ -332,10 +332,10 @@ namespace Ghroth.Contrejour
             if (!On("_CJStyle"))
             {
                 if (material.HasProperty("_CJShade") && (On("_UseShadow") || kept.Contains("_UseShadow")) && !On("_CJShade"))
-                    entry.Add(Level.Notice, T($"三层阴影：数值已转换，默认关闭。右键材质 > Contrejour > {ContrejourMenu.ShadeOn}。", $"Shade: the values are converted, but it is off by default. Right-click the material > Contrejour > {ContrejourMenu.ShadeOn}.", $"影：値は変換済みですが、既定でオフです。マテリアルを右クリック > Contrejour > {ContrejourMenu.ShadeOn}")
+                    entry.Add(Level.Notice, T("三层阴影：数值已转换，默认关闭。需要时在材质面板顶部打开“使用 lilToon 三层阴影”。", "Shade: converted, but off by default. Turn on \"Use lilToon Shade\" at the top of the material inspector if you want it.", "影：変換済みですが、既定でオフです。必要な場合はマテリアル最上部の「Use lilToon Shade」をオンにしてください。")
                         + (kept.Contains("_UseShadow") ? T(" 有动画在控制它，打开后动画才有效果。", " An animation controls it, which only works after you turn it on.", " アニメーションで制御されていますが、オンにするまで反映されません。") : ""));
                 if (material.HasProperty("_CJLilBacklight") && (On("_UseBacklight") || kept.Contains("_UseBacklight")) && !On("_CJLilBacklight"))
-                    entry.Add(Level.Notice, T($"lilToon 背光：数值已转换，默认关闭（改用 Contrejour 背光）。右键材质 > Contrejour > {ContrejourMenu.BacklightOn}。", $"lilToon backlight: the values are converted, but it is off by default in favor of Contrejour's backlight. Right-click the material > Contrejour > {ContrejourMenu.BacklightOn}.", $"lilToon の逆光：値は変換済みですが、Contrejour の逆光を使うため既定でオフです。マテリアルを右クリック > Contrejour > {ContrejourMenu.BacklightOn}"));
+                    entry.Add(Level.Notice, T("lilToon 背光：数值已转换，默认改用 Contrejour 背光。需要时在材质面板顶部打开“使用 lilToon 背光”。", "lilToon backlight: converted, but Contrejour's backlight is used by default. Turn on \"Use lilToon Backlight\" at the top of the material inspector if you want it.", "lilToon の逆光：変換済みですが、既定では Contrejour の逆光を使います。必要な場合はマテリアル最上部の「Use lilToon Backlight」をオンにしてください。"));
             }
             if (kept.Count > 0) entry.notes.Add(T("动画会改动的功能已保持可用：", "Kept available for animations: ", "アニメーションで変わるため有効なままにした機能：") + string.Join(", ", kept.OrderBy(k => k)));
             using var so = new SerializedObject(source);

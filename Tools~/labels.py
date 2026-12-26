@@ -97,25 +97,52 @@ Rim|Rim Light|边缘光
 Glitter|lilToon Glitter|lilToon 闪粉
 Emmision|lilToon Emission|lilToon 自发光
 Emmision2nd|lilToon Emission 2nd|lilToon 第二自发光
-Parallax|Parallax|视差
+Parallax|Parallax High Load|视差（高负载）
 Distance Fade|Distance Fade|距离淡化
 AudioLink|AudioLink|AudioLink
 Dissolve|Dissolve|溶解
 ID Mask|ID Mask|ID 遮罩（按顶点 ID 隐藏）
 UDIM Discard|UV Tile Discard|UV 分块隐藏 (UDIM)
 Outline|Outline|轮廓
-Tessellation|Tessellation|曲面细分
+Tessellation|Tessellation High Load|曲面细分（高负载）
 For Multi|Near Clipping|近距离裁剪
 Save (Unused)|Unused|未使用
 VRChat|VRChat Fallback|VRChat 备用着色器
 Advanced|Rendering and Stencil|渲染与模板测试
 Outline Advanced|Outline Rendering|轮廓的渲染设置
-Fur|Fur|毛发
+Fur|Fur High Load|毛发（高负载）
 Fur Advanced|Fur Rendering|毛发的渲染设置
-Refraction|Refraction|折射
+Refraction|Refraction High Load|折射（高负载）
 Gem|Gem|宝石
 Pre|PrePass|预通道 (PrePass)'''.split('\n'):
     _k, _en, _zh = _l.split('|'); GROUPS[_k] = (_en, _zh)
+
+# Foldouts at the end of the inspector for groups that most materials do not need
+SECTIONS = {
+    'More Effects': ('Main3rd', 'NormalMap 2nd', 'MatCap 2nd', 'Emmision2nd', 'Rim Shade', 'Anisotropy', 'Parallax', 'Distance Fade', 'Dissolve', 'AudioLink'),
+    'Rendering Settings': ('ID Mask', 'UDIM Discard', 'For Multi', 'VRChat', 'Advanced', 'Outline Advanced', 'Fur Advanced', 'Pre'),
+}
+SECTION_ZH = {'More Effects': '更多效果', 'Rendering Settings': '渲染设置'}
+
+# What a group shows directly. Everything else is in its "Advanced" foldout, groups that are not listed show everything.
+KEY = {g: set(p.split()) for g, p in {
+    'Base': '_Cutoff _LightMinLimit _LightMaxLimit _MonochromeLighting _AsUnlit',
+    'Main': '_Color _MainTex _MainTexHSVG',
+    'Backlight': '_UseBacklight _BacklightColor _BacklightColorTex _BacklightMainStrength _BacklightBorder _BacklightBlur _BacklightDirectivity',
+    'Shadow': '''_UseShadow _ShadowStrength _ShadowStrengthMask _ShadowColor _ShadowBorder _ShadowBlur _Shadow2ndColor _Shadow2ndBorder _Shadow2ndBlur
+        _Shadow3rdColor _Shadow3rdBorder _Shadow3rdBlur _ShadowBorderColor _ShadowBorderRange''',
+    'Reflection': '_UseReflection _Smoothness _SmoothnessTex _Metallic _MetallicGlossMap _Reflectance _ReflectionColor _ApplySpecular _SpecularToon _ApplyReflection',
+    'Rim': '_UseRim _RimColor _RimColorTex _RimBorder _RimBlur _RimFresnelPower _RimEnableLighting _RimShadowMask _RimBlendMode',
+    'Glitter': '_UseGlitter _GlitterColor _GlitterColorTex _GlitterMainStrength _GlitterParams1 _GlitterParams2 _GlitterEnableLighting',
+    'Outline': '_OutlineColor _OutlineTex _OutlineTexHSVG _OutlineWidth _OutlineWidthMask _OutlineFixWidth _OutlineEnableLighting',
+    'Fur': '_FurNoiseMask _FurMask _FurLengthMask _FurVector _FurGravity _FurAO _FurLayerNum _FurRootOffset _FurCutoutLength',
+}.items()}
+for _g, _n in ('Main2nd', '2nd'), ('Main3rd', '3rd'):
+    KEY[_g] = {f'_UseMain{_n}Tex', f'_Color{_n}'} | {f'_Main{_n}{x}' for x in ('Tex', 'TexAngle', 'Tex_UVMode', 'TexIsDecal', 'BlendMask', 'TexBlendMode', 'EnableLighting')}
+for _g, _n in ('MatCap', 'MatCap'), ('MatCap 2nd', 'MatCap2nd'):
+    KEY[_g] = {f'_Use{_n}'} | {f'_{_n}{x}' for x in ('Color', 'Tex', 'Blend', 'BlendMask', 'EnableLighting', 'ShadowMask', 'BlendMode')}
+for _g, _n in ('Emmision', 'Emission'), ('Emmision2nd', 'Emission2nd'):
+    KEY[_g] = {f'_Use{_n}'} | {f'_{_n}{x}' for x in ('Color', 'Map', 'Map_ScrollRotate', 'MainStrength', 'Blend', 'BlendMask', 'Blink')}
 
 # ---------------------------------------------------------------- enums: display name in lilToon -> [title, options]
 _cull, _blend, _alpha = ['Cull Mode', 'Off', 'Front', 'Back'], ['Normal', 'Add', 'Screen', 'Multiply'], ['None', 'Replace', 'Multiply', 'Add', 'Subtract']
@@ -259,8 +286,10 @@ def _named(t):
         k, en, zh = l.split('|'); NAMED[k] = en; ZH.add(en, zh)
 _named('''_BackfaceColor|Backface Color|背面颜色
 _AsUnlit|As Unlit|Unlit 化（不受光照）
-_LightMinLimit|Lower Brightness Limit|亮度下限
-_LightMaxLimit|Upper Brightness Limit|亮度上限
+_LightMinLimit|Min Brightness|最低亮度
+_LightMaxLimit|Max Brightness|最高亮度
+_MonochromeLighting|Monochrome Light|光照去色
+_AsUnlit|Unlit|无光照
 _VertexLightStrength|Vertex Light Strength|顶点光照强度
 _AlphaBoostFA|Alpha Boost for Point and Spot Lights|点光源/聚光灯下的透明度提升
 _AAStrength|Anti-aliased Shading|抗锯齿阴影
@@ -371,7 +400,7 @@ _EmissionGradSpeed|Gradation Speed|渐变速度
 _Emission2ndGradSpeed|Gradation Speed|渐变速度
 _ParallaxMap|Parallax Map|视差贴图
 _Parallax|Parallax Scale|视差强度
-_UsePOM|Parallax Occlusion (Heavy)|视差遮蔽 POM（高负载）
+_UsePOM|Parallax Occlusion Mapping|视差遮蔽 (POM)
 _DistanceFadeRimColor|Rim Color|边缘 颜色
 _DistanceFadeRimFresnelPower|Rim Fresnel Power|边缘 菲涅尔强度
 _AudioLink2Main2nd|Apply to Main Color 2nd|作用于第二主色

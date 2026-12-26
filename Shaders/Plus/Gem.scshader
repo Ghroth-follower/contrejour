@@ -4,69 +4,69 @@ Shader "Contrejour Plus/Gem"
     Properties
     {
         // Contrejour
-        [SCModule()][SCFoldout(Contrejour Style)]
+        [SCModule()][SCFoldout(Contrejour)]
         [SCEnum(Contrejour, 0, lilToon, 1)][CJFeature]_CJStyle ("Lighting Style", Int) = 0
-        [SCToggle][CJFeature]_CJShade ("Use lilToon Shade in Contrejour Style", Int) = 0
-        [SCToggle][CJFeature]_CJLilBacklight ("Use lilToon Backlight in Contrejour Style", Int) = 0
+        [SCToggle][CJFeature]_CJShade ("Use lilToon Shade", Int) = 0
+        [SCToggle][CJFeature]_CJLilBacklight ("Use lilToon Backlight", Int) = 0
         [SCBox]
         _CJBacklightColor ("Backlight Color", Color) = (1,1,1,1)
         _CJBacklightStrength ("Backlight Strength", Range(0, 5)) = 1
-        _CJBacklightSharpness ("Backlight Sharpness", Float) = 1.5
-        _CJBacklightRange ("Backlight Range", Float) = 0.75
         _CJBacklightWidth ("Backlight Width", Range(0, 4)) = 1
-        [SCToggle]_CJBacklightShadowless ("Backlight on Shadowless Lights", Int) = 1
-        [SCToggle]_CJBacklightThin ("Thin Backlight without Depth Texture", Int) = 0
-        [SCToggle]_CJBacklightAlways ("Backlight from Every Angle (Experimental)", Int) = 0
-        _CJBacklightFront ("Front Brightness with Backlight from Every Angle", Range(0, 1)) = 0.5
+        _CJBacklightRange ("Backlight Range", Float) = 0.75
+        [SCBoxEnd]_CJShadowLightMin ("Min Brightness in Shadow", Range(0, 1)) = 0.1
+        [SCFoldout(Advanced)][SCBox]
+        _CJBacklightSharpness ("Backlight Sharpness", Float) = 1.5
         [SCMaskChannel]_CJBacklightMaskChannel ("Backlight Mask Channel", Integer) = 3
+        [SCToggle]_CJBacklightShadowless ("Backlight on Shadowless Lights", Int) = 1
+        [SCToggle]_CJBacklightThin ("Always Thin Backlight", Int) = 0
+        [SCToggle]_CJBacklightAlways ("Backlight from Every Angle (Experimental)", Int) = 0
+        _CJBacklightFront ("Every Angle Front Brightness", Range(0, 1)) = 0.5
+        _CJBacklightRelief ("Fade Shade at Backlit Edges", Range(0, 1)) = 1
+        _CJBacklitSoften ("Fade Shade against the Light", Range(0, 1)) = 0.5
         [SCBoxEnd][SCBox]
-        _CJBacklightRelief ("Backlight Edge Relief", Range(0, 1)) = 1
-        _CJBacklitSoften ("Backlit Front Relief", Range(0, 1)) = 0.5
-        [SCBoxEnd][SCBox]
-        _CJShadowLightMin ("Shadow Light Min", Range(0, 1)) = 0.1
-        _CJShadowReceive ("Received Shadow Strength", Range(0, 1)) = 1
-        [SCBoxEnd][NoScaleOffset][SCMask]_SharedMask ("Shared Mask", 2D) = "white" {}
-        [NoScaleOffset][SCGradients]_SharedGradients ("Shared Gradients", 2DArray) = "white" {}
-        [SCBox]
-        [SCEnum(Turn the World Light, 0, World Direction, 1, Player Direction, 2)]_CJLightSpace ("Light Angle Mode", Int) = 0
-        _CJLightYaw ("Light Yaw", Range(-180, 180)) = 0
-        _CJLightPitch ("Light Pitch", Range(-180, 180)) = 0
+        [SCEnum(Follow World Light, 0, Fixed in World, 1, Follow Player, 2)]_CJLightSpace ("Light Angle", Int) = 0
+        _CJLightYaw ("Light Direction", Range(-180, 180)) = 0
+        _CJLightPitch ("Light Height", Range(-180, 180)) = 0
         [HideInInspector]_CJPlayerForward ("", Vector) = (0,0,1,0)
         [HideInInspector]_CJPlayerUp ("", Vector) = (0,1,0,0)
+        _CJShadowReceive ("Received Shadows", Range(0, 1)) = 1
+        [SCBoxEnd][SCBox]
         _CJSaturation ("Saturation", Range(0, 2)) = 1
-        _CJTemperature ("Light Temperature", Range(-1, 1)) = 0
-        _CJEmissionScale ("Emission Scale", Range(0, 2)) = 1
-        [SCBoxEnd][SCFoldoutEnd]
+        _CJTemperature ("Color Temperature", Range(-1, 1)) = 0
+        _CJEmissionScale ("Emission Strength", Range(0, 2)) = 1
+        [SCBoxEnd][NoScaleOffset][SCMask]_SharedMask ("Shared Mask", 2D) = "white" {}
+        [NoScaleOffset][SCGradients]_SharedGradients ("Shared Gradients", 2DArray) = "white" {}
+        [SCFoldoutEnd][SCFoldoutEnd]
 
         // Base
-        [SCFoldout(Base and Lighting)][SCToggle]_Invisible ("Invisible", Int) = 0
-        _AsUnlit ("As Unlit", Range(0, 1)) = 0
+        [SCFoldout(Base and Lighting)]_AsUnlit ("Unlit", Range(0, 1)) = 0
         [HideInInspector]_Cutoff ("", Range(-0.001,1.001)) = 0.5
+        _LightMinLimit ("Min Brightness", Range(0,1)) = 0.05
+        _LightMaxLimit ("Max Brightness", Range(0,10)) = 1
+        [HideInInspector]_BeforeExposureLimit ("", Float) = 10000
+        _MonochromeLighting ("Monochrome Light", Range(0,1)) = 0
+        [HideInInspector]_AlphaBoostFA ("", Range(1,100)) = 10
+        [HideInInspector]_lilDirectionalLightStrength ("", Range(0,1)) = 1
+        [HideInInspector]_UseDither ("", Int) = 0
+        [HideInInspector][NoScaleOffset]_DitherTex ("", 2D) = "white" {}
+        [HideInInspector]_DitherMaxValue ("", Float) = 255
+        [SCFoldout(Advanced)][SCToggle]_Invisible ("Invisible", Int) = 0
         _SubpassCutoff ("Subpass Cutoff", Range(0,1)) = 0.5
         [SCToggle]_FlipNormal ("Flip Backface Normal", Int) = 0
         [SCToggle]_ShiftBackfaceUV ("Shift Backface UV", Int) = 0
         _BackfaceForceShadow ("Backface Force Shadow", Range(0,1)) = 0
         [SCHDR]_BackfaceColor ("Backface Color", Color) = (0,0,0,0)
         _VertexLightStrength ("Vertex Light Strength", Range(0,1)) = 0
-        _LightMinLimit ("Lower Brightness Limit", Range(0,1)) = 0.05
-        _LightMaxLimit ("Upper Brightness Limit", Range(0,10)) = 1
-        [HideInInspector]_BeforeExposureLimit ("", Float) = 10000
-        _MonochromeLighting ("Monochrome Lighting", Range(0,1)) = 0
-        [HideInInspector]_AlphaBoostFA ("", Range(1,100)) = 10
-        [HideInInspector]_lilDirectionalLightStrength ("", Range(0,1)) = 1
         [CJVector3Toggle(Direction, Object Following)]_LightDirectionOverride ("Light Direction Override", Vector) = (0.001,0.002,0.001,0)
         _AAStrength ("Anti-aliased Shading", Range(0, 1)) = 1
-        [HideInInspector]_UseDither ("", Int) = 0
-        [HideInInspector][NoScaleOffset]_DitherTex ("", 2D) = "white" {}
-        [HideInInspector]_DitherMaxValue ("", Float) = 255
         _EnvRimBorder ("Light Volumes Rim Border", Range(0, 3)) = 3.0
         _EnvRimBlur ("Light Volumes Rim Blur", Range(0, 1)) = 0.35
 
         // Main
-        [SCFoldoutEnd][SCFoldout(Main Color)][MainColor][SCHDR]_Color ("Color", Color) = (1,1,1,1)
+        [SCFoldoutEnd][SCFoldoutEnd][SCFoldout(Main Color)][MainColor][SCHDR]_Color ("Color", Color) = (1,1,1,1)
         [MainTexture]_MainTex ("Texture", 2D) = "white" {}
-        [CJUVAnimation]_MainTex_ScrollRotate ("UV Animation", Vector) = (0,0,0,0)
         [CJHSVG][CJFeature]_MainTexHSVG ("Tone Correction", Vector) = (0,1,1,1)
+        [SCFoldout(Advanced)][CJUVAnimation]_MainTex_ScrollRotate ("UV Animation", Vector) = (0,0,0,0)
         [CJFeature]_MainGradationStrength ("Gradation Map Strength", Range(0, 1)) = 0
         [NoScaleOffset]_MainGradationTex ("Gradation Map", 2D) = "white" {}
         [NoScaleOffset]_MainColorAdjustMask ("Tone Correction Mask", 2D) = "white" {}
@@ -98,70 +98,15 @@ Shader "Contrejour Plus/Gem"
         [HideInInspector]_Main2ndDissolveParams ("", Vector) = (0,0,0.5,0.1)
         [HideInInspector]_Main2ndDissolvePos ("", Vector) = (0,0,0,0)
         [HideInInspector]_Main2ndDistanceFade ("", Vector) = (0.1,0.01,0,0)
-        [HideInInspector]_UseMain3rdTex ("", Int) = 0
-        [HideInInspector]_Color3rd ("", Color) = (1,1,1,1)
-        [HideInInspector]_Main3rdTex ("", 2D) = "white" {}
-        [HideInInspector]_Main3rdTexAngle ("", Float) = 0
-        [HideInInspector]_Main3rdTex_ScrollRotate ("", Vector) = (0,0,0,0)
-        [HideInInspector]_Main3rdTex_UVMode ("", Int) = 0
-        [HideInInspector]_Main3rdTex_Cull ("", Int) = 0
-        [HideInInspector]_Main3rdTexDecalAnimation ("", Vector) = (1,1,1,30)
-        [HideInInspector]_Main3rdTexDecalSubParam ("", Vector) = (1,1,0,1)
-        [HideInInspector]_Main3rdTexIsDecal ("", Int) = 0
-        [HideInInspector]_Main3rdTexIsLeftOnly ("", Int) = 0
-        [HideInInspector]_Main3rdTexIsRightOnly ("", Int) = 0
-        [HideInInspector]_Main3rdTexShouldCopy ("", Int) = 0
-        [HideInInspector]_Main3rdTexShouldFlipMirror ("", Int) = 0
-        [HideInInspector]_Main3rdTexShouldFlipCopy ("", Int) = 0
-        [HideInInspector]_Main3rdTexIsMSDF ("", Int) = 0
-        [HideInInspector][NoScaleOffset]_Main3rdBlendMask ("", 2D) = "white" {}
-        [HideInInspector]_Main3rdTexBlendMode ("", Int) = 0
-        [HideInInspector]_Main3rdTexAlphaMode ("", Int) = 0
-        [HideInInspector]_Main3rdEnableLighting ("", Range(0, 1)) = 1
-        [HideInInspector]_Main3rdDissolveMask ("", 2D) = "white" {}
-        [HideInInspector]_Main3rdDissolveNoiseMask ("", 2D) = "gray" {}
-        [HideInInspector]_Main3rdDissolveNoiseMask_ScrollRotate ("", Vector) = (0,0,0,0)
-        [HideInInspector]_Main3rdDissolveNoiseStrength ("", float) = 0.1
-        [HideInInspector]_Main3rdDissolveColor ("", Color) = (1,1,1,1)
-        [HideInInspector]_Main3rdDissolveParams ("", Vector) = (0,0,0.5,0.1)
-        [HideInInspector]_Main3rdDissolvePos ("", Vector) = (0,0,0,0)
-        [HideInInspector]_Main3rdDistanceFade ("", Vector) = (0.1,0.01,0,0)
         [HideInInspector]_AlphaMaskMode ("", Int) = 0
         [HideInInspector]_AlphaMask ("", 2D) = "white" {}
         [HideInInspector]_AlphaMaskScale ("", Float) = 1
         [HideInInspector]_AlphaMaskValue ("", Float) = 0
 
         // NormalMap
-        [SCFoldoutEnd][SCFoldout(Normal Map)][SCInHeader][SCToggle][CJFeature]_UseBumpMap ("", Int) = 0
+        [SCFoldoutEnd][SCFoldoutEnd][SCFoldout(Normal Map)][SCInHeader][SCToggle][CJFeature]_UseBumpMap ("", Int) = 0
         [Normal]_BumpMap ("Normal Map", 2D) = "bump" {}
         _BumpScale ("Normal Scale", Range(-10,10)) = 1
-
-        // NormalMap 2nd
-        [SCFoldoutEnd][SCFoldout(Normal Map 2nd)][SCInHeader][SCToggle][CJFeature]_UseBump2ndMap ("", Int) = 0
-        [Normal]_Bump2ndMap ("Normal Map", 2D) = "bump" {}
-        [SCEnum(UV0, 0, UV1, 1, UV2, 2, UV3, 3)]_Bump2ndMap_UVMode ("UV Mode", Int) = 0
-        _Bump2ndScale ("Normal Scale", Range(-10,10)) = 1
-        [NoScaleOffset]_Bump2ndScaleMask ("Normal Scale Mask", 2D) = "white" {}
-
-        // Anisotropy
-        [SCFoldoutEnd][SCFoldout(Anisotropy)][SCInHeader][SCToggle][CJFeature]_UseAnisotropy ("", Int) = 0
-        [Normal]_AnisotropyTangentMap ("Tangent Map", 2D) = "bump" {}
-        _AnisotropyScale ("Anisotropy Scale", Range(-1,1)) = 1
-        [NoScaleOffset]_AnisotropyScaleMask ("Anisotropy Scale Mask", 2D) = "white" {}
-        _AnisotropyTangentWidth ("1st Tangent Width", Range(0,10)) = 1
-        _AnisotropyBitangentWidth ("1st Bitangent Width", Range(0,10)) = 1
-        _AnisotropyShift ("1st Specular Offset", Range(-10,10)) = 0
-        _AnisotropyShiftNoiseScale ("1st Noise Strength", Range(-1,1)) = 0
-        _AnisotropySpecularStrength ("1st Strength", Range(0,10)) = 1
-        _Anisotropy2ndTangentWidth ("2nd Tangent Width", Range(0,10)) = 1
-        _Anisotropy2ndBitangentWidth ("2nd Bitangent Width", Range(0,10)) = 1
-        _Anisotropy2ndShift ("2nd Specular Offset", Range(-10,10)) = 0
-        _Anisotropy2ndShiftNoiseScale ("2nd Noise Strength", Range(-1,1)) = 0
-        _Anisotropy2ndSpecularStrength ("2nd Strength", Range(0,10)) = 0
-        _AnisotropyShiftNoiseMask ("Noise Texture", 2D) = "white" {}
-        [SCToggle]_Anisotropy2Reflection ("Apply to Reflection", Int) = 0
-        [SCToggle]_Anisotropy2MatCap ("Apply to MatCap", Int) = 0
-        [SCToggle]_Anisotropy2MatCap2nd ("Apply to MatCap 2nd", Int) = 0
         [HideInInspector]_UseBacklight ("", Int) = 0
         [HideInInspector]_BacklightColor ("", Color) = (0.85,0.8,0.7,1.0)
         [HideInInspector][NoScaleOffset]_BacklightColorTex ("", 2D) = "white" {}
@@ -210,13 +155,6 @@ Shader "Contrejour Plus/Gem"
         [HideInInspector]_ShadowMaskType ("", Int) = 0
         [HideInInspector]_ShadowFlatBorder ("", Range(-2, 2)) = 1
         [HideInInspector]_ShadowFlatBlur ("", Range(0.001, 2)) = 1
-        [HideInInspector]_UseRimShade ("", Int) = 0
-        [HideInInspector]_RimShadeColor ("", Color) = (0.5,0.5,0.5,1.0)
-        [HideInInspector][NoScaleOffset]_RimShadeMask ("", 2D) = "white" {}
-        [HideInInspector]_RimShadeNormalStrength ("", Range(0, 1)) = 1.0
-        [HideInInspector]_RimShadeBorder ("", Range(0, 1)) = 0.5
-        [HideInInspector]_RimShadeBlur ("", Range(0, 1)) = 1.0
-        [HideInInspector]_RimShadeFresnelPower ("", Range(0.01, 50)) = 1.0
 
         // Reflection
         [HideInInspector]_UseReflection ("", Int) = 0
@@ -237,67 +175,46 @@ Shader "Contrejour Plus/Gem"
         [HideInInspector]_ReflectionColor ("", Color) = (1,1,1,1)
         [HideInInspector][NoScaleOffset]_ReflectionColorTex ("", 2D) = "white" {}
         [HideInInspector]_ReflectionApplyTransparency ("", Int) = 1
-        [NoScaleOffset]_ReflectionCubeTex ("Cubemap Fallback", Cube) = "black" {}
+        [HideInInspector]_ReflectionBlendMode ("", Int) = 1
+        [SCFoldout(Advanced)][NoScaleOffset]_ReflectionCubeTex ("Cubemap Fallback", Cube) = "black" {}
         [SCHDR]_ReflectionCubeColor ("Cubemap Color", Color) = (0,0,0,1)
         [SCToggle]_ReflectionCubeOverride ("Override Environment Cubemap", Int) = 0
         _ReflectionCubeEnableLighting ("Enable Lighting for Fallback", Range(0, 1)) = 1
-        [HideInInspector]_ReflectionBlendMode ("", Int) = 1
 
         // MatCap
-        [SCFoldoutEnd][SCFoldout(lilToon MatCap)][SCInHeader][SCToggle][CJFeature]_UseMatCap ("", Int) = 0
+        [SCFoldoutEnd][SCFoldoutEnd][SCFoldout(lilToon MatCap)][SCInHeader][SCToggle][CJFeature]_UseMatCap ("", Int) = 0
         [SCHDR]_MatCapColor ("Color", Color) = (1,1,1,1)
         _MatCapTex ("Texture", 2D) = "white" {}
-        _MatCapMainStrength ("Main Color Power", Range(0, 1)) = 0
-        [CJSliders(X, Y)]_MatCapBlendUV1 ("Blend UV1", Vector) = (0,0,0,0)
-        [SCToggle]_MatCapZRotCancel ("Z-axis rotation cancellation", Int) = 1
-        [SCToggle]_MatCapPerspective ("Fix Perspective", Int) = 1
-        _MatCapVRParallaxStrength ("VR Parallax Strength", Range(0, 1)) = 1
         _MatCapBlend ("Blend", Range(0, 1)) = 1
         [NoScaleOffset]_MatCapBlendMask ("Mask", 2D) = "white" {}
         _MatCapEnableLighting ("Enable Lighting", Range(0, 1)) = 1
         _MatCapShadowMask ("Shadow Mask", Range(0, 1)) = 0
+        [SCEnum(Normal, 0, Add, 1, Screen, 2, Multiply, 3)]_MatCapBlendMode ("Blending Mode", Int) = 1
+        [SCFoldout(Advanced)]_MatCapMainStrength ("Main Color Power", Range(0, 1)) = 0
+        [CJSliders(X, Y)]_MatCapBlendUV1 ("Blend UV1", Vector) = (0,0,0,0)
+        [SCToggle]_MatCapZRotCancel ("Z-axis rotation cancellation", Int) = 1
+        [SCToggle]_MatCapPerspective ("Fix Perspective", Int) = 1
+        _MatCapVRParallaxStrength ("VR Parallax Strength", Range(0, 1)) = 1
         [SCToggle]_MatCapBackfaceMask ("Backface Mask", Int) = 0
         _MatCapLod ("Texture Blur", Range(0, 10)) = 0
-        [SCEnum(Normal, 0, Add, 1, Screen, 2, Multiply, 3)]_MatCapBlendMode ("Blending Mode", Int) = 1
         [SCToggle]_MatCapApplyTransparency ("Apply Transparency", Int) = 1
         _MatCapNormalStrength ("Normal Map Strength", Range(0, 1)) = 1.0
         [SCToggle][CJFeature]_MatCapCustomNormal ("Use Custom Normal Map", Int) = 0
         [Normal]_MatCapBumpMap ("Custom Normal Map", 2D) = "bump" {}
         _MatCapBumpScale ("Normal Scale", Range(-10,10)) = 1
 
-        // MatCap 2nd
-        [SCFoldoutEnd][SCFoldout(lilToon MatCap 2nd)][SCInHeader][SCToggle][CJFeature]_UseMatCap2nd ("", Int) = 0
-        [SCHDR]_MatCap2ndColor ("Color", Color) = (1,1,1,1)
-        _MatCap2ndTex ("Texture", 2D) = "white" {}
-        _MatCap2ndMainStrength ("Main Color Power", Range(0, 1)) = 0
-        [CJSliders(X, Y)]_MatCap2ndBlendUV1 ("Blend UV1", Vector) = (0,0,0,0)
-        [SCToggle]_MatCap2ndZRotCancel ("Z-axis rotation cancellation", Int) = 1
-        [SCToggle]_MatCap2ndPerspective ("Fix Perspective", Int) = 1
-        _MatCap2ndVRParallaxStrength ("VR Parallax Strength", Range(0, 1)) = 1
-        _MatCap2ndBlend ("Blend", Range(0, 1)) = 1
-        [NoScaleOffset]_MatCap2ndBlendMask ("Mask", 2D) = "white" {}
-        _MatCap2ndEnableLighting ("Enable Lighting", Range(0, 1)) = 1
-        _MatCap2ndShadowMask ("Shadow Mask", Range(0, 1)) = 0
-        [SCToggle]_MatCap2ndBackfaceMask ("Backface Mask", Int) = 0
-        _MatCap2ndLod ("Texture Blur", Range(0, 10)) = 0
-        [SCEnum(Normal, 0, Add, 1, Screen, 2, Multiply, 3)]_MatCap2ndBlendMode ("Blending Mode", Int) = 1
-        [SCToggle]_MatCap2ndApplyTransparency ("Apply Transparency", Int) = 1
-        _MatCap2ndNormalStrength ("Normal Map Strength", Range(0, 1)) = 1.0
-        [SCToggle][CJFeature]_MatCap2ndCustomNormal ("Use Custom Normal Map", Int) = 0
-        [Normal]_MatCap2ndBumpMap ("Custom Normal Map", 2D) = "bump" {}
-        _MatCap2ndBumpScale ("Normal Scale", Range(-10,10)) = 1
-
         // Rim
-        [SCFoldoutEnd][SCFoldout(Rim Light)][SCInHeader][SCToggle][CJFeature]_UseRim ("", Int) = 0
+        [SCFoldoutEnd][SCFoldoutEnd][SCFoldout(Rim Light)][SCInHeader][SCToggle][CJFeature]_UseRim ("", Int) = 0
         [SCHDR]_RimColor ("Color", Color) = (0.66,0.5,0.48,1)
         [NoScaleOffset]_RimColorTex ("Texture", 2D) = "white" {}
-        _RimMainStrength ("Main Color Power", Range(0, 1)) = 0
-        _RimNormalStrength ("Normal Map Strength", Range(0, 1)) = 1.0
         [CJInverse]_RimBorder ("Border", Range(0, 1)) = 0.5
         _RimBlur ("Blur", Range(0, 1)) = 0.65
         _RimFresnelPower ("Fresnel Power", Range(0.01, 50)) = 3.5
         _RimEnableLighting ("Enable Lighting", Range(0, 1)) = 1
         _RimShadowMask ("Shadow Mask", Range(0, 1)) = 0.5
+        [SCEnum(Normal, 0, Add, 1, Screen, 2, Multiply, 3)]_RimBlendMode ("Blending Mode", Int) = 1
+        [SCFoldout(Advanced)]_RimMainStrength ("Main Color Power", Range(0, 1)) = 0
+        _RimNormalStrength ("Normal Map Strength", Range(0, 1)) = 1.0
         [SCToggle]_RimBackfaceMask ("Backface Mask", Int) = 1
         _RimVRParallaxStrength ("VR Parallax Strength", Range(0, 1)) = 1
         [SCToggle]_RimApplyTransparency ("Apply Transparency", Int) = 1
@@ -307,48 +224,39 @@ Shader "Contrejour Plus/Gem"
         [SCHDR]_RimIndirColor ("Indirect Light Color", Color) = (1,1,1,1)
         [CJInverse]_RimIndirBorder ("Indirect Light Border", Range(0, 1)) = 0.5
         _RimIndirBlur ("Indirect Light Blur", Range(0, 1)) = 0.1
-        [SCEnum(Normal, 0, Add, 1, Screen, 2, Multiply, 3)]_RimBlendMode ("Blending Mode", Int) = 1
 
         // Glitter
-        [SCFoldoutEnd][SCFoldout(lilToon Glitter)][SCInHeader][SCToggle][CJFeature]_UseGlitter ("", Int) = 0
-        [SCEnum(UV0, 0, UV1, 1)]_GlitterUVMode ("Glitter UV", Int) = 0
+        [SCFoldoutEnd][SCFoldoutEnd][SCFoldout(lilToon Glitter)][SCInHeader][SCToggle][CJFeature]_UseGlitter ("", Int) = 0
         [SCHDR]_GlitterColor ("Color", Color) = (1,1,1,1)
         _GlitterColorTex ("Color Texture", 2D) = "white" {}
-        [SCEnum(UV0, 0, UV1, 1, UV2, 2, UV3, 3)]_GlitterColorTex_UVMode ("Color Texture UV", Int) = 0
         _GlitterMainStrength ("Main Color Power", Range(0, 1)) = 0
+        [CJGlitter1]_GlitterParams1 ("Particles", Vector) = (256,256,0.16,50)
+        [CJGlitter2]_GlitterParams2 ("Particle Blink", Vector) = (0.25,0,0,0)
+        _GlitterEnableLighting ("Enable Lighting", Range(0, 1)) = 1
+        [SCFoldout(Advanced)][SCEnum(UV0, 0, UV1, 1)]_GlitterUVMode ("Glitter UV", Int) = 0
+        [SCEnum(UV0, 0, UV1, 1, UV2, 2, UV3, 3)]_GlitterColorTex_UVMode ("Color Texture UV", Int) = 0
         _GlitterNormalStrength ("Normal Map Strength", Range(0, 1)) = 1.0
         _GlitterScaleRandomize ("Randomize Size", Range(0, 1)) = 0
         [SCToggle]_GlitterApplyShape ("Use Shape Texture", Int) = 0
         _GlitterShapeTex ("Shape Texture", 2D) = "white" {}
         [CJFloats(Columns, Rows)]_GlitterAtras ("Atlas", Vector) = (1,1,0,0)
         [SCToggle]_GlitterAngleRandomize ("Randomize Angle", Int) = 0
-        [CJGlitter1]_GlitterParams1 ("Particles", Vector) = (256,256,0.16,50)
-        [CJGlitter2]_GlitterParams2 ("Particle Blink", Vector) = (0.25,0,0,0)
         _GlitterPostContrast ("Post Contrast", Float) = 1
         _GlitterSensitivity ("Sensitivity", Float) = 0.25
-        _GlitterEnableLighting ("Enable Lighting", Range(0, 1)) = 1
         _GlitterShadowMask ("Shadow Mask", Range(0, 1)) = 0
         [SCToggle]_GlitterBackfaceMask ("Backface Mask", Int) = 0
         [SCToggle]_GlitterApplyTransparency ("Apply Transparency", Int) = 1
         _GlitterVRParallaxStrength ("VR Parallax Strength", Range(0, 1)) = 0
 
         // Emmision
-        [SCFoldoutEnd][SCFoldout(lilToon Emission)][SCInHeader][SCToggle][CJFeature]_UseEmission ("", Int) = 0
+        [SCFoldoutEnd][SCFoldoutEnd][SCFoldout(lilToon Emission)][SCInHeader][SCToggle][CJFeature]_UseEmission ("", Int) = 0
         [HDR][SCHDR]_EmissionColor ("Color", Color) = (1,1,1,1)
         _EmissionMap ("Texture", 2D) = "white" {}
         [CJUVAnimation]_EmissionMap_ScrollRotate ("UV Animation", Vector) = (0,0,0,0)
-        [SCEnum(UV0, 0, UV1, 1, UV2, 2, UV3, 3, Rim, 4)]_EmissionMap_UVMode ("UV Mode", Int) = 0
         _EmissionMainStrength ("Main Color Power", Range(0, 1)) = 0
         _EmissionBlend ("Blend", Range(0,1)) = 1
         _EmissionBlendMask ("Blend Mask", 2D) = "white" {}
-        [CJUVAnimation]_EmissionBlendMask_ScrollRotate ("Mask UV Animation", Vector) = (0,0,0,0)
-        [SCEnum(Normal, 0, Add, 1, Screen, 2, Multiply, 3)]_EmissionBlendMode ("Blending Mode", Int) = 1
         [CJBlink]_EmissionBlink ("Blink", Vector) = (0,0,3.141593,0)
-        [SCToggle]_EmissionUseGrad ("Use Gradation", Int) = 0
-        [NoScaleOffset]_EmissionGradTex ("Gradation Texture", 2D) = "white" {}
-        _EmissionGradSpeed ("Gradation Speed", Float) = 1
-        _EmissionParallaxDepth ("Parallax Depth", float) = 0
-        _EmissionFluorescence ("Fluorescence", Range(0,1)) = 0
         [HideInInspector]_egci ("", Int) = 2
         [HideInInspector]_egai ("", Int) = 2
         [HideInInspector]_egc0 ("", Color) = (1,1,1,0)
@@ -367,24 +275,148 @@ Shader "Contrejour Plus/Gem"
         [HideInInspector]_ega5 ("", Color) = (1,0,0,0)
         [HideInInspector]_ega6 ("", Color) = (1,0,0,0)
         [HideInInspector]_ega7 ("", Color) = (1,0,0,0)
+        [SCFoldout(Advanced)][SCEnum(UV0, 0, UV1, 1, UV2, 2, UV3, 3, Rim, 4)]_EmissionMap_UVMode ("UV Mode", Int) = 0
+        [CJUVAnimation]_EmissionBlendMask_ScrollRotate ("Mask UV Animation", Vector) = (0,0,0,0)
+        [SCEnum(Normal, 0, Add, 1, Screen, 2, Multiply, 3)]_EmissionBlendMode ("Blending Mode", Int) = 1
+        [SCToggle]_EmissionUseGrad ("Use Gradation", Int) = 0
+        [NoScaleOffset]_EmissionGradTex ("Gradation Texture", 2D) = "white" {}
+        _EmissionGradSpeed ("Gradation Speed", Float) = 1
+        _EmissionParallaxDepth ("Parallax Depth", float) = 0
+        _EmissionFluorescence ("Fluorescence", Range(0,1)) = 0
+        [HideInInspector]_OutlineColor ("", Color) = (0.6,0.56,0.73,1)
+        [HideInInspector]_OutlineTex ("", 2D) = "white" {}
+        [HideInInspector]_OutlineTex_ScrollRotate ("", Vector) = (0,0,0,0)
+        [HideInInspector]_OutlineTexHSVG ("", Vector) = (0,1,1,1)
+        [HideInInspector]_OutlineLitColor ("", Color) = (1.0,0.2,0,0)
+        [HideInInspector]_OutlineLitApplyTex ("", Int) = 0
+        [HideInInspector]_OutlineLitScale ("", Float) = 10
+        [HideInInspector]_OutlineLitOffset ("", Float) = -8
+        [HideInInspector]_OutlineLitShadowReceive ("", Int) = 0
+        [HideInInspector]_OutlineWidth ("", Range(0,1)) = 0.08
+        [HideInInspector][NoScaleOffset]_OutlineWidthMask ("", 2D) = "white" {}
+        [HideInInspector]_OutlineFixWidth ("", Range(0,1)) = 0.5
+        [HideInInspector]_OutlineVertexR2Width ("", Int) = 0
+        [HideInInspector]_OutlineDeleteMesh ("", Int) = 0
+        [HideInInspector][NoScaleOffset][Normal]_OutlineVectorTex ("", 2D) = "bump" {}
+        [HideInInspector]_OutlineVectorUVMode ("", Int) = 0
+        [HideInInspector]_OutlineVectorScale ("", Range(-10,10)) = 1
+        [HideInInspector]_OutlineEnableLighting ("", Range(0, 1)) = 1
+        [HideInInspector]_OutlineZBias ("", Float) = 0
+        [HideInInspector]_OutlineDisableInVR ("", Int) = 0
+        [HideInInspector]_TessEdge ("", Range(1, 100)) = 10
+        [HideInInspector]_TessStrength ("", Range(0, 1)) = 0.5
+        [HideInInspector]_TessShrink ("", Range(0, 1)) = 0.0
+        [HideInInspector]_TessFactorMax ("", Range(1, 8)) = 3
+        [HideInInspector]_BaseColor ("", Color) = (1,1,1,1)
+        [HideInInspector]_BaseMap ("", 2D) = "white" {}
+        [HideInInspector]_BaseColorMap ("", 2D) = "white" {}
+        [HideInInspector]_lilToonVersion ("", Int) = 45
+
+        // Refraction
+        [SCFoldoutEnd][SCFoldoutEnd][SCFoldout(Refraction High Load)]_RefractionStrength ("Refraction Strength", Range(-1,1)) = 0.5
+        _RefractionFresnelPower ("Refraction Fresnel Power", Range(0.01, 10)) = 1.0
+
+        // Gem
+        [SCFoldoutEnd][SCFoldout(Gem)]_GemChromaticAberration ("Chromatic Aberration", Range(0, 1)) = 0.02
+        _GemEnvContrast ("Environment Contrast", Float) = 2.0
+        [SCHDR]_GemEnvColor ("Environment Color", Color) = (1,1,1,1)
+        _GemParticleLoop ("Particle Loop", Float) = 8
+        [SCHDR]_GemParticleColor ("Particle Color", Color) = (4,4,4,1)
+        _GemVRParallaxStrength ("VR Parallax Strength", Range(0, 1)) = 1
+        [HideInInspector]_UseMain3rdTex ("", Int) = 0
+        [HideInInspector]_Color3rd ("", Color) = (1,1,1,1)
+        [HideInInspector]_Main3rdTex ("", 2D) = "white" {}
+        [HideInInspector]_Main3rdTexAngle ("", Float) = 0
+        [HideInInspector]_Main3rdTex_ScrollRotate ("", Vector) = (0,0,0,0)
+        [HideInInspector]_Main3rdTex_UVMode ("", Int) = 0
+        [HideInInspector]_Main3rdTex_Cull ("", Int) = 0
+        [HideInInspector]_Main3rdTexDecalAnimation ("", Vector) = (1,1,1,30)
+        [HideInInspector]_Main3rdTexDecalSubParam ("", Vector) = (1,1,0,1)
+        [HideInInspector]_Main3rdTexIsDecal ("", Int) = 0
+        [HideInInspector]_Main3rdTexIsLeftOnly ("", Int) = 0
+        [HideInInspector]_Main3rdTexIsRightOnly ("", Int) = 0
+        [HideInInspector]_Main3rdTexShouldCopy ("", Int) = 0
+        [HideInInspector]_Main3rdTexShouldFlipMirror ("", Int) = 0
+        [HideInInspector]_Main3rdTexShouldFlipCopy ("", Int) = 0
+        [HideInInspector]_Main3rdTexIsMSDF ("", Int) = 0
+        [HideInInspector][NoScaleOffset]_Main3rdBlendMask ("", 2D) = "white" {}
+        [HideInInspector]_Main3rdTexBlendMode ("", Int) = 0
+        [HideInInspector]_Main3rdTexAlphaMode ("", Int) = 0
+        [HideInInspector]_Main3rdEnableLighting ("", Range(0, 1)) = 1
+        [HideInInspector]_Main3rdDissolveMask ("", 2D) = "white" {}
+        [HideInInspector]_Main3rdDissolveNoiseMask ("", 2D) = "gray" {}
+        [HideInInspector]_Main3rdDissolveNoiseMask_ScrollRotate ("", Vector) = (0,0,0,0)
+        [HideInInspector]_Main3rdDissolveNoiseStrength ("", float) = 0.1
+        [HideInInspector]_Main3rdDissolveColor ("", Color) = (1,1,1,1)
+        [HideInInspector]_Main3rdDissolveParams ("", Vector) = (0,0,0.5,0.1)
+        [HideInInspector]_Main3rdDissolvePos ("", Vector) = (0,0,0,0)
+        [HideInInspector]_Main3rdDistanceFade ("", Vector) = (0.1,0.01,0,0)
+
+        // NormalMap 2nd
+        [SCFoldoutEnd][SCFoldout(More Effects)][SCFoldout(Normal Map 2nd)][SCInHeader][SCToggle][CJFeature]_UseBump2ndMap ("", Int) = 0
+        [Normal]_Bump2ndMap ("Normal Map", 2D) = "bump" {}
+        [SCEnum(UV0, 0, UV1, 1, UV2, 2, UV3, 3)]_Bump2ndMap_UVMode ("UV Mode", Int) = 0
+        _Bump2ndScale ("Normal Scale", Range(-10,10)) = 1
+        [NoScaleOffset]_Bump2ndScaleMask ("Normal Scale Mask", 2D) = "white" {}
+
+        // Anisotropy
+        [SCFoldoutEnd][SCFoldout(Anisotropy)][SCInHeader][SCToggle][CJFeature]_UseAnisotropy ("", Int) = 0
+        [Normal]_AnisotropyTangentMap ("Tangent Map", 2D) = "bump" {}
+        _AnisotropyScale ("Anisotropy Scale", Range(-1,1)) = 1
+        [NoScaleOffset]_AnisotropyScaleMask ("Anisotropy Scale Mask", 2D) = "white" {}
+        _AnisotropyTangentWidth ("1st Tangent Width", Range(0,10)) = 1
+        _AnisotropyBitangentWidth ("1st Bitangent Width", Range(0,10)) = 1
+        _AnisotropyShift ("1st Specular Offset", Range(-10,10)) = 0
+        _AnisotropyShiftNoiseScale ("1st Noise Strength", Range(-1,1)) = 0
+        _AnisotropySpecularStrength ("1st Strength", Range(0,10)) = 1
+        _Anisotropy2ndTangentWidth ("2nd Tangent Width", Range(0,10)) = 1
+        _Anisotropy2ndBitangentWidth ("2nd Bitangent Width", Range(0,10)) = 1
+        _Anisotropy2ndShift ("2nd Specular Offset", Range(-10,10)) = 0
+        _Anisotropy2ndShiftNoiseScale ("2nd Noise Strength", Range(-1,1)) = 0
+        _Anisotropy2ndSpecularStrength ("2nd Strength", Range(0,10)) = 0
+        _AnisotropyShiftNoiseMask ("Noise Texture", 2D) = "white" {}
+        [SCToggle]_Anisotropy2Reflection ("Apply to Reflection", Int) = 0
+        [SCToggle]_Anisotropy2MatCap ("Apply to MatCap", Int) = 0
+        [SCToggle]_Anisotropy2MatCap2nd ("Apply to MatCap 2nd", Int) = 0
+        [HideInInspector]_UseRimShade ("", Int) = 0
+        [HideInInspector]_RimShadeColor ("", Color) = (0.5,0.5,0.5,1.0)
+        [HideInInspector][NoScaleOffset]_RimShadeMask ("", 2D) = "white" {}
+        [HideInInspector]_RimShadeNormalStrength ("", Range(0, 1)) = 1.0
+        [HideInInspector]_RimShadeBorder ("", Range(0, 1)) = 0.5
+        [HideInInspector]_RimShadeBlur ("", Range(0, 1)) = 1.0
+        [HideInInspector]_RimShadeFresnelPower ("", Range(0.01, 50)) = 1.0
+
+        // MatCap 2nd
+        [SCFoldoutEnd][SCFoldout(lilToon MatCap 2nd)][SCInHeader][SCToggle][CJFeature]_UseMatCap2nd ("", Int) = 0
+        [SCHDR]_MatCap2ndColor ("Color", Color) = (1,1,1,1)
+        _MatCap2ndTex ("Texture", 2D) = "white" {}
+        _MatCap2ndBlend ("Blend", Range(0, 1)) = 1
+        [NoScaleOffset]_MatCap2ndBlendMask ("Mask", 2D) = "white" {}
+        _MatCap2ndEnableLighting ("Enable Lighting", Range(0, 1)) = 1
+        _MatCap2ndShadowMask ("Shadow Mask", Range(0, 1)) = 0
+        [SCEnum(Normal, 0, Add, 1, Screen, 2, Multiply, 3)]_MatCap2ndBlendMode ("Blending Mode", Int) = 1
+        [SCFoldout(Advanced)]_MatCap2ndMainStrength ("Main Color Power", Range(0, 1)) = 0
+        [CJSliders(X, Y)]_MatCap2ndBlendUV1 ("Blend UV1", Vector) = (0,0,0,0)
+        [SCToggle]_MatCap2ndZRotCancel ("Z-axis rotation cancellation", Int) = 1
+        [SCToggle]_MatCap2ndPerspective ("Fix Perspective", Int) = 1
+        _MatCap2ndVRParallaxStrength ("VR Parallax Strength", Range(0, 1)) = 1
+        [SCToggle]_MatCap2ndBackfaceMask ("Backface Mask", Int) = 0
+        _MatCap2ndLod ("Texture Blur", Range(0, 10)) = 0
+        [SCToggle]_MatCap2ndApplyTransparency ("Apply Transparency", Int) = 1
+        _MatCap2ndNormalStrength ("Normal Map Strength", Range(0, 1)) = 1.0
+        [SCToggle][CJFeature]_MatCap2ndCustomNormal ("Use Custom Normal Map", Int) = 0
+        [Normal]_MatCap2ndBumpMap ("Custom Normal Map", 2D) = "bump" {}
+        _MatCap2ndBumpScale ("Normal Scale", Range(-10,10)) = 1
 
         // Emmision2nd
-        [SCFoldoutEnd][SCFoldout(lilToon Emission 2nd)][SCInHeader][SCToggle][CJFeature]_UseEmission2nd ("", Int) = 0
+        [SCFoldoutEnd][SCFoldoutEnd][SCFoldout(lilToon Emission 2nd)][SCInHeader][SCToggle][CJFeature]_UseEmission2nd ("", Int) = 0
         [HDR][SCHDR]_Emission2ndColor ("Color", Color) = (1,1,1,1)
         _Emission2ndMap ("Texture", 2D) = "white" {}
         [CJUVAnimation]_Emission2ndMap_ScrollRotate ("UV Animation", Vector) = (0,0,0,0)
-        [SCEnum(UV0, 0, UV1, 1, UV2, 2, UV3, 3, Rim, 4)]_Emission2ndMap_UVMode ("UV Mode", Int) = 0
         _Emission2ndMainStrength ("Main Color Power", Range(0, 1)) = 0
         _Emission2ndBlend ("Blend", Range(0,1)) = 1
         _Emission2ndBlendMask ("Blend Mask", 2D) = "white" {}
-        [CJUVAnimation]_Emission2ndBlendMask_ScrollRotate ("Mask UV Animation", Vector) = (0,0,0,0)
-        [SCEnum(Normal, 0, Add, 1, Screen, 2, Multiply, 3)]_Emission2ndBlendMode ("Blending Mode", Int) = 1
         [CJBlink]_Emission2ndBlink ("Blink", Vector) = (0,0,3.141593,0)
-        [SCToggle]_Emission2ndUseGrad ("Use Gradation", Int) = 0
-        [NoScaleOffset]_Emission2ndGradTex ("Gradation Texture", 2D) = "white" {}
-        _Emission2ndGradSpeed ("Gradation Speed", Float) = 1
-        _Emission2ndParallaxDepth ("Parallax Depth", float) = 0
-        _Emission2ndFluorescence ("Fluorescence", Range(0,1)) = 0
         [HideInInspector]_e2gci ("", Int) = 2
         [HideInInspector]_e2gai ("", Int) = 2
         [HideInInspector]_e2gc0 ("", Color) = (1,1,1,0)
@@ -403,10 +435,18 @@ Shader "Contrejour Plus/Gem"
         [HideInInspector]_e2ga5 ("", Color) = (1,0,0,0)
         [HideInInspector]_e2ga6 ("", Color) = (1,0,0,0)
         [HideInInspector]_e2ga7 ("", Color) = (1,0,0,0)
+        [SCFoldout(Advanced)][SCEnum(UV0, 0, UV1, 1, UV2, 2, UV3, 3, Rim, 4)]_Emission2ndMap_UVMode ("UV Mode", Int) = 0
+        [CJUVAnimation]_Emission2ndBlendMask_ScrollRotate ("Mask UV Animation", Vector) = (0,0,0,0)
+        [SCEnum(Normal, 0, Add, 1, Screen, 2, Multiply, 3)]_Emission2ndBlendMode ("Blending Mode", Int) = 1
+        [SCToggle]_Emission2ndUseGrad ("Use Gradation", Int) = 0
+        [NoScaleOffset]_Emission2ndGradTex ("Gradation Texture", 2D) = "white" {}
+        _Emission2ndGradSpeed ("Gradation Speed", Float) = 1
+        _Emission2ndParallaxDepth ("Parallax Depth", float) = 0
+        _Emission2ndFluorescence ("Fluorescence", Range(0,1)) = 0
 
         // Parallax
-        [SCFoldoutEnd][SCFoldout(Parallax)][SCInHeader][SCToggle][CJFeature]_UseParallax ("", Int) = 0
-        [SCToggle][CJFeature]_UsePOM ("Parallax Occlusion (Heavy)", Int) = 0
+        [SCFoldoutEnd][SCFoldoutEnd][SCFoldout(Parallax High Load)][SCInHeader][SCToggle][CJFeature]_UseParallax ("", Int) = 0
+        [SCToggle][CJFeature]_UsePOM ("Parallax Occlusion Mapping", Int) = 0
         [NoScaleOffset]_ParallaxMap ("Parallax Map", 2D) = "gray" {}
         _Parallax ("Parallax Scale", float) = 0.02
         _ParallaxOffset ("Offset", float) = 0.5
@@ -450,7 +490,7 @@ Shader "Contrejour Plus/Gem"
         [CJDissolvePosition]_DissolvePos ("Dissolve Position", Vector) = (0,0,0,0)
 
         // ID Mask
-        [SCFoldoutEnd][SCFoldout(ID Mask)][SCInHeader][SCToggle][CJFeature]_IDMaskCompile ("", Int) = 0
+        [SCFoldoutEnd][SCFoldoutEnd][SCFoldout(Rendering Settings)][SCFoldout(ID Mask)][SCInHeader][SCToggle][CJFeature]_IDMaskCompile ("", Int) = 0
         [SCEnum(UV0, 0, UV1, 1, UV2, 2, UV3, 3, UV4, 4, UV5, 5, UV6, 6, UV7, 7, VertexID, 8)]_IDMaskFrom ("ID Source", Int) = 8
         [SCToggle][CJFeature]_IDMask1 ("Hide Part 1", Int) = 0
         [SCToggle][CJFeature]_IDMask2 ("Hide Part 2", Int) = 0
@@ -499,40 +539,12 @@ Shader "Contrejour Plus/Gem"
         [SCToggle]_UDIMDiscardRow0_2 ("Hide Tile U2 V0", Int) = 0
         [SCToggle]_UDIMDiscardRow0_1 ("Hide Tile U1 V0", Int) = 0
         [SCToggle]_UDIMDiscardRow0_0 ("Hide Tile U0 V0", Int) = 0
-        [HideInInspector]_OutlineColor ("", Color) = (0.6,0.56,0.73,1)
-        [HideInInspector]_OutlineTex ("", 2D) = "white" {}
-        [HideInInspector]_OutlineTex_ScrollRotate ("", Vector) = (0,0,0,0)
-        [HideInInspector]_OutlineTexHSVG ("", Vector) = (0,1,1,1)
-        [HideInInspector]_OutlineLitColor ("", Color) = (1.0,0.2,0,0)
-        [HideInInspector]_OutlineLitApplyTex ("", Int) = 0
-        [HideInInspector]_OutlineLitScale ("", Float) = 10
-        [HideInInspector]_OutlineLitOffset ("", Float) = -8
-        [HideInInspector]_OutlineLitShadowReceive ("", Int) = 0
-        [HideInInspector]_OutlineWidth ("", Range(0,1)) = 0.08
-        [HideInInspector][NoScaleOffset]_OutlineWidthMask ("", 2D) = "white" {}
-        [HideInInspector]_OutlineFixWidth ("", Range(0,1)) = 0.5
-        [HideInInspector]_OutlineVertexR2Width ("", Int) = 0
-        [HideInInspector]_OutlineDeleteMesh ("", Int) = 0
-        [HideInInspector][NoScaleOffset][Normal]_OutlineVectorTex ("", 2D) = "bump" {}
-        [HideInInspector]_OutlineVectorUVMode ("", Int) = 0
-        [HideInInspector]_OutlineVectorScale ("", Range(-10,10)) = 1
-        [HideInInspector]_OutlineEnableLighting ("", Range(0, 1)) = 1
-        [HideInInspector]_OutlineZBias ("", Float) = 0
-        [HideInInspector]_OutlineDisableInVR ("", Int) = 0
-        [HideInInspector]_TessEdge ("", Range(1, 100)) = 10
-        [HideInInspector]_TessStrength ("", Range(0, 1)) = 0.5
-        [HideInInspector]_TessShrink ("", Range(0, 1)) = 0.0
-        [HideInInspector]_TessFactorMax ("", Range(1, 8)) = 3
 
         // For Multi
         [HideInInspector]_UseOutline ("", Int) = 0
         [HideInInspector]_TransparentMode ("", Int) = 0
         [SCFoldoutEnd][SCFoldout(Near Clipping)][SCToggle][CJFeature]_UseClippingCanceller ("Distance Clipping Canceller", Int) = 0
         [HideInInspector]_AsOverlay ("", Int) = 0
-        [HideInInspector]_BaseColor ("", Color) = (1,1,1,1)
-        [HideInInspector]_BaseMap ("", 2D) = "white" {}
-        [HideInInspector]_BaseColorMap ("", 2D) = "white" {}
-        [HideInInspector]_lilToonVersion ("", Int) = 45
 
         // VRChat
         [SCFoldoutEnd][SCFoldout(VRChat Fallback)]_Ramp ("Shadow Ramp for Toon Standard Fallback", 2D) = "white" {}
@@ -566,19 +578,7 @@ Shader "Contrejour Plus/Gem"
         [SCEnum(None, 0, A, 1, B, 2, BA, 3, G, 4, GA, 5, GB, 6, GBA, 7, R, 8, RA, 9, RB, 10, RBA, 11, RG, 12, RGA, 13, RGB, 14, RGBA, 15)]_ColorMask ("Color Mask", Int) = 15
         [SCToggle]_AlphaToMask ("AlphaToMask", Int) = 0
         _lilShadowCasterBias ("Shadow Caster Bias", Float) = 0
-
-        // Refraction
-        [SCFoldoutEnd][SCFoldout(Refraction)]_RefractionStrength ("Refraction Strength", Range(-1,1)) = 0.5
-        _RefractionFresnelPower ("Refraction Fresnel Power", Range(0.01, 10)) = 1.0
-
-        // Gem
-        [SCFoldoutEnd][SCFoldout(Gem)]_GemChromaticAberration ("Chromatic Aberration", Range(0, 1)) = 0.02
-        _GemEnvContrast ("Environment Contrast", Float) = 2.0
-        [SCHDR]_GemEnvColor ("Environment Color", Color) = (1,1,1,1)
-        _GemParticleLoop ("Particle Loop", Float) = 8
-        [SCHDR]_GemParticleColor ("Particle Color", Color) = (4,4,4,1)
-        _GemVRParallaxStrength ("VR Parallax Strength", Range(0, 1)) = 1
-        [SCFoldoutEnd][HideInInspector]_CJEnd ("", Int) = 0
+        [SCFoldoutEnd][SCFoldoutEnd][HideInInspector]_CJEnd ("", Int) = 0
 
         __SC_SHADERLAB_properties__
 

@@ -22,22 +22,8 @@ namespace Ghroth.Contrejour
             return paths;
         }
 
-        [MenuItem(ContrejourMenu.Tools + ContrejourMenu.Fallback)]
-        private static void SyncAll()
-        {
-            int count = 0;
-            foreach (var guid in AssetDatabase.FindAssets("t:Material"))
-            {
-                var material = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
-                if (!Sync(material)) continue;
-                EditorUtility.SetDirty(material);
-                count++;
-            }
-            AssetDatabase.SaveAssets();
-            Debug.Log(ContrejourText.T($"[Contrejour] 已更新 {count} 个材质。", $"[Contrejour] Updated {count} material(s).", $"[Contrejour] {count} 個のマテリアルを更新しました。"));
-        }
-
-        private static bool Sync(Material material)
+        /// <summary>Returns true if something was changed</summary>
+        public static bool Sync(Material material)
         {
             if (!material || !material.shader || material.shader.name != ShaderName) return false;
             bool changed = false;

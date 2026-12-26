@@ -145,3 +145,6 @@ msgstr "共享遮罩通道"
 
 msgid "Remap"
 msgstr "重映射"
+
+msgid "Advanced"
+msgstr "高级"

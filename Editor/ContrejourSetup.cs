@@ -46,7 +46,7 @@ namespace Ghroth.Contrejour
             if (Apply()) EditorUserSettings.SetConfigValue(DoneKey, "1");
         };
 
-        [MenuItem(ContrejourMenu.Tools + ContrejourMenu.Modules)]
+        [MenuItem(ContrejourMenu.Tools + ContrejourMenu.Modules, false, 41)]
         private static void Menu()
         {
             if (Apply()) Debug.Log(ContrejourText.T("[Contrejour] 推荐模块已启用。", "[Contrejour] Recommended modules are enabled.", "[Contrejour] 推奨モジュールを有効にしました。"));

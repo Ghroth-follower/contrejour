@@ -4,7 +4,6 @@
 
 struct SCCustomData
 {
-    half screenrim;
     half3 rawL;     // light direction without the camera/up bias of sd.L
     half backlight; // 0-1, share of the final light that comes from the backlit edge
     half dimmed;    // 0-1, share of light that the backlight process took away
@@ -40,6 +39,10 @@ void SCVertexPost(inout SCVertexData vertex, SCPositionAndDirection camera, SCPo
 
 void SCPixelClip(v2f i, bool isFront, float bitangentDir)
 {
+    #ifndef NT_FUR
+    if (_RenderingMode == 0) return; // opaque: shadows and depth need no textures
+    #endif
+
     SCPositionAndDirection camera = SCGetCameraData();
     SCPositionAndDirection head = SCGetHeadData();
     SCPositionAndDirection headBone = SCGetHeadBoneData();

@@ -450,17 +450,20 @@ namespace Ghroth.Contrejour.Dimmer
                 });
             }
 
+            // Without "(Experimental)" and the like, there is little room in the game
+            string Name(ControlInfo i) => i.label.In(language).Split('（', '(')[0].Trim();
+
             VRCExpressionsMenu.Control Item(ControlInfo i) => i.toggle
                 ? new VRCExpressionsMenu.Control
                 {
-                    name = i.label.In(language),
+                    name = Name(i),
                     type = VRCExpressionsMenu.Control.ControlType.Toggle,
                     parameter = Parameter(DimmerModel.Prefix + i.parameter),
                     value = 1f,
                 }
                 : new VRCExpressionsMenu.Control
                 {
-                    name = i.label.In(language),
+                    name = Name(i),
                     type = VRCExpressionsMenu.Control.ControlType.RadialPuppet,
                     parameter = Parameter(""),
                     subParameters = new[] {Parameter(DimmerModel.Prefix + i.parameter)},

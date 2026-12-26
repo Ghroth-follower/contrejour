@@ -192,9 +192,11 @@ float3 CJHeadDirection(float3 positionWS)
 }
 
 // Outer contour from the depth texture. 1 when the world provides no depth texture, same as NonToon,
-// or an estimate from the angle of the surface, see birp.hlsl one folder up.
+// or an estimate from the angle of the surface, see birp.hlsl one folder up. Also called only where a light can show it.
+static float cjScreenRim = -1;
 float CJScreenRim(lilFragData fd)
 {
+    if (cjScreenRim >= 0) return cjScreenRim;
     float rim = 1;
     if (LIL_ENABLED_DEPTH_TEX)
     {
@@ -203,12 +205,13 @@ float CJScreenRim(lilFragData fd)
         float2 offset = normalize(mul((float3x3)LIL_MATRIX_V, fd.origN)).xy * abs(LIL_MATRIX_P._m00_m11 / fd.positionCS.w) * 0.02 * _CJBacklightWidth;
         offset *= _ScreenParams.xy;
         if (_ProjectionParams.x > 0) offset.y = -offset.y;
+        float samples = clamp(ceil(length(offset)), 1, 8);
         [loop]
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < samples; i++)
         {
-            float2 pixel = clamp(fd.positionCS.xy + offset * (i + random) * 0.125, 0, _ScreenParams.xy - 1);
+            float2 pixel = clamp(fd.positionCS.xy + offset * (i + random) / samples, 0, _ScreenParams.xy - 1);
             float depth = lilLinearEyeDepth(LIL_GET_DEPTH_TEX_CS(pixel).r, pixel);
-            rim += saturate((depth - fd.positionCS.w - 0.2) * 2) * 0.125;
+            rim += saturate((depth - fd.positionCS.w - 0.2) * 2) / samples;
         }
         rim = saturate(rim);
     }
@@ -218,6 +221,7 @@ float CJScreenRim(lilFragData fd)
         float contour = saturate(1 - (1 - sqrt(1 - facing * facing)) / max(0.4 * _CJBacklightWidth, 0.001));
         rim = lerp(1, contour, _CJBacklightThin);
     }
+    cjScreenRim = rim;
     return rim;
 }
 
@@ -226,10 +230,9 @@ void CJApplyLight(inout lilFragData fd)
     if (_CJStyle < 0.5)
     {
         float3 head = CJHeadDirection(fd.positionWS);
-        #if defined(LIL_OUTLINE)
-            float contour = 0;
-        #else
-            float contour = CJScreenRim(fd);
+
+        #if !defined(LIL_OUTLINE)
+            float mask = LIL_SAMPLE_2D(_SharedMask, sampler_MainTex, fd.uvMain)[_CJBacklightMaskChannel];
         #endif
 
         // Main light
@@ -245,8 +248,12 @@ void CJApplyLight(inout lilFragData fd)
         {
             float factor = saturate(dot(direction, head) + 0.25);
             float mix = (_CJBacklightRange - dot(fd.N, head) + dot(fd.N, direction)) * _CJBacklightSharpness + 0.5;
-            float rim = saturate(mix - (factor * 0.75 + 0.25)) * contour;
-            rim *= LIL_SAMPLE_2D(_SharedMask, sampler_MainTex, fd.uvMain)[_CJBacklightMaskChannel];
+            #if defined(LIL_OUTLINE)
+                float rim = 0;
+            #else
+                float rim = saturate(mix - (factor * 0.75 + 0.25)) * mask;
+                if (rim > 0) rim *= CJScreenRim(fd);
+            #endif
             float keep = saturate(factor + rim * rim);
             float3 edge = (keep - factor) * _CJBacklightStrength * _CJBacklightColor.rgb;
             float lum = dot(color, 0.333333);
@@ -272,7 +279,12 @@ void CJApplyLight(inout lilFragData fd)
             float3 envL = dot(directionSum, directionSum) == 0 ? 0 : normalize(directionSum);
             float NdotL = dot(fd.N, envL);
             float fakerim = saturate((NdotL - dot(head, envL) - 0.5) * 2) * saturate(NdotL * 3);
-            float3 edgeEnv = saturate(envB - envF) * fakerim * fakerim * contour * _CJBacklightStrength * _CJBacklightColor.rgb;
+            #if defined(LIL_OUTLINE)
+                fakerim = 0;
+            #else
+                if (fakerim > 0) fakerim *= fakerim * CJScreenRim(fd);
+            #endif
+            float3 edgeEnv = saturate(envB - envF) * fakerim * _CJBacklightStrength * _CJBacklightColor.rgb;
             cjBacklight += dot(edgeEnv, 0.333333) * 1.2;
             env = (CJVertexLighting(fd.positionWS) + envF + edgeEnv) * 1.2;
         #endif
@@ -285,8 +297,8 @@ void CJApplyLight(inout lilFragData fd)
             {
                 float3 edge = 0;
                 #if !defined(LIL_OUTLINE)
-                    float alwaysRim = saturate((_CJBacklightRange - dot(fd.N, head) * 2) * _CJBacklightSharpness + 0.25) * contour;
-                    alwaysRim *= LIL_SAMPLE_2D(_SharedMask, sampler_MainTex, fd.uvMain)[_CJBacklightMaskChannel];
+                    float alwaysRim = saturate((_CJBacklightRange - dot(fd.N, head) * 2) * _CJBacklightSharpness + 0.25) * mask;
+                    if (alwaysRim > 0) alwaysRim *= CJScreenRim(fd);
                     edge = (LIL_MAINLIGHT_COLOR + env) * alwaysRim * alwaysRim * _CJBacklightStrength * _CJBacklightColor.rgb * always;
                 #endif
                 float dim = lerp(1, _CJBacklightFront, always);

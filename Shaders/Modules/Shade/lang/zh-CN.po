@@ -26,9 +26,6 @@ msgstr "边界"
 msgid "Blur"
 msgstr "模糊"
 
-msgid "Normal Strength"
-msgstr "法线强度"
-
 msgid "Border Color"
 msgstr "边界颜色"
 
@@ -43,15 +40,6 @@ msgstr "环境光提亮"
 
 msgid "Backface Shade"
 msgstr "背面强制阴影"
-
-msgid "Light Direction NonToon to lilToon"
-msgstr "光照方向（0 = NonToon，1 = lilToon）"
-
-msgid "Backlight Edge Relief"
-msgstr "背光亮边让位"
-
-msgid "Backlit Front Relief"
-msgstr "逆光正面减淡"
 
 msgid "Color Textures"
 msgstr "阴影颜色贴图"
@@ -69,13 +57,13 @@ msgid "Masks and AO"
 msgstr "遮罩与 AO"
 
 msgid "Strength Mask R"
-msgstr "强度遮罩 (R)"
+msgstr "强度遮罩（R）"
 
 msgid "Blur Mask RGB"
-msgstr "模糊遮罩 (RGB 对应三层)"
+msgstr "模糊遮罩（RGB = 三层）"
 
 msgid "AO Map RGB"
-msgstr "AO 贴图 (RGB 对应三层)"
+msgstr "AO 贴图（RGB = 三层）"
 
 msgid "AO Remap"
 msgstr "AO 重映射"
@@ -88,3 +76,24 @@ msgstr "SDF 贴图"
 
 msgid "Blend Vertical Light"
 msgstr "混合垂直光照"
+
+msgid "Shade 1 Normal Strength"
+msgstr "第 1 层法线强度"
+
+msgid "Shade 2 Normal Strength"
+msgstr "第 2 层法线强度"
+
+msgid "Shade 3 Normal Strength"
+msgstr "第 3 层法线强度"
+
+msgid "Advanced"
+msgstr "高级"
+
+msgid "lilToon Light Direction"
+msgstr "lilToon 式光照方向"
+
+msgid "Fade at Backlit Edges"
+msgstr "背光边缘减弱阴影"
+
+msgid "Fade against the Light"
+msgstr "逆光时减弱阴影"
