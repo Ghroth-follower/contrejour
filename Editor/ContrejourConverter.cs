@@ -151,11 +151,11 @@ namespace Ghroth.Contrejour
             }
 
             // Shaders first: enabling slots reimports them
-            var shaders = jobs.Select(j => j.counterpart).Distinct().ToDictionary(n => n, n => Shader.Find(ContrejourPlusRules.Prefix + n));
+            var shaders = jobs.Select(j => j.counterpart).Distinct().ToDictionary(n => n, LoadShader);
             if (options.extraSlots)
             {
-                ContrejourSetup.EnableSlots(shaders.Values.Where(s => s && s.name != ContrejourPlusRules.Prefix + "Fake Shadow").Select(AssetDatabase.GetAssetPath));
-                foreach (var name in shaders.Keys.ToList()) shaders[name] = Shader.Find(ContrejourPlusRules.Prefix + name);
+                ContrejourSetup.EnableSlots(shaders.Where(s => s.Value && s.Key != "Fake Shadow").Select(s => ShaderPath(s.Key)).ToList());
+                foreach (var name in shaders.Keys.ToList()) shaders[name] = LoadShader(name);
             }
 
             var setting = LilToonSetting.Load();
@@ -168,7 +168,7 @@ namespace Ghroth.Contrejour
                     var shader = shaders[counterpart];
                     if (!shader || ShaderUtil.ShaderHasError(shader))
                     {
-                        report.Add(Level.Skipped, source.name, source, T($"着色器 \"{ContrejourPlusRules.Prefix}{counterpart}\" 缺失或编译失败，没有转换。请看 Console，并确认 Shader Core 是 0.3.0 或更新。", $"Shader \"{ContrejourPlusRules.Prefix}{counterpart}\" is missing or has errors, nothing was converted. See the Console and make sure that Shader Core is 0.3.0 or newer.", $"シェーダー \"{ContrejourPlusRules.Prefix}{counterpart}\" が見つからないか、コンパイルに失敗したため変換していません。Console を確認し、Shader Core が 0.3.0 以降であることを確かめてください。"));
+                        report.Add(Level.Skipped, source.name, source, ShaderProblem(counterpart, shader));
                         continue;
                     }
                     var entry = report.Add(Level.Converted, source.name, source);
@@ -180,6 +180,23 @@ namespace Ghroth.Contrejour
             AssetDatabase.SaveAssets();
             if (jobs.Count > 0) setting.AddTo(report);
             return map;
+        }
+
+        private static string ShaderPath(string counterpart) => $"Packages/com.ghroth.contrejour/Shaders/Plus/{counterpart}.scshader";
+
+        // Not with Shader.Find: Unity only knows the names of shaders made by an importer after they were registered, which Shader Core does not do
+        private static Shader LoadShader(string counterpart) => AssetDatabase.LoadAssetAtPath<Shader>(ShaderPath(counterpart));
+
+        private static string ShaderProblem(string counterpart, Shader shader)
+        {
+            var name = ContrejourPlusRules.Prefix + counterpart;
+            if (!shader)
+                return T($"没有转换：无法加载着色器 \"{name}\"（{ShaderPath(counterpart)}）。请确认 Shader Core 是 0.3.0 或更新，然后重新安装 Contrejour。",
+                    $"Not converted: the shader \"{name}\" could not be loaded ({ShaderPath(counterpart)}). Check that Shader Core is 0.3.0 or newer, then reinstall Contrejour.",
+                    $"変換していません：シェーダー \"{name}\" を読み込めませんでした（{ShaderPath(counterpart)}）。Shader Core が 0.3.0 以降であることを確認し、Contrejour を再インストールしてください。");
+            var errors = ShaderUtil.GetShaderMessages(shader).Where(m => m.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error)
+                .Select(m => $"{m.message} ({m.file}:{m.line})").Distinct().Take(3);
+            return T($"没有转换：着色器 \"{name}\" 编译出错：", $"Not converted: the shader \"{name}\" has errors: ", $"変換していません：シェーダー \"{name}\" にエラーがあります：") + string.Join("\n", errors);
         }
 
         private static Material ConvertMaterial(Material source, Shader shader, string counterpart, IEnumerable<string> animated, Options options, LilToonSetting setting, Entry entry)
@@ -512,7 +529,9 @@ namespace Ghroth.Contrejour
 
         private static void ReportObject(ContrejourAvatarScan scan, Dictionary<Object, Object> map, Report report)
         {
-            if (map.Count == 0) report.Add(Level.Notice, scan.root.name, scan.root, T("没有找到可以转换的 lilToon 材质。", "No lilToon material to convert was found.", "変換できる lilToon マテリアルが見つかりませんでした。"));
+            if (map.Count == 0 && scan.materials.Any(IsLilToon))
+                report.Add(Level.Skipped, scan.root.name, scan.root, T("没有材质转换成功，模型没有改动，也没有创建克隆。原因见各个材质的说明。", "No material could be converted, so the model is unchanged and no clone was made. The reasons are listed with the materials.", "変換できたマテリアルがないため、モデルは変更されず、複製も作成されていません。理由は各マテリアルの説明をご覧ください。"));
+            else if (map.Count == 0) report.Add(Level.Notice, scan.root.name, scan.root, T("没有找到可以转换的 lilToon 材质。", "No lilToon material to convert was found.", "変換できる lilToon マテリアルが見つかりませんでした。"));
             foreach (var group in scan.materials.Where(m => m.shader && !IsLilToon(m) && !ContrejourPlus.IsPlus(m)).GroupBy(m => m.shader.name))
                 report.Add(Level.Skipped, group.Key, group.First(), T($"不是 lilToon，没有改动（{group.Count()} 个材质）：", $"Not lilToon, unchanged ({group.Count()} material(s)): ", $"lilToon ではないため変更していません（{group.Count()} 個）：") + string.Join(", ", group.Select(m => m.name)));
             foreach (var pair in scan.others)

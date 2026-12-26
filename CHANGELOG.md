@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.6
+
+- 修正：lilToon 转换器找不到 `Contrejour Plus` 着色器，提示"缺失或编译失败"，一个材质都没有转换
+- 转换报告会写明着色器是无法加载还是编译出错，并附上错误内容；没有材质转换成功时会说明没有创建克隆
+
 ## 0.2.5
 
 - 修正：勾选深度光后 Console 反复报错 `doesn't have a float or range property '_BacklightShadowless'`，并且误提示没有打开"无阴影平行光也启用背光"
